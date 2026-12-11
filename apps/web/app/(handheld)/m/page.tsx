@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 
+import { Skeleton } from "@enzi/ui";
 import { useMasters } from "@/src/modules/buying/masters";
 import { useSession } from "@/src/data/session";
+import { useMyTasks } from "@/src/modules/warehouse/tasks/data";
 
 const TASKS = [
   { label: "Receive transfer", href: "/m/receive", actions: ["transfer.receive"] },
@@ -11,6 +13,33 @@ const TASKS = [
   { label: "Pick", href: "/m/pick", actions: ["transfer.dispatch", "order.fulfil"] },
   { label: "Count", href: "/m/count", actions: ["stock.count"] },
 ];
+
+/** The handheld screen that does this task, where there is one; otherwise the desktop page. */
+const handheldHref = (t: { id: string; href: string }) =>
+  t.id === "putaway" ? "/m/putaway" : t.id === "online-pick" || t.id.startsWith("batch-pick-") ? "/m/pick" : t.id === "receive" ? "/m/receive" : t.id === "counts" ? "/m/count" : t.href;
+
+function MyTasks() {
+  const { loading, tasks } = useMyTasks();
+  return (
+    <section aria-label="My tasks" className="flex flex-col gap-2">
+      <h2 className="text-lg font-bold">My tasks</h2>
+      {loading ? (
+        <Skeleton className="h-16 w-full" aria-busy />
+      ) : tasks.length === 0 ? (
+        <p className="text-base text-muted-foreground">Nothing waits for you.</p>
+      ) : (
+        tasks.map((t) => (
+          <Link key={t.id} href={handheldHref(t)} className="flex min-h-16 items-center justify-between gap-3 rounded-lg bg-card px-4 text-lg font-semibold shadow-card">
+            <span>{t.title}</span>
+            <span className="font-mono">
+              {t.count} {t.unit}
+            </span>
+          </Link>
+        ))
+      )}
+    </section>
+  );
+}
 
 export default function HandheldHome() {
   const { can, user } = useSession();
@@ -28,6 +57,7 @@ export default function HandheldHome() {
           {t.label}
         </Link>
       ))}
+      <MyTasks />
     </>
   );
 }

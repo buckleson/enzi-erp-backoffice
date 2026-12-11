@@ -31,7 +31,12 @@ const RECEIVE = ["Receive transfer", "/m/receive"];
 const PUTAWAY = ["Put away", "/m/putaway"];
 const PICK = ["Pick", "/m/pick"];
 const COUNT = ["Count", "/m/count"];
-const links = () => screen.queryAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
+// The four action links only: S4.3.6 adds task links in the "My tasks" section below them, which do not count here.
+const links = () =>
+  screen
+    .queryAllByRole("link")
+    .filter((a) => !a.closest('section[aria-label="My tasks"]'))
+    .map((a) => [a.textContent, a.getAttribute("href")]);
 // Let the location query resolve, so a "hidden" result is not just "not loaded yet".
 const settle = () => act(() => new Promise((r) => setTimeout(r, 50)));
 const home = (id: string) => {
