@@ -28,7 +28,8 @@ export function ReceiptList() {
   const { data, isLoading } = receiptHooks.useList(ALL_ROWS);
   const { data: pos } = poHooks.useList(ALL_ROWS);
 
-  const group = params.get("status") ?? "all";
+  const status = params.get("status");
+  const group = GROUPS.some((g) => g.value === status) ? status! : "all";
   const all = data?.items ?? [];
   const poOf = (id: string) => pos?.items.find((p) => p.id === id);
   const rows = all.filter((r) => group === "all" || r.status === group).sort((a, b) => b.number.localeCompare(a.number));

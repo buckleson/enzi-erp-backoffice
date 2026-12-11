@@ -30,7 +30,8 @@ export function InvoiceList() {
   const m = useMasters();
   const { data, isLoading } = invoiceHooks.useList(ALL_ROWS);
   const { data: pos } = poHooks.useList(ALL_ROWS);
-  const group = params.get("status") ?? "all";
+  const status = params.get("status");
+  const group = GROUPS.some((g) => g.value === status) ? status! : "all";
   const q = params.get("q") ?? "";
 
   const all = data?.items ?? [];

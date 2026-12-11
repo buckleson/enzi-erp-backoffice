@@ -26,13 +26,13 @@ import {
 } from "@enzi/ui";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { localToday } from "@enzi/domain/dates";
 import { ALL_ROWS, poHooks } from "../purchase-orders/data";
 import { canReceive, lineMaxReceivable, withinTolerance, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { materialLabel } from "../purchase-orders/format";
 import { useMasters } from "../masters";
-import { receiptHooks, usePostReceipt } from "./data";
+import { receiptHooks, receiptRepo, usePostReceipt } from "./data";
 import { canPostReceipt, receiptLinesFromPo, receiptProblems, ReceiptSchema } from "@enzi/domain/procurement/receipt";
 import { recordHref } from "@/src/shell/links";
 import { STYLE_SIZES } from "@enzi/domain/product/style";
@@ -115,7 +115,6 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
   const router = useRouter();
   const { user } = useSession();
   const m = useMasters();
-  const { data: existing } = receiptHooks.useList({ pageSize: 500 });
   const create = receiptHooks.useCreate();
   const post = usePostReceipt();
 
@@ -147,7 +146,17 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
   };
   const sizesOf = (materialId: string) => garment(materialId).sizes;
 
+  const busy = useRef(false); // set before any await, so a second click cannot reuse the number the first one is about to take
   const submit = async (andPost: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await save(andPost);
+    } finally {
+      busy.current = false;
+    }
+  };
+  const save = async (andPost: boolean) => {
     const now = new Date().toISOString();
     const num = (v: string) => (v.trim() === "" ? NaN : Number(v));
     const lines = open.map((l, i) => ({
@@ -160,7 +169,7 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
         : {}),
     }));
     const draft = {
-      number: nextNumber("GRN", (existing?.items ?? []).map((r) => r.number)),
+      number: nextNumber("GRN", (await receiptRepo.list({ pageSize: 10_000 })).items.map((r) => r.number)),
       status: "draft" as const,
       poId: po.id,
       ...(arrivalId ? { arrivalId } : {}),

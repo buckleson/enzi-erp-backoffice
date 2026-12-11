@@ -29,7 +29,7 @@ import {
 import { Clock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { nextNumber } from "@enzi/domain";
 import { receiptHooks } from "../receipts/data";
 import { invoiceHooks, INVOICE_LABELS } from "../invoices/data";
@@ -39,7 +39,7 @@ import { canRaiseReturn } from "@enzi/domain/procurement/return-note";
 import { canMatchInvoice, invoiceSubtotal } from "@enzi/domain/procurement/supplier-invoice";
 import { sampleHooks } from "../samples/data";
 import { localToday } from "@enzi/domain/dates";
-import { ALL_ROWS, poHooks, poPrefix } from "./data";
+import { poHooks, poPrefix, poRepo } from "./data";
 import { applyTransition, attentionKind, cancelOrder, netRate, CANCEL_REASON_LABELS, lineSubtotal, type CancelInput, decideApproval, submitOrSend, canReceive, canRaise, canTransition, isEditable, isLate, lineDifference, lineDifferenceValue, lineRemaining, poStatusLabel, approvalDocument, isJobWork, poLifecycle, poTotals, sampleGateBlocks, type PoLine, type PoStatus, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { formatRate, materialLabel, moneyText, poTitle, UNIT_WORD } from "./format";
 import { useMasters, userName } from "../masters";
@@ -79,9 +79,9 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   const { data: invoiceRows } = invoiceHooks.useList({ pageSize: 100, filters: { poId: id } });
   const { data: sampleRows } = sampleHooks.useList({ pageSize: 10_000 });
   const { data: po, isLoading } = poHooks.useOne(id);
-  const { data: allPos } = poHooks.useList(ALL_ROWS);
   const { data: receipts } = receiptHooks.useList({ filters: { poId: id }, pageSize: 100 });
   const update = poHooks.useUpdate();
+  const copying = useRef(false);
   const create = poHooks.useCreate();
   const remove = poHooks.useRemove();
   const { rules, loading: rulesLoading } = useApprovalRules();
@@ -197,8 +197,17 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   const shortTax = shortLines.reduce((s, l) => s + (lineRemaining(l) * netRate(l) * l.taxPct) / 100, 0);
 
   const duplicate = async () => {
+    if (copying.current) return;
+    copying.current = true;
+    try {
+      await copyOrder();
+    } finally {
+      copying.current = false;
+    }
+  };
+  const copyOrder = async () => {
     const copy = await create.mutateAsync({
-      number: nextNumber(poPrefix(po.companyId), (allPos?.items ?? []).map((p) => p.number)),
+      number: nextNumber(poPrefix(po.companyId), (await poRepo.list({ pageSize: 10_000 })).items.map((p) => p.number)),
       status: "draft",
       ...(jobWork ? { kind: "job-work" as const, components: po.components } : {}),
       companyId: po.companyId,

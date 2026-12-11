@@ -35,7 +35,7 @@ import {
   type Rfq,
 } from "@enzi/domain/procurement/quote-request";
 import { useMasters } from "../masters";
-import { ALL_ROWS, poHooks, poPrefix } from "../purchase-orders/data";
+import { ALL_ROWS, poHooks, poPrefix, poRepo } from "../purchase-orders/data";
 import { prefillFromQuote } from "../purchase-orders/prefill";
 import { quoteHooks, quoteRepo } from "./data";
 import { recordHref } from "@/src/shell/links";
@@ -106,7 +106,7 @@ function Loaded({ rfq }: { rfq: Rfq }) {
       return;
     }
     const { groups, ...patch } = r.patch;
-    const numbers = pos.map((p) => p.number);
+    const numbers = (await poRepo.list({ pageSize: 10_000 })).items.map((p) => p.number);
     const now = new Date().toISOString();
     const poIds: string[] = [];
     for (const g of groups) {

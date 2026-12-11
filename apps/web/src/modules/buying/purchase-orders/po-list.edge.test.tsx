@@ -1,4 +1,4 @@
-import { configure, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, configure, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import pos from "@/src/data/seed/buying/purchase-orders.json";
 import { PurchaseOrderList } from "./po-list";
@@ -161,11 +161,17 @@ describe("PO list: combined filters and URL", () => {
     expect(shownCount()).toBe(pos.length);
   });
 
-  it("an unknown group falls back to showing everything rather than nothing", async () => {
-    search = "group=bogus";
+  it.each(["bogus", "", "OPEN", "All"])("an unknown group ?group=%j falls back to Open, with the Open chip selected", async (v) => {
     renderAs(<PurchaseOrderList />);
     await ready();
-    expect(shownCount()).toBe(pos.length);
+    const open = shownCount();
+    cleanup();
+    search = `group=${encodeURIComponent(v)}`;
+    renderAs(<PurchaseOrderList />);
+    await ready();
+    expect(shownCount()).toBe(open);
+    expect(open).toBeLessThan(pos.length);
+    expect(screen.getByRole("radio", { name: /^Open/ })).toBeChecked();
   });
 });
 

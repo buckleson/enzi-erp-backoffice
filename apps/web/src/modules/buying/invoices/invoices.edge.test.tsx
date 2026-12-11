@@ -71,10 +71,13 @@ describe("Invoice list: chips and URL", () => {
     expect(replace).toHaveBeenLastCalledWith("/buying/invoices");
   });
 
-  it("an unknown status in the URL shows no rows rather than everything", async () => {
+  it("an unknown status in the URL falls back to All and shows every invoice", async () => {
     search = "status=nonsense";
     renderAs(<InvoiceList />);
-    expect(await screen.findByText("No invoices match. Try another group.")).toBeInTheDocument();
+    expect(await screen.findByText("SH-1187")).toBeInTheDocument();
+    expect(screen.getByText("ST-2291")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /^All/ })).toBeChecked();
+    expect(screen.queryByText("No invoices match. Try another group.")).not.toBeInTheDocument();
   });
 
   it("a euro invoice is listed in rupees at the order's rate (FD-7720: 1,200 m × EUR 9.40 × 90.4)", async () => {

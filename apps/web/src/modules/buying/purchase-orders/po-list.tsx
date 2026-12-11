@@ -66,7 +66,8 @@ export function PurchaseOrderList() {
 
   // ?status=sent,confirmed shows exactly those statuses and takes the place of the group chips.
   const statuses = (params.get("status") ?? "").split(",").filter((x): x is PoStatus => (PO_STATUSES as readonly string[]).includes(x));
-  const group = statuses.length > 0 ? "" : (params.get("group") ?? "open");
+  const wanted = params.get("group");
+  const group = statuses.length > 0 ? "" : GROUPS.some((g) => g.value === wanted) ? wanted! : "open";
   const supplier = params.get("supplier") ?? "";
   const company = params.get("company") ?? "";
   const currency = params.get("currency") ?? "";

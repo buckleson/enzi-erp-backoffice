@@ -31,7 +31,7 @@ import {
 import { Copy, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { localToday } from "@enzi/domain/dates";
 import { quoteHooks } from "../quotes/data";
 import { useActor } from "../requisitions/ctx";
@@ -42,7 +42,7 @@ import { agreedRate, type PriceListEntry } from "@enzi/domain/procurement/price-
 import { templateHooks } from "../templates/data";
 import { priceListHooks } from "../price-lists/data";
 import { prefillFromQuote, prefillFromRequisition, prefillFromTemplate, type PoPrefill } from "./prefill";
-import { ALL_ROWS, poHooks, poPrefix } from "./data";
+import { ALL_ROWS, poHooks, poPrefix, poRepo } from "./data";
 import { PO_STATUS_LABELS, amendOrder, isJobWork, canEditPrice, submitOrSend, canRaise, convertQty, isEditable, latestRateToInr, PurchaseOrderSchema, poTotals, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { formatRate, holdSentence, materialLabel } from "./format";
 import { useMasters } from "../masters";
@@ -260,7 +260,6 @@ function FormBody({ po, prefill, requisition }: { po?: PurchaseOrder; prefill?: 
   const updateReq = requisitionHooks.useUpdate();
   const { user } = useSession();
   const m = useMasters();
-  const { data: all } = poHooks.useList(ALL_ROWS);
   const create = poHooks.useCreate();
   const update = poHooks.useUpdate();
   const { data: priceData } = priceListHooks.useList(ALL_ROWS);
@@ -342,10 +341,20 @@ function FormBody({ po, prefill, requisition }: { po?: PurchaseOrder; prefill?: 
     fxRate: fields.fxRate || 0,
   } as Pick<PurchaseOrder, "lines" | "charges" | "fxRate">);
 
+  const busy = useRef(false); // set before any await, so a second click cannot reuse the number the first one is about to take
   const submit = async (send: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await save(send);
+    } finally {
+      busy.current = false;
+    }
+  };
+  const save = async (send: boolean) => {
     const now = new Date().toISOString();
     const base = {
-      number: po?.number ?? nextNumber(poPrefix(f.companyId), (all?.items ?? []).map((p) => p.number)),
+      number: po?.number ?? nextNumber(poPrefix(f.companyId), (await poRepo.list({ pageSize: 10_000 })).items.map((p) => p.number)),
       status: po?.status ?? ("draft" as const),
       ownerId: po?.ownerId ?? user.id,
       history: po?.history ?? [],
