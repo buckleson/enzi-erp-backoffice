@@ -37,10 +37,19 @@ describe("catch-all page (orchestrator decision: placeholder for any nav path; r
       expect(listed()).toContain(href);
     });
 
-    // S2.2.1 built /stock; /warehouse is still a placeholder module.
-    it("has at least one placeholder module (warehouse is not built yet)", () => {
-      expect(hasRouteFolder("/warehouse")).toBe(false);
-      expect(listed()).toContain("/warehouse");
+    // S2.2.1 built /stock and S4.4.2 built /warehouse; Making and Money are still placeholder modules.
+    it("has at least one placeholder module (making and money are not built yet)", () => {
+      const placeholders = nav.map((i) => i.href).filter((h) => !hasRouteFolder(h));
+      expect(placeholders.length).toBeGreaterThan(0);
+      for (const h of ["/making", "/money"]) {
+        expect(hasRouteFolder(h)).toBe(false);
+        expect(listed()).toContain(h);
+      }
+    });
+
+    it("leaves out /warehouse now that it has its own route (S4.4.2)", () => {
+      expect(hasRouteFolder("/warehouse")).toBe(true);
+      expect(listed()).not.toContain("/warehouse");
     });
 
     it("leaves out /stock now that it has its own route (S2.2.1)", () => {

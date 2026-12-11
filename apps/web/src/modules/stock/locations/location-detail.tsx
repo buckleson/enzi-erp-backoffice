@@ -1,12 +1,12 @@
 "use client";
 
 import type { Bin, Zone } from "@enzi/domain";
-import { parseSkuId } from "@enzi/domain/product/style";
 import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, DetailPanel, EmptyState } from "@enzi/ui";
 import Link from "next/link";
 import { useSession } from "@/src/data/session";
 import { editHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
+import { binBreach, binUsage } from "./bin-rules";
 import { useBalances } from "../ledger/data";
 import { locationHooks } from "./data";
 
@@ -30,9 +30,8 @@ export function LocationDetail({ id }: { id: string }) {
   }
   const zones = loc.zones ?? [];
   const bins = loc.bins ?? [];
-  const inBin = (code: string) => (held ?? []).filter((r) => r.binId === code && r.qty > 0);
-  const styleColours = (code: string) => new Set(inBin(code).map((r) => { const p = parseSkuId(r.skuId); return p ? `${p.styleCode}/${p.colourCode}` : r.skuId; }));
-  const pieces = (code: string) => inBin(code).reduce((n, r) => n + r.qty, 0);
+  const usage = binUsage(held ?? []);
+  const pieces = (code: string) => usage.get(code)?.pieces ?? 0;
   const zoneName = (code: string) => zones.find((z) => z.code === code)?.name ?? code;
 
   return (
@@ -96,12 +95,12 @@ export function LocationDetail({ id }: { id: string }) {
                     header: "Rules",
                     accessorFn: (b) => (b.oneStyleColour ? "One style and colour" : "None"),
                     cell: ({ row: { original: b } }) => {
-                      const over = b.maxPieces ? pieces(b.code) - b.maxPieces : 0;
+                      const { over, mixed } = binBreach(b, usage.get(b.code));
                       return (
                         <span className="flex flex-col">
                           <span>{b.oneStyleColour ? "One style and colour" : "None"}</span>
                           {over > 0 && <span role="alert" className="text-destructive">Over the limit by {over}</span>}
-                          {b.oneStyleColour && styleColours(b.code).size > 1 && <span role="alert" className="text-destructive">Holds more than one style and colour</span>}
+                          {mixed && <span role="alert" className="text-destructive">Holds more than one style and colour</span>}
                         </span>
                       );
                     },
