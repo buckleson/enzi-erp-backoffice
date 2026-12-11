@@ -61,6 +61,11 @@ describe("attention model", () => {
     expect(ATTENTION_KINDS).toContain("contract-expiring");
     expect(ATTENTION_SEVERITIES).toEqual(["info", "warning", "critical"]);
   });
+
+  it("includes the three warehouse kinds (S4.4.1) and no kind twice", () => {
+    expect(ATTENTION_KINDS).toEqual(expect.arrayContaining(["pick-short", "putaway-waiting", "arrival-documents-missing"]));
+    expect(new Set(ATTENTION_KINDS).size).toBe(ATTENTION_KINDS.length);
+  });
 });
 
 describe("subpath exports (S1.4.2)", () => {
