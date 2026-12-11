@@ -13,6 +13,11 @@ import { sampleHooks } from "@/src/modules/buying/samples/data";
 import { ALL as ALL_SUPPLIERS, supplierHooks } from "@/src/modules/buying/suppliers/data";
 
 import { ALL as ALL_STYLES, stylesHooks } from "@/src/modules/stock/styles/data";
+import { useMasters } from "@/src/modules/buying/masters";
+import { useMovements } from "@/src/modules/stock/ledger/data";
+import { arrivalHooks } from "@/src/modules/warehouse/arrivals/data";
+import { manifestHooks } from "@/src/modules/warehouse/manifests/data";
+import { transferBatchHooks } from "@/src/modules/warehouse/transfer-batches/data";
 import { ALL as ALL_TRANSFERS, transferHooks } from "@/src/modules/stock/transfers/data";
 import { ALL as ALL_CUSTOMERS, customerHooks } from "@/src/modules/selling/customers/data";
 import { customerReturnHooks } from "@/src/modules/selling/customer-returns/data";
@@ -49,6 +54,11 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
   const sales = saleHooks.useList(ALL_SALES);
   const invoices = useTaxInvoices();
   const creditNotes = useCreditNotes();
+  const arrivals = arrivalHooks.useList(ALL_ROWS);
+  const batches = transferBatchHooks.useList(ALL_ROWS);
+  const manifests = manifestHooks.useList(ALL_ROWS);
+  const movements = useMovements();
+  const m = useMasters();
 
   useEffect(() => {
     const t = setTimeout(() => setQuery(text), DEBOUNCE_MS);
@@ -78,6 +88,11 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
     sales: sales.data?.items ?? [],
     invoices: invoices.data ?? [],
     creditNotes: creditNotes.data ?? [],
+    arrivals: arrivals.data?.items ?? [],
+    batches: batches.data?.items ?? [],
+    manifests: manifests.data?.items ?? [],
+    locations: m.locations,
+    movements: movements.data ?? [],
   };
   const results = searchAll(searchData, query, user ?? null);
   const showing = open && text.trim() !== "";

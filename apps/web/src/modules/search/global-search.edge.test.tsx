@@ -132,7 +132,10 @@ describe("matching in the box", () => {
     show();
     type("PO-");
     const list = await screen.findByRole("listbox");
-    expect(within(list).getAllByRole("option").filter((o) => /PO-/.test(o.textContent ?? "")).length).toBeLessThanOrEqual(5);
+    // Only the purchase-order group (option ids end in "-po-<id>"); arrival sub-lines also carry PO numbers.
+    const orderRows = within(list).getAllByRole("option").filter((o) => /-po-[^-]/.test(o.id));
+    expect(orderRows.length).toBeGreaterThan(0);
+    expect(orderRows.length).toBeLessThanOrEqual(5);
     expect(within(list).getAllByText("Orders")).toHaveLength(1);
   });
 });

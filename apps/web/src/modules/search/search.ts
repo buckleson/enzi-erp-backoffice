@@ -1,4 +1,4 @@
-import type { Material, Supplier, UserRole } from "@enzi/domain";
+import type { Location, Material, Supplier, UserRole } from "@enzi/domain";
 import { canSee } from "@enzi/domain/access";
 import type { PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import type { Rfq } from "@enzi/domain/procurement/quote-request";
@@ -8,7 +8,11 @@ import { skusOf, type Style } from "@enzi/domain/product/style";
 import type { Customer } from "@enzi/domain/sales/customer";
 import type { CustomerReturn } from "@enzi/domain/sales/customer-return";
 import type { Order } from "@enzi/domain/sales/order";
+import { balances, type Movement } from "@enzi/domain/stock/ledger";
 import type { Transfer } from "@enzi/domain/stock/transfer";
+import type { Arrival } from "@enzi/domain/warehouse/arrival";
+import type { Manifest } from "@enzi/domain/warehouse/manifest";
+import type { TransferBatch } from "@enzi/domain/warehouse/transfer-batch";
 import { recordHref, skuHref } from "@/src/shell/links";
 
 export interface SearchData {
@@ -26,6 +30,11 @@ export interface SearchData {
   creditNotes?: { id: string; number: string; date: string; recipient: { name: string } }[];
   returns?: (Pick<CustomerReturn, "id" | "orderNumber" | "status"> & { number?: string })[];
   sales?: { id: string; number: string; at: string }[];
+  arrivals?: Arrival[];
+  batches?: TransferBatch[];
+  manifests?: Manifest[];
+  locations?: Location[];
+  movements?: Movement[];
 }
 
 export interface SearchResult {
@@ -52,7 +61,8 @@ export function searchAll(d: SearchData, query: string, user: { role: UserRole; 
   const buying = canSee(user, "buying");
   const stock = canSee(user, "stock");
   const selling = canSee(user, "selling");
-  if (!buying && !stock && !selling) return [];
+  const warehouse = canSee(user, "warehouse");
+  if (!buying && !stock && !selling && !warehouse) return [];
   const supplier = (id: string) => d.suppliers.find((s) => s.id === id)?.name ?? "";
   const material = (id: string) => materialText(d.materials.find((m) => m.id === id));
 
@@ -111,6 +121,35 @@ export function searchAll(d: SearchData, query: string, user: { role: UserRole; 
       .map((r) => ({ id: `ret-${r.id}`, group: "Customer returns", label: r.number ?? r.id, sub: `${r.orderNumber} · ${r.status}`, href: recordHref("customer-returns", r.id) })),
     byNumber(d.sales).map((s) => ({ id: `sale-${s.id}`, group: "Till receipts", label: s.number, sub: s.at.slice(0, 10), href: recordHref("sales", s.id) })),
   ];
-  const groups = [...(buying ? buyingGroups : []), ...(stock ? stockGroups : []), ...(selling ? sellingGroups : [])];
+  const poNumber = (id: string) => d.pos.find((p) => p.id === id)?.number ?? "";
+  const skuColour = new Map(styles.flatMap((st) => skusOf(st).map((k) => [k.id, `${st.name} · ${k.colour.name}`] as const)));
+  /** Pieces in the bin now, in every state, and the two style-colours with most pieces. */
+  let ledger: ReturnType<typeof balances> | undefined; // computed once, and only if a bin matches
+  const binContents = (locationId: string, binId: string) => {
+    ledger ??= balances(d.movements ?? [], {});
+    const rows = ledger.filter((r) => r.locationId === locationId && r.binId === binId && r.qty > 0);
+    const byColour = new Map<string, number>();
+    for (const r of rows) byColour.set(skuColour.get(r.skuId) ?? r.skuId, (byColour.get(skuColour.get(r.skuId) ?? r.skuId) ?? 0) + r.qty);
+    const top = [...byColour].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([name]) => name);
+    const pieces = rows.reduce((n, r) => n + r.qty, 0);
+    return `${pieces} ${pieces === 1 ? "piece" : "pieces"}${top.length ? ` · ${top.join(", ")}` : ""}`;
+  };
+  const warehouseGroups: SearchResult[][] = [
+    (d.arrivals ?? [])
+      .filter((a) => matches(needle, a.number, poNumber(a.poId), a.lrAwbNo))
+      .sort((a, b) => b.number.localeCompare(a.number))
+      .map((a) => ({ id: `arr-${a.id}`, group: "Arrivals", label: a.number, sub: [poNumber(a.poId), a.carrier].filter(Boolean).join(" · "), href: recordHref("arrivals", a.id) })),
+    byNumber(d.batches).map((b) => ({ id: `tb-${b.id}`, group: "Transfer batches", label: b.number, sub: `${b.dispatchDay} · ${b.status}`, href: recordHref("transfer-batches", b.id) })),
+    (d.manifests ?? [])
+      .filter((m) => matches(needle, m.number, m.courier))
+      .sort((a, b) => b.number.localeCompare(a.number))
+      .map((m) => ({ id: `man-${m.id}`, group: "Manifests", label: m.number, sub: `${m.courier} · ${m.status}`, href: recordHref("manifests", m.id) })),
+    (d.locations ?? [])
+      .flatMap((l) => (l.bins ?? []).filter((b) => matches(needle, b.code)).map((b) => ({ l, b })))
+      .sort((x, y) => x.b.code.localeCompare(y.b.code, undefined, { numeric: true }))
+      .slice(0, PER_GROUP)
+      .map(({ l, b }) => ({ id: `bin-${l.id}-${b.code}`, group: "Bins", label: b.code, sub: `${l.name} · ${binContents(l.id, b.code)}`, href: recordHref("locations", l.id) })),
+  ];
+  const groups = [...(buying ? buyingGroups : []), ...(stock ? stockGroups : []), ...(selling ? sellingGroups : []), ...(warehouse ? warehouseGroups : [])];
   return groups.flatMap((g) => g.slice(0, PER_GROUP));
 }
