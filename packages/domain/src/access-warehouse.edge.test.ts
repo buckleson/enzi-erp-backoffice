@@ -52,8 +52,8 @@ describe("the auditor is read-only in Warehouse (AC 1: no new actions)", () => {
     expect(ACTIONS.filter((a) => (a.area as string) === "warehouse")).toEqual([]);
   });
 
-  it("the auditor still holds only the read-only attention.seeAll", () => {
-    expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key)).toEqual(["attention.seeAll"]);
+  it("the auditor still holds only read-only actions (attention.seeAll, audit.view)", () => {
+    expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key).sort()).toEqual(["attention.seeAll", "audit.view"]);
   });
 
   it("the auditor's areas are the old ones plus warehouse, still not making", () => {

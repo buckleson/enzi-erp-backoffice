@@ -120,6 +120,8 @@ export const nav: NavItem[] = [
       { label: "Till sessions", href: "/selling/till-sessions" },
       { label: "Customers and members", href: "/selling/customers" },
       { label: "Membership rules", href: "/selling/membership" },
+      { label: "Promotions", href: "/selling/promotions" },
+      { label: "Customer cases", href: "/selling/cases" },
       { label: "Tax invoices", href: "/selling/tax-invoices" },
       { label: "Sales reports", href: "/selling/reports" },
     ],

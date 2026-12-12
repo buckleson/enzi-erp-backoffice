@@ -56,6 +56,20 @@ export default function SettingsPage() {
             <CardDescription>Which orders need approval, and who decides.</CardDescription>
           </CardHeader>
         </Card>
+        {can(user, "audit.view") && (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>
+                  <Link href="/settings/audit" className="text-primary-text underline">
+                    Audit trail
+                  </Link>
+                </h2>
+              </CardTitle>
+              <CardDescription>Who changed what, and when.</CardDescription>
+            </CardHeader>
+          </Card>
+        )}
       </div>
       <Card className="mt-6 max-w-xl">
         <CardHeader>

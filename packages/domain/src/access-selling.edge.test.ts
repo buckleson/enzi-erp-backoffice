@@ -19,6 +19,9 @@ const SELLING_ACTIONS: Record<string, UserRole[]> = {
   "salesReturn.inspect": ["founder", "warehouse", "store"],
   "pos.sell": ["founder", "store"],
   "till.review": ["founder", "finance"],
+  // S-G.1 (wave G): promotions are founder-only; customer cases go to support too.
+  "promotion.manage": ["founder"],
+  "case.manage": ["founder", "support"],
 };
 const KEYS = Object.keys(SELLING_ACTIONS);
 
@@ -58,7 +61,7 @@ describe("the support role (AC 1)", () => {
 
   it("holds exactly its Selling actions plus demo.reset", () => {
     const held = ACTIONS.filter((a) => can(as("support"), a.key)).map((a) => a.key).sort();
-    expect(held).toEqual(["customer.manage", "demo.reset", "order.change", "order.create", "salesReturn.manage", "shipment.update"]);
+    expect(held).toEqual(["case.manage", "customer.manage", "demo.reset", "order.change", "order.create", "salesReturn.manage", "shipment.update"]);
   });
 
   it("an inactive support user sees no area and may do no action", () => {
@@ -114,8 +117,8 @@ describe("the selling area (AC 2)", () => {
   });
 });
 
-describe("the ten Selling actions (AC 3)", () => {
-  it("there are exactly ten selling-area actions with these keys", () => {
+describe("the twelve Selling actions (AC 3, S-G.1)", () => {
+  it("there are exactly twelve selling-area actions with these keys", () => {
     expect(ACTIONS.filter((a) => a.area === "selling").map((a) => a.key).sort()).toEqual([...KEYS].sort());
   });
 
@@ -160,9 +163,9 @@ describe("matrix: every Selling action × every role", () => {
 });
 
 describe("the auditor stays read-only everywhere", () => {
-  // attention.seeAll is a read-only view right (ADR-030 addendum); it changes nothing.
-  it("holds no action that changes anything (only the read-only attention.seeAll)", () => {
-    expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key)).toEqual(["attention.seeAll"]);
+  // attention.seeAll and audit.view are read-only view rights (ADR-030 addendum, S-G.1); they change nothing.
+  it("holds no action that changes anything (only the read-only attention.seeAll and audit.view)", () => {
+    expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key).sort()).toEqual(["attention.seeAll", "audit.view"]);
   });
 });
 

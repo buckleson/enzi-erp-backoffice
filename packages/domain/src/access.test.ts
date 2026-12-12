@@ -70,8 +70,14 @@ describe("can", () => {
     expect(can({ role: "founder", status: "active" }, "po.raise")).toBe(true);
     expect(can({ role: "founder" }, "po.raise")).toBe(true);
   });
-  it("the auditor can do nothing but see everyone's items", () => {
-    for (const a of ACTIONS) expect(can({ role: "auditor" }, a.key), a.key).toBe(a.key === "attention.seeAll");
+  it("the auditor can do nothing but see everyone's items and read the audit trail", () => {
+    for (const a of ACTIONS) expect(can({ role: "auditor" }, a.key), a.key).toBe(["attention.seeAll", "audit.view"].includes(a.key));
+  });
+  it("wave G actions: founder-only promotions, cases for support, audit for the auditor, none for store", () => {
+    expect(allowed("promotion.manage")).toEqual(["founder"]);
+    expect(allowed("case.manage")).toEqual(["founder", "support"]);
+    expect(allowed("audit.view")).toEqual(["founder", "auditor"]);
+    for (const k of ["promotion.manage", "case.manage", "audit.view"]) expect(can({ role: "store" }, k), k).toBe(false);
   });
   it("only the founder manages users", () => expect(allowed("users.manage")).toEqual(["founder"]));
   it("action keys are unique and each belongs to a known area", () => {

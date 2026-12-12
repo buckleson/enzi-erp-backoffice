@@ -27,6 +27,8 @@ const CHILDREN: [string, string][] = [
   ["Till sessions", "/selling/till-sessions"],
   ["Customers and members", "/selling/customers"],
   ["Membership rules", "/selling/membership"],
+  ["Promotions", "/selling/promotions"],
+  ["Customer cases", "/selling/cases"],
   ["Tax invoices", "/selling/tax-invoices"],
   ["Sales reports", "/selling/reports"],
 ];

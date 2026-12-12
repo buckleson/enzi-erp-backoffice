@@ -281,14 +281,17 @@ describe("Roles and permissions", () => {
     }
   });
 
-  it("the auditor column has one tick, on attention.seeAll", () => {
+  it("the auditor column has two ticks, on the read-only attention.seeAll and audit.view", () => {
     render(<RolesPage />);
-    expect(screen.getAllByLabelText("Auditor can")).toHaveLength(1);
-    expect(screen.getAllByText("Auditor cannot")).toHaveLength(ACTIONS.length - 1);
-    const seeAll = ACTIONS.find((a) => a.key === "attention.seeAll")!.label;
+    const READ_ONLY = ["attention.seeAll", "audit.view"];
+    expect(screen.getAllByLabelText("Auditor can")).toHaveLength(READ_ONLY.length);
+    expect(screen.getAllByText("Auditor cannot")).toHaveLength(ACTIONS.length - READ_ONLY.length);
     const auditorCol = ROLES.findIndex((r) => r.id === "auditor");
-    const { row } = sections().find((r) => r.action === seeAll)!;
-    expect(within(row.querySelectorAll("td")[auditorCol]! as HTMLElement).queryByLabelText("Auditor can")).not.toBeNull();
+    for (const key of READ_ONLY) {
+      const label = ACTIONS.find((a) => a.key === key)!.label;
+      const { row } = sections().find((r) => r.action === label)!;
+      expect(within(row.querySelectorAll("td")[auditorCol]! as HTMLElement).queryByLabelText("Auditor can"), key).not.toBeNull();
+    }
   });
 
   it("every role is described once", () => {

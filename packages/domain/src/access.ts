@@ -92,6 +92,9 @@ export const ACTIONS = [
   { key: "salesReturn.inspect", area: "selling", label: "Inspect returned goods", description: "Check returned pieces and put them back on sale or hold them.", roles: ["founder", "warehouse", "store"] },
   { key: "pos.sell", area: "selling", label: "Sell at the till", description: "Ring up a sale in a store.", roles: ["founder", "store"] },
   { key: "till.review", area: "selling", label: "Review till sessions", description: "Check cash counts and close till sessions.", roles: ["founder", "finance"] },
+  { key: "promotion.manage", area: "selling", label: "Manage promotions", description: "Set up discount codes, offers and price drops.", roles: ["founder"] },
+  { key: "case.manage", area: "selling", label: "Handle customer cases", description: "Open, update and close customer service cases.", roles: ["founder", "support"] },
+  { key: "audit.view", area: "settings", label: "View the audit trail", description: "Read the audit trail of who changed what.", roles: ["founder", "auditor"] },
   { key: "demo.reset", area: "settings", label: "Reset the demo data", description: "Put every record back to how the demo started.", roles: EVERY_WORKING_ROLE },
 ] as const satisfies readonly { key: string; area: string; label: string; description: string; roles: readonly UserRole[] }[];
 export type ActionKey = (typeof ACTIONS)[number]["key"];

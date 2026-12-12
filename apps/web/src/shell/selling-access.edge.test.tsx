@@ -64,6 +64,8 @@ const SELLING_CHILDREN: [string, string][] = [
   ["Till sessions", "/selling/till-sessions"],
   ["Customers and members", "/selling/customers"],
   ["Membership rules", "/selling/membership"],
+  ["Promotions", "/selling/promotions"],
+  ["Customer cases", "/selling/cases"],
   ["Tax invoices", "/selling/tax-invoices"],
   ["Sales reports", "/selling/reports"],
 ];
@@ -200,7 +202,7 @@ describe("Selling by role at /selling/orders, driven from ROLES", () => {
 });
 
 describe("the Selling nav children (AC 4)", () => {
-  it("are exactly the ten, in order, with the spec's labels and paths", () => {
+  it("are exactly the twelve (S-G.1 adds Promotions and Customer cases), in order, with the spec's labels and paths", () => {
     expect(selling().href).toBe("/selling");
     expect(selling().children!.map((c) => [c.label, c.href])).toEqual(SELLING_CHILDREN);
   });

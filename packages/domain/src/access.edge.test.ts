@@ -6,6 +6,8 @@ import { USER_ROLES, type UserRole } from "./masters";
 const as = (role: UserRole, status: "active" | "inactive" = "active") => ({ role, status });
 const who = (action: string) => USER_ROLES.filter((r) => can(as(r), action)).sort();
 const sees = (area: string) => USER_ROLES.filter((r) => canSee(as(r), area)).sort();
+// Read-only view rights: holding them changes no data.
+const READ_ONLY: string[] = ["attention.seeAll", "audit.view"];
 
 describe("can(): guards", () => {
   it("an unknown action is refused for every role", () => {
@@ -84,10 +86,11 @@ describe("matrix highlights", () => {
   });
   it("users.manage is founder only", () => expect(who("users.manage")).toEqual(["founder"]));
 
-  it("the auditor's only action is attention.seeAll, and it has no action that changes data", () => {
+  it("the auditor holds only the read-only attention.seeAll and audit.view, and no action that changes data", () => {
     expect(who("attention.seeAll")).toContain("auditor");
-    expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key)).toEqual(["attention.seeAll"]);
-    for (const a of ACTIONS) if (a.key !== "attention.seeAll") expect(can(as("auditor"), a.key), a.key).toBe(false);
+    expect(who("audit.view")).toContain("auditor");
+    expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key).sort()).toEqual(["attention.seeAll", "audit.view"]);
+    for (const a of ACTIONS) if (!READ_ONLY.includes(a.key)) expect(can(as("auditor"), a.key), a.key).toBe(false);
   });
 
   it("the auditor sees buying, reports, money and stock", () => {
@@ -95,7 +98,7 @@ describe("matrix highlights", () => {
   });
 
   it("every role (active) has at least one area, and every role but the auditor has at least one action that changes data", () => {
-    const changing = ACTIONS.filter((a) => a.key !== "attention.seeAll");
+    const changing = ACTIONS.filter((a) => !READ_ONLY.includes(a.key));
     for (const r of USER_ROLES) {
       expect(AREAS.some((a) => canSee(as(r), a.id))).toBe(true);
       expect(ACTIONS.some((a) => can(as(r), a.key))).toBe(true);
