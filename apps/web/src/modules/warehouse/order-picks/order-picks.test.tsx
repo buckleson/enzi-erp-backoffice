@@ -80,6 +80,8 @@ describe("To pack", () => {
     const pack = await screen.findByRole("button", { name: /^Pack SHP-/ });
     fireEvent.click(pack);
     await waitFor(async () => expect((await shipments()).some((s) => s.status === "packed" && s.invoiceId)).toBe(true));
+    const link = await screen.findByRole("link", { name: "Print packing slip" });
+    expect(link).toHaveAttribute("href", expect.stringContaining("/selling/shipments/packing-slip?id="));
   });
 });
 

@@ -11,7 +11,7 @@ import { ALL as ALL_ORDERS, orderHooks } from "@/src/modules/selling/orders/data
 import { shipmentHooks, useShipmentAction } from "@/src/modules/selling/shipments/data";
 import { useMovements } from "@/src/modules/stock/ledger/data";
 import { ALL as ALL_STYLES, skuLabel, stylesHooks } from "@/src/modules/stock/styles/data";
-import { recordHref } from "@/src/shell/links";
+import { packingSlipHref, recordHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 import { combinedPickList, ordersToPick, useConfirmPicked, useStartPicking, type ShortInput } from "./data";
 
@@ -33,6 +33,7 @@ export function OrderPicks() {
   const [chosen, setChosen] = useState<string[]>([]);
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [packedNow, setPackedNow] = useState<string[]>([]);
 
   if (!can(user, "order.fulfil")) {
     return <EmptyState title="You can view this but not change it." description="Only the warehouse or the founder can pick and pack online orders." />;
@@ -45,6 +46,7 @@ export function OrderPicks() {
   const toPick = ordersToPick(orderList, shipList);
   const rows = combinedPickList(shipList, orderList, movements ?? [], zoneOf);
   const toPack = shipList.filter((s) => s.status === "picked").sort((a, b) => a.number.localeCompare(b.number));
+  const justPacked = shipList.filter((s) => packedNow.includes(s.id) && s.status !== "picked" && s.status !== "pick").sort((a, b) => a.number.localeCompare(b.number));
 
   const run = async (go: () => Promise<{ ok: boolean; error?: string }>, done: string, after?: () => void) => {
     if (working.current) return;
@@ -185,16 +187,24 @@ export function OrderPicks() {
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
-          {toPack.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nothing is waiting to be packed.</p>
-          ) : (
+          {toPack.length === 0 ? <p className="text-sm text-muted-foreground">Nothing is waiting to be packed.</p> : null}
+          {justPacked.map((s) => (
+            <div key={s.id} className="flex items-center gap-3 text-sm">
+              <span className="font-mono font-semibold">{s.number}</span>
+              <span className="text-muted-foreground">Packed.</span>
+              <Link href={packingSlipHref(s.id)} className="text-primary-text underline">
+                Print packing slip
+              </Link>
+            </div>
+          ))}
+          {toPack.length === 0 ? null : (
             toPack.map((s) => (
               <div key={s.id} className="flex items-center gap-3 text-sm">
                 <Link href={recordHref("shipments", s.id)} className="font-mono font-semibold text-primary-text underline">
                   {s.number}
                 </Link>
                 <span className="text-muted-foreground">{s.lines.map((l) => `${l.qty} × ${label(l.skuId)}`).join(", ")}</span>
-                <Button type="button" size="sm" loading={busy} aria-label={`Pack ${s.number}`} onClick={() => run(() => act({ kind: "pack", id: s.id }), "Packed and invoiced.")}>
+                <Button type="button" size="sm" loading={busy} aria-label={`Pack ${s.number}`} onClick={() => run(() => act({ kind: "pack", id: s.id }), "Packed and invoiced.", () => setPackedNow((p) => [...p, s.id]))}>
                   Pack
                 </Button>
               </div>

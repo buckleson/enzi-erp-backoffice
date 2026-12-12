@@ -41,6 +41,7 @@ export const recordHref = (kind: RecordKind, id: string) => withId(`${base(kind)
 export const editHref = (kind: RecordKind, id: string) => withId(`${base(kind)}/${kind}/edit`, id);
 export const compareHref = (id: string) => withId("/buying/quotes/compare", id);
 export const taxInvoicePrintHref = (id: string) => withId("/selling/tax-invoices/print", id);
+export const packingSlipHref = (id: string) => withId("/selling/shipments/packing-slip", id);
 export const printHref = (id: string) => withId("/buying/purchase-orders/print", id);
 
 /** A SKU page; the optional place and state narrow its movement history. */

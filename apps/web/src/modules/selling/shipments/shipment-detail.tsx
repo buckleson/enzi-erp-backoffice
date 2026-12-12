@@ -6,7 +6,7 @@ import { Button, DataTable, DetailPanel, EmptyState, Field, formatDateTime, Hist
 import Link from "next/link";
 import { useRef, useState, type ComponentProps } from "react";
 import { useSession } from "@/src/data/session";
-import { recordHref } from "@/src/shell/links";
+import { packingSlipHref, recordHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 import { ALL as ALL_STYLES, skuLabel, stylesHooks } from "@/src/modules/stock/styles/data";
 import { MessagesPanel } from "../messages/messages-panel";
@@ -115,6 +115,13 @@ export function ShipmentDetail({ id }: { id: string }) {
             </div>
           )}
           {s.status === "rto-in-transit" && <p className="text-sm text-muted-foreground">Three attempts failed. The parcel is on its way back.</p>}
+          {s.status !== "pick" && s.status !== "picked" && (
+            <div>
+              <Button asChild variant="outline">
+                <Link href={packingSlipHref(s.id)}>Print packing slip</Link>
+              </Button>
+            </div>
+          )}
           {s.status === "delivered" && (
             <div>
               <Button asChild variant="outline">
