@@ -15,6 +15,7 @@ import {
   toast,
 } from "@enzi/ui";
 import Link from "next/link";
+import { useState } from "react";
 
 import { can as canDo } from "@/src/data/permissions";
 import { PageHeader } from "@/src/shell/page-header";
@@ -26,7 +27,8 @@ import { useMasters } from "../masters";
 import { StateLine, timelineEntries } from "../requisitions/shared";
 import { quoteHooks } from "./data";
 import { RecordQuoteDialog } from "./record-quote";
-import { recordHref, compareHref } from "@/src/shell/links";
+import { recordHref, compareHref, rfqPrintHref } from "@/src/shell/links";
+import { SendDialog, SentLog } from "../send-dialog";
 
 const stepsFor = (s: Rfq["status"]): { steps: string[]; current: number } =>
   s === "cancelled"
@@ -34,7 +36,9 @@ const stepsFor = (s: Rfq["status"]): { steps: string[]; current: number } =>
     : { steps: ["Draft", "Sent", "Quotes in", "Awarded"], current: ["draft", "sent", "quotes-in", "awarded"].indexOf(s) };
 
 export function QuoteDetail({ id }: { id: string }) {
-  const { supplierName } = useMasters();
+  const { supplierName, supplier } = useMasters();
+  // Suppliers still to be offered the message after "Send", one dialog at a time.
+  const [toSend, setToSend] = useState<string[]>([]);
   const { user, ctx } = useActor();
   const q = quoteHooks.useOne(id);
   const update = quoteHooks.useUpdate();
@@ -56,13 +60,14 @@ export function QuoteDetail({ id }: { id: string }) {
     );
   }
 
-  const apply = async (r: { ok: true; patch: RfqPatch } | { ok: false; error: string }, message: string) => {
+  const apply = async (r: { ok: true; patch: RfqPatch } | { ok: false; error: string }, message: string): Promise<boolean> => {
     if (!r.ok) {
       toast(r.error);
-      return;
+      return false;
     }
     await update.mutateAsync({ id: rfq.id, patch: r.patch });
     toast(message);
+    return true;
   };
 
   const record = (quote: SupplierQuote) =>
@@ -86,7 +91,11 @@ export function QuoteDetail({ id }: { id: string }) {
         subtitle={`Asked ${n} ${n === 1 ? "supplier" : "suppliers"} · answers due ${formatDate(rfq.dueDate)} · ${rfq.quotes.length} of ${n} quotes in`}
         back={{ label: "Quotes", href: "/buying/quotes" }}
         actions={
-          buyer && (
+          <>
+            <Button variant="outline" asChild>
+              <Link href={rfqPrintHref(rfq.id)}>Print RFQ</Link>
+            </Button>
+            {buyer && (
             <>
               {(rfq.status === "draft" || open) && (
                 <ConfirmDialog
@@ -99,7 +108,11 @@ export function QuoteDetail({ id }: { id: string }) {
                 />
               )}
               {rfq.status === "draft" && (
-                <Button onClick={() => void apply(sendRfq(rfq, ctx()), `${rfq.number} is sent to ${n} ${n === 1 ? "supplier" : "suppliers"}.`)}>
+                <Button
+                  onClick={() =>
+                    void apply(sendRfq(rfq, ctx()), `${rfq.number} is sent to ${n} ${n === 1 ? "supplier" : "suppliers"}.`).then((ok) => ok && setToSend(rfq.supplierIds))
+                  }
+                >
                   Send to {n} {n === 1 ? "supplier" : "suppliers"}
                 </Button>
               )}
@@ -125,7 +138,8 @@ export function QuoteDetail({ id }: { id: string }) {
                 </>
               )}
             </>
-          )
+            )}
+          </>
         }
       />
       <StateLine status={rfq.status} number={rfq.number} />
@@ -187,7 +201,25 @@ export function QuoteDetail({ id }: { id: string }) {
           ]}
         />
       </div>
+      <div className="mt-8 max-w-3xl">
+        <SentLog refType="rfq" refId={rfq.id} />
+      </div>
       <HistoryTimeline className="mt-8 max-w-3xl" entries={timelineEntries(rfq.history)} />
+      {toSend[0] && (
+        <SendDialog
+          key={toSend[0]}
+          supplierName={supplierName(toSend[0])}
+          contacts={(supplier(toSend[0])?.contacts ?? []).filter((c) => c.email || c.phone)}
+          doc={{
+            refType: "rfq",
+            refId: rfq.id,
+            subject: `Request for quotation ${rfq.number}: ${rfq.title}`,
+            text: `Please send us your quote for ${rfq.title} (${rfq.number}) by ${formatDate(rfq.dueDate)}.`,
+            path: rfqPrintHref(rfq.id),
+          }}
+          onClose={() => setToSend((q) => q.slice(1))}
+        />
+      )}
     </>
   );
 }

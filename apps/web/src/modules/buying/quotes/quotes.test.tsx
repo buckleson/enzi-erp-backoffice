@@ -49,6 +49,12 @@ describe("QuoteDetail", () => {
     as("usr-aditi", <QuoteDetail id="rfq-002" />);
     fireEvent.click(await screen.findByRole("button", { name: "Send to 2 suppliers" }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith("RFQ-000002 is sent to 2 suppliers."));
+    // One dialog per invited supplier; the last "Close" is the footer button.
+    for (let i = 0; i < 2; i++) {
+      const title = (await screen.findByRole("dialog")).querySelector("h2")!.textContent;
+      fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
+      await waitFor(() => expect(screen.queryByText(title!)).not.toBeInTheDocument());
+    }
     expect(await screen.findByRole("button", { name: "Record a quote" })).toBeInTheDocument();
   });
 

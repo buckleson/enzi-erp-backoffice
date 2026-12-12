@@ -40,13 +40,14 @@ import { canMatchInvoice, invoiceSubtotal } from "@enzi/domain/procurement/suppl
 import { sampleHooks } from "../samples/data";
 import { localToday } from "@enzi/domain/dates";
 import { poHooks, poPrefix, poRepo } from "./data";
-import { applyTransition, attentionKind, cancelOrder, netRate, CANCEL_REASON_LABELS, lineSubtotal, type CancelInput, decideApproval, submitOrSend, canReceive, canRaise, canTransition, isEditable, isLate, lineDifference, lineDifferenceValue, lineRemaining, poStatusLabel, approvalDocument, isJobWork, poLifecycle, poTotals, sampleGateBlocks, type PoLine, type PoStatus, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import { applyTransition, attentionKind, cancelOrder, netRate, CANCEL_REASON_LABELS, lineSubtotal, type CancelInput, decideApproval, submitOrSend, canReceive, canRaise, isCommitted, canTransition, isEditable, isLate, lineDifference, lineDifferenceValue, lineRemaining, poStatusLabel, approvalDocument, isJobWork, poLifecycle, poTotals, sampleGateBlocks, type PoLine, type PoStatus, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { formatRate, materialLabel, moneyText, poTitle, UNIT_WORD } from "./format";
 import { useMasters, userName } from "../masters";
 import { Money, PoStatusPill, swatchOf, type Columns } from "./ui";
 import { editHref, printHref, recordHref } from "@/src/shell/links";
 import type { ApprovalAction } from "@enzi/domain/procurement/approvals";
 import { Attachments } from "../attachments";
+import { SendDialog, SentLog } from "../send-dialog";
 import { CancelOrderDialog } from "./cancel-dialog";
 import { IssueMaterialsDialog, WorkOrderComponents } from "./work-order-panel";
 import { canIssueMaterials, issueMaterials } from "@enzi/domain/procurement/work-order";
@@ -88,6 +89,7 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [issuing, setIssuing] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const back = { label: "Buying · Purchase orders", href: "/buying/purchase-orders" };
 
@@ -421,6 +423,11 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
             <Button variant="outline" asChild>
               <Link href={printHref(po.id)}>Print</Link>
             </Button>
+            {raiser && isCommitted(po) && po.status !== "closed" ? (
+              <Button variant="outline" onClick={() => setSending(true)}>
+                Send to supplier
+              </Button>
+            ) : null}
             {raiser && isEditable(po) ? (
               <Button variant="outline" asChild>
                 <Link href={editHref("purchase-orders", po.id)}>Change this order</Link>
@@ -611,10 +618,26 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
               { label: "Owner", value: userName(po.ownerId) },
             ]}
           />
+          <SentLog refType="po" refId={po.id} />
           <Attachments items={po.attachments} canEdit={raiser} by={user.name} onChange={(attachments) => update.mutateAsync({ id: po.id, patch: { attachments } }).then(() => undefined)} />
           <HistoryTimeline entries={po.history.map((h) => ({ at: formatDateTime(h.at), text: `${h.text} · ${h.by}` }))} />
         </div>
       </div>
+
+      {sending ? (
+        <SendDialog
+          supplierName={supplierName}
+          contacts={(supplier?.contacts ?? []).filter((c) => c.email || c.phone)}
+          doc={{
+            refType: "po",
+            refId: po.id,
+            subject: `${isJobWork(po) ? "Work order" : "Purchase order"} ${po.number}`,
+            text: `Please find ${isJobWork(po) ? "work order" : "purchase order"} ${po.number} from ENZI.`,
+            path: printHref(po.id),
+          }}
+          onClose={() => setSending(false)}
+        />
+      ) : null}
 
       {issuing ? <IssueMaterialsDialog po={po} m={m} onConfirm={issue} onClose={() => setIssuing(false)} /> : null}
 
