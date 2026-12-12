@@ -19,6 +19,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
   - S0.3.1 Affected-only workflow 235b2fe (GitHub green: code push 7/7 tasks, docs push 0 tasks) [x]
 
 ## Phase 0 — Follow-ups
+- Domain `dispatchTransfer` refusal ("Put every picked piece of <sku>…") still names the raw SKU id; use the item label like other sentences [ ]
 - Bump actions to Node-24 majors (v4 runs forced onto Node 24; deprecation warning) — needs user OK per R7 [ ]
 
 ## Phase 1 — Research and plan (orchestrator)
@@ -181,10 +182,10 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S4.4.2 Warehouse overview (dev B) 138ad9d [x]
 - S4.4.3 Warehouse reports (dev B, reassigned) 6c5c474 [x]
 - S4.4.4 Search covers Warehouse (dev A, reassigned) 078513f [x]
-- S4.6.1 Handheld goods receipt against an arrival or PO (dev A) [ ]
-- S4.6.2 Count plans: weekly section / quarterly full (dev B) [ ]
-- S4.6.3 Packing slip print (dev C) [ ]
-- S4.5.1 E2E Warehouse flows per role (test writer) (9 tests; 1 red: carton labels link bug, fixing) [.]
+- S4.6.1 Handheld goods receipt against an arrival or PO (dev A) (building) [.]
+- S4.6.2 Count plans: weekly section / quarterly full (dev C) (building) [.]
+- S4.6.3 Packing slip print (dev C) (edge tests) [.]
+- S4.5.1 E2E Warehouse flows per role (test writer) (committed on p4-e2e, gate with wave 5) [.]
 - S4.5.2 Republish GitHub Pages + user approval [ ]
 
 ## Module census (user request 2026-12-12: research every module/sub-module of reference ERPs, check past phases, then continue)
