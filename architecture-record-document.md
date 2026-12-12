@@ -239,3 +239,20 @@ Four kinds (ADR-036 addendum 1): code, buy-x-get-y, price-drop, member (incl. bi
 
 ### ADR-038 — UPI tender at the till (2026-12-13)
 `upi` joins the tender methods and till Amounts (stored sessions default to 0). A UPI tender carries a demo ref `DEMO-UPI-<sale number>`; no gateway. UPI is expected, not counted, at close: a missing counted UPI equals expected. Change comes only from cash. UPI earns points like card.
+
+### ADR-039 — Demo outbox for supplier and staff messages (2026-12-13)
+Messages to suppliers (PO/RFQ) and staff (scheduled reports) go to one local outbox (`enzi:v1:outbox`, status "demo – not sent"); customer messages stay in the Selling messages store. One row per contact × channel; the same document to the same contact and channel on the same local day writes nothing new (check and write in one serial queue). Links in messages are absolute via `absoluteLink()` using `NEXT_PUBLIC_BASE_PATH` from next.config (the Pages basePath), with a trailing slash. Nothing is really sent until a mail/WhatsApp provider is chosen.
+
+### ADR-040 — Opening stock and movement reversal (2026-12-13)
+A new store's opening stock is one transfer request from Bhiwandi sized from a reference store's 4-week sales × city demand % (each size ≥ 1); it is refused once the store has movements or an open opening transfer. The `opening` movement kind stays for initial balances. From the UI only adjustments, opening balances and bin-move pairs can be reversed (with a reason, `stock.adjust`); document movements are corrected through their documents. A bin-move pair is matched by refId + SKU + state + owner + lot + place + time.
+
+### ADR-041 — Late delivery reasons and penalties (2026-12-13)
+A late PO records a reason (supplier capacity, material delay, quality rework, transport, other + note). Contracts may carry a late penalty % per whole late week and a cap %, applied per late line. The penalty is raised once per PO as a debit-note line with tax 0 (demo, until the GST treatment is confirmed — 5.7); the contract is the supplier's newest one covering the order date. Calendar dates are checked as real dates.
+
+### ADR-042 — Customer service cases (2026-12-13)
+A case (CS- numbers) belongs to a customer (optionally an order), is owned by an active support user (else the founder), is due 2 local days after opening, keeps notes, and closes only with a resolution. Only `case.manage` (founder, support) changes cases. No attention kind yet.
+
+### ADR-043 — Audit trail at the storage layer (2026-12-13)
+Every create, update and remove through the local store appends one line to `enzi:v1:audit`: who, when, store, record, action and top-level field before/after (createdAt/updatedAt excluded; no-op updates write nothing). Lines are newline-separated JSON, capped at 2,000; seeding, reading and the log stores (activity, outbox, messages) are not audited; demo reset clears it. Readers: founder and auditor (`audit.view`). When a real backend arrives the same rows move to the server.
+
+Wave G also adds: UPI tender (ADR-038), promotions (ADR-037), member birthday + style launch date with 2-day member early access, receipt unit conversion with exact PO-unit values until the user types, e-receipt for consenting members, similar item when sold out (same category, gender, size; nearest MRP; max 3; never stock already in the basket), five morning numbers on Today, stock ageing (FIFO by arrival at the place), scheduled reports (fixed; P&L pack waits for Phase 6).
