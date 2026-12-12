@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRealDate } from "../dates";
 
 export const STYLE_CATEGORIES = ["tops", "bottoms", "layers", "accessories"] as const;
 export const STYLE_GENDERS = ["men", "women", "unisex"] as const;
@@ -38,10 +39,7 @@ export const StyleFieldsSchema = z.object({
   hsn: z.string().min(1),
   status: z.enum(STYLE_STATUSES),
   /** First day the style is on sale to everyone (YYYY-MM-DD); members get it earlier. */
-  launchOn: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
+  launchOn: z.string().refine(isRealDate, "Use a real date as YYYY-MM-DD").optional(),
 });
 export const StyleSchema = StyleFieldsSchema.refine((s) => s.memberPrice === undefined || s.memberPrice < s.mrp, {
   message: "Member price must be less than the MRP",

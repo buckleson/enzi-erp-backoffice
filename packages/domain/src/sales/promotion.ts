@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRealDate } from "../dates";
 
 export const PROMOTION_KINDS = [
   "code",
@@ -7,7 +8,7 @@ export const PROMOTION_KINDS = [
   "member",
 ] as const;
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const day = z.string().refine(isRealDate, "Use a real date as YYYY-MM-DD");
 
 export const PromotionSchema = z
   .object({

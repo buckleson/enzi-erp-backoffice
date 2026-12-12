@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MemberSchema } from "./customer";
 import { PromotionSchema, applyPromotions, type Promotion } from "./promotion";
-import { EARLY_ACCESS_DAYS, onSaleFor } from "../product/style";
+import { EARLY_ACCESS_DAYS, StyleSchema, onSaleFor } from "../product/style";
 
 const base = { styleCodes: [], startsOn: "2026-12-01", endsOn: "2026-12-31" };
 const promo = (
@@ -39,6 +39,22 @@ describe("PromotionSchema", () => {
     expect(
       PromotionSchema.safeParse({ ...ok, endsOn: "2026-11-30" }).success,
     ).toBe(false);
+  });
+});
+
+describe("real calendar dates", () => {
+  const ok = promo({ id: "a", kind: "price-drop", pct: 10 });
+  it("refuses 2026-02-29, 2026-04-31 and 2026-13-45; accepts 2028-02-29", () => {
+    for (const d of ["2026-02-29", "2026-04-31", "2026-13-45"]) {
+      expect(PromotionSchema.safeParse({ ...ok, startsOn: d, endsOn: "2030-01-01" }).success).toBe(false);
+      expect(PromotionSchema.safeParse({ ...ok, startsOn: "2026-01-01", endsOn: d }).success).toBe(false);
+    }
+    expect(PromotionSchema.safeParse({ ...ok, startsOn: "2028-02-29", endsOn: "2028-03-01" }).success).toBe(true);
+  });
+  it("applies to a style launch date", () => {
+    const style = { id: "s", createdAt: "", updatedAt: "", code: "t", name: "T", category: "tops", gender: "men", season: "x", colours: [{ code: "a", name: "A", swatch: "a" }], sizes: ["M"], mrp: 10, cost: 5, hsn: "6109", status: "active" };
+    expect(StyleSchema.safeParse({ ...style, launchOn: "2026-02-29" }).success).toBe(false);
+    expect(StyleSchema.safeParse({ ...style, launchOn: "2028-02-29" }).success).toBe(true);
   });
 });
 
