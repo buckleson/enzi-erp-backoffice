@@ -67,7 +67,7 @@ Unicommerce, Increff, Vinculum, LS Central, Lightspeed, Shopify, Easyrewardz, Ap
   - Final inspection as a hard gate before shipping.
   - Rework with re-inspection by the QC manager.
 - **Close-out:** consumption against plan, and the factory scorecard.
-- **Open question:** cut plans and bundle tickets — the answers never mention cutting.
+- **Cutting:** cut plans and bundle tickets are out of scope — the factory's job (user, ADR-036 addendum 1).
 
 ### D. Phase 6 — Finance (from finance.md)
 - Ledger core: entities, chart of accounts, journals, periods.
