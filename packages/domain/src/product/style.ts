@@ -37,6 +37,11 @@ export const StyleFieldsSchema = z.object({
   cost: z.number().positive(),
   hsn: z.string().min(1),
   status: z.enum(STYLE_STATUSES),
+  /** First day the style is on sale to everyone (YYYY-MM-DD); members get it earlier. */
+  launchOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 export const StyleSchema = StyleFieldsSchema.refine((s) => s.memberPrice === undefined || s.memberPrice < s.mrp, {
   message: "Member price must be less than the MRP",
@@ -73,4 +78,16 @@ export function parseSkuId(id: string): { styleCode: string; colourCode: string;
   const size = m[3].toUpperCase();
   if (!(STYLE_SIZES as readonly string[]).includes(size)) return null;
   return { styleCode: m[1], colourCode: m[2], size: size as StyleSize };
+}
+
+/** Members may buy a new drop this many days before everyone else. */
+export const EARLY_ACCESS_DAYS = 2;
+
+/** Whether the style can be bought on `today` (local YYYY-MM-DD): members from launchOn minus 2 days, others from launchOn. */
+export function onSaleFor(style: Pick<Style, "launchOn">, who: { member: boolean }, today: string): boolean {
+  if (!style.launchOn) return true;
+  if (!who.member) return today >= style.launchOn;
+  const [y, m, d] = style.launchOn.split("-").map(Number) as [number, number, number];
+  const from = new Date(Date.UTC(y, m - 1, d - EARLY_ACCESS_DAYS)).toISOString().slice(0, 10);
+  return today >= from;
 }

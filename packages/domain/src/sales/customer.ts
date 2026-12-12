@@ -38,6 +38,15 @@ export const MemberSchema = z.object({
   tier: z.enum(MEMBER_TIERS),
   consent: z.object({ whatsapp: z.boolean(), email: z.boolean() }),
   preferredChannel: z.enum(CHANNELS),
+  /** Month and day of birth, "MM-DD" (02-29 allowed). */
+  birthday: z
+    .string()
+    .regex(/^\d{2}-\d{2}$/)
+    .refine((v) => {
+      const [m, d] = v.split("-").map(Number) as [number, number];
+      return m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.UTC(2024, m, 0)).getUTCDate();
+    }, "Use a real month and day as MM-DD")
+    .optional(),
 });
 export type Member = z.infer<typeof MemberSchema>;
 
