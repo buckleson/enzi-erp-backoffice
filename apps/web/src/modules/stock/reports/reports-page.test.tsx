@@ -21,6 +21,16 @@ describe("Stock reports page", () => {
     }
   });
 
+  it("shows stock ageing with a place filter and a total row", async () => {
+    renderAs(<StockReportsPage />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Stock ageing" }));
+    expect(await screen.findByRole("heading", { name: "Stock ageing" })).toBeInTheDocument();
+    expect(await screen.findByRole("columnheader", { name: "90+ days" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Place")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Totals")).toHaveTextContent(/Total on hand: \d+ pieces/);
+    expect(screen.queryByRole("cell", { name: "Total" })).not.toBeInTheDocument();
+  });
+
   it("downloads the transfer register as CSV", async () => {
     const create = vi.fn(() => "blob:x");
     URL.createObjectURL = create;

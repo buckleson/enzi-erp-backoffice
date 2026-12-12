@@ -18,13 +18,14 @@ import { ALL as ALL_TRANSFERS, transferHooks } from "../transfers/data";
 import { statusLabel } from "../transfers/ui";
 import { STATE_LABEL } from "../overview/views";
 import { ReverseDialog } from "./reverse-dialog";
-import { dateOf, isReversed, movementRegister, onHandRows, reversalLegs, reversible, skusOfStyles, stockOuts, transferRegister, valuationRows } from "./aggregate";
+import { AGEING_BUCKETS, ageingRows, dateOf, isReversed, movementRegister, onHandRows, reversalLegs, reversible, skusOfStyles, stockOuts, transferRegister, valuationRows } from "./aggregate";
 
 const REPORTS = [
   { value: "on-hand", label: "On hand" },
   { value: "movements", label: "Movements register" },
   { value: "stock-outs", label: "Stock-outs" },
   { value: "valuation", label: "Valuation" },
+  { value: "ageing", label: "Stock ageing" },
   { value: "transfers", label: "Transfer register" },
 ];
 
@@ -39,6 +40,8 @@ interface Table {
   note?: string;
   cols: Col[];
   rows: CsvCell[][];
+  /** Ageing only: the totals line, shown above the table and last in the CSV; not a table row. */
+  totals?: CsvCell[];
   /** Movements register only: the movement behind each row. */
   movementIds?: string[];
 }
@@ -124,6 +127,17 @@ export function StockReportsPage() {
             lv.data?.items ?? [],
           ).map((o) => [place(o.storeId), skuCode(o.skuId)]),
         };
+      case "ageing": {
+        const rows = ageingRows(movements, asOf, { locationId: placeId });
+        const sum = (i: number) => Math.round(rows.reduce((t, r) => t + (i < 4 ? r.buckets[i] : r.total), 0) * 1000) / 1000;
+        return {
+          title: "Stock ageing",
+          note: "Pieces on hand at each place, every state except on-the-way, by days since they arrived there (oldest pieces leave first).",
+          cols: [{ header: "SKU" }, { header: "Place" }, ...AGEING_BUCKETS.map((b) => ({ header: `${b} days`, numeric: true })), { header: "Total", numeric: true }],
+          rows: rows.map((r) => [skuCode(r.skuId), place(r.locationId), ...r.buckets, r.total]),
+          ...(rows.length > 0 ? { totals: ["Total", "", sum(0), sum(1), sum(2), sum(3), sum(4)] } : {}),
+        };
+      }
       case "valuation":
         return {
           title: "Valuation",
@@ -203,12 +217,30 @@ export function StockReportsPage() {
   };
 
   const exportCsv = () => {
-    if (table) downloadCsv(`stock-${report}-${report === "movements" ? `${from}-to-${to}` : report === "on-hand" || report === "valuation" ? asOf : today}.csv`, toCsv(table.cols.map((c) => c.header), table.rows));
+    if (table) downloadCsv(`stock-${report}-${report === "movements" ? `${from}-to-${to}` : report === "on-hand" || report === "valuation" || report === "ageing" ? asOf : today}.csv`, toCsv(table.cols.map((c) => c.header), table.totals ? [...table.rows, table.totals] : table.rows));
   };
 
   if (!canSee(user, "stock")) return <AccessDenied area="Stock" />;
 
-  const needsAsOf = report === "on-hand" || report === "valuation";
+  const placeField = (
+        <Field label="Place" htmlFor="srep-place">
+          <Select value={placeId || "all"} onValueChange={(v) => setPlaceId(v === "all" ? "" : v)}>
+            <SelectTrigger id="srep-place" className="w-52">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All places</SelectItem>
+              {m.locations.map((l) => (
+                <SelectItem key={l.id} value={l.id}>
+                  {l.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+  );
+
+  const needsAsOf = report === "on-hand" || report === "valuation" || report === "ageing";
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -231,6 +263,7 @@ export function StockReportsPage() {
               <Input id="srep-asof" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="w-40" />
             </Field>
           )}
+          {report === "ageing" && placeField}
           {report === "movements" && (
             <>
               <Field label="From" htmlFor="srep-from">
@@ -254,21 +287,7 @@ export function StockReportsPage() {
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Place" htmlFor="srep-place">
-                <Select value={placeId || "all"} onValueChange={(v) => setPlaceId(v === "all" ? "" : v)}>
-                  <SelectTrigger id="srep-place" className="w-52">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All places</SelectItem>
-                    {m.locations.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {l.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
+              {placeField}
               <Field label="SKU" htmlFor="srep-sku">
                 <Select value={skuId || "all"} onValueChange={(v) => setSkuId(v === "all" ? "" : v)}>
                   <SelectTrigger id="srep-sku" className="w-64">
@@ -294,6 +313,11 @@ export function StockReportsPage() {
             {table.title}
           </h2>
           {table.note && <p className="text-xs text-muted-foreground">{table.note}</p>}
+          {table.totals && (
+            <p className="text-sm font-medium" aria-label="Totals">
+              Total on hand: {table.totals[6]} pieces ({AGEING_BUCKETS.map((b, i) => `${b} days: ${table.totals![2 + i]}`).join(" · ")})
+            </p>
+          )}
           <DataTable
             data={withActions ? table.rows.map((r, i) => [...r, table.movementIds![i]]) : table.rows}
             columns={columns}

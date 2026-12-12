@@ -117,3 +117,75 @@ export function transferRegister(transfers: readonly Transfer[]) {
     }));
 }
 
+
+export const AGEING_BUCKETS = ["0-30", "31-60", "61-90", "90+"] as const;
+export interface AgeingRow {
+  skuId: string;
+  locationId: string;
+  /** Pieces per bucket, in AGEING_BUCKETS order. */
+  buckets: [number, number, number, number];
+  total: number;
+}
+
+const DAY = 86_400_000;
+const dayNo = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
+/** Moves inside a place: only what they net across the counted states is an arrival or a departure. */
+const IN_PLACE: readonly MovementKind[] = ["state-change", "owner-change", "bin-move", "sale-reservation"];
+
+/**
+ * Age of the pieces at each place, FIFO, for what is on hand on `asOf`: every state except on-the-way.
+ * Pieces that arrive (anything that adds counted pieces, including a state change out of on-the-way) form layers dated by their local day;
+ * pieces that leave use up the oldest layer first. Moves between bins, states or owners inside a place are not arrivals.
+ * A departure with no layer to take from waits and cancels the next arrival. Age is whole local days from the layer to `asOf`.
+ */
+export function ageingRows(movements: readonly Movement[], asOf: string, filter: { locationId?: string } = {}): AgeingRow[] {
+  const groups = new Map<string, { skuId: string; locationId: string; events: { day: string; delta: number; order: string }[] }>();
+  const nets = new Map<string, { group: string; day: string; delta: number; order: string }>();
+  for (const m of upTo(movements, asOf)) {
+    if (filter.locationId && m.locationId !== filter.locationId) continue;
+    const delta = m.state === "on-the-way" ? 0 : m.qty;
+    if (delta === 0) continue;
+    const gk = `${m.skuId}|${m.locationId}`;
+    const g = groups.get(gk) ?? { skuId: m.skuId, locationId: m.locationId, events: [] };
+    groups.set(gk, g);
+    const order = `${m.at}|${m.createdAt}`;
+    if (IN_PLACE.includes(m.kind)) {
+      const nk = `${gk}|${m.kind}|${m.refId ?? ""}|${m.at}`;
+      const n = nets.get(nk) ?? { group: gk, day: dateOf(m.at), delta: 0, order };
+      n.delta += delta;
+      nets.set(nk, n);
+    } else g.events.push({ day: dateOf(m.at), delta, order });
+  }
+  for (const n of nets.values()) if (Math.abs(n.delta) > 1e-9) groups.get(n.group)!.events.push({ day: n.day, delta: n.delta, order: n.order });
+
+  const out: AgeingRow[] = [];
+  for (const g of groups.values()) {
+    const layers: { day: string; qty: number }[] = [];
+    let owed = 0;
+    for (const e of g.events.sort((a, b) => a.order.localeCompare(b.order))) {
+      if (e.delta > 0) {
+        const cancel = Math.min(owed, e.delta);
+        owed = r3(owed - cancel);
+        if (e.delta - cancel > 0) layers.push({ day: e.day, qty: r3(e.delta - cancel) });
+      } else {
+        let need = -e.delta;
+        while (need > 1e-9 && layers.length > 0) {
+          const take = Math.min(need, layers[0].qty);
+          layers[0].qty = r3(layers[0].qty - take);
+          need = r3(need - take);
+          if (layers[0].qty <= 0) layers.shift();
+        }
+        owed = r3(owed + need);
+      }
+    }
+    const buckets: AgeingRow["buckets"] = [0, 0, 0, 0];
+    for (const l of layers) {
+      const age = Math.max(0, dayNo(asOf) - dayNo(l.day));
+      const i = age <= 30 ? 0 : age <= 60 ? 1 : age <= 90 ? 2 : 3;
+      buckets[i] = r3(buckets[i] + l.qty);
+    }
+    const total = r3(buckets.reduce((s, b) => s + b, 0));
+    if (total > 0) out.push({ skuId: g.skuId, locationId: g.locationId, buckets, total });
+  }
+  return out.sort((a, b) => a.locationId.localeCompare(b.locationId) || a.skuId.localeCompare(b.skuId));
+}

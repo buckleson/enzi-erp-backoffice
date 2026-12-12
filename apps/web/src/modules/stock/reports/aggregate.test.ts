@@ -8,7 +8,7 @@ import transferSeed from "@/src/data/seed/stock/transfer-movements.json";
 import transfersSeed from "@/src/data/seed/stock/transfers.json";
 import stylesSeed from "@/src/data/seed/stock/styles.json";
 import levelsSeed from "@/src/data/seed/stock/levels.json";
-import { isReversed, movementRegister, reversalLegs, onHandRows, skusOfStyles, reversible, stockOuts, transferRegister, upTo, valuationRows } from "./aggregate";
+import { ageingRows, isReversed, movementRegister, reversalLegs, onHandRows, skusOfStyles, reversible, stockOuts, transferRegister, upTo, valuationRows } from "./aggregate";
 
 const mv = (o: Partial<Movement>): Movement => ({
   id: "m", at: "2026-12-01T10:00:00.000Z", skuId: "sku-a", locationId: "loc-w", state: "ready", ownerId: "co-in", qty: 1, kind: "opening", by: "t", createdAt: "t", updatedAt: "t", ...o,
@@ -136,5 +136,52 @@ describe("reversible / isReversed", () => {
     const other = [mk("c", "bin-move", "p1", 2), mk("d", "bin-move", "p1", -2), ...ledger];
     expect(isReversed(other[0], other)).toBe(false);
     expect(reversalLegs(other[0], other).map((x) => x.id)).toEqual(["c", "d"]);
+  });
+});
+
+describe("ageingRows", () => {
+  let n = 0;
+  const mv = (day: string, qty: number, kind: Movement["kind"] = "receipt", state: Movement["state"] = "ready", extra: Partial<Movement> = {}) =>
+    ({ id: `a${n++}`, at: `${day}T10:00:00.000Z`, createdAt: `${day}T10:00:00.000Z`, skuId: "sku-a", locationId: "loc-x", state, ownerId: "co", qty, kind, by: "t", ...extra }) as Movement;
+  it("takes the oldest pieces first and buckets what is left", () => {
+    const rows = ageingRows([mv("2026-08-01", 10, "opening"), mv("2026-11-20", 5), mv("2026-12-01", -12, "sale")], "2026-12-10");
+    // 10 old + 5 (20 days) - 12 => 3 left of the 20-day layer
+    expect(rows).toEqual([{ skuId: "sku-a", locationId: "loc-x", buckets: [3, 0, 0, 0], total: 3 }]);
+  });
+  it("buckets by whole days and totals equal on hand", () => {
+    const ms = [mv("2026-11-10", 1), mv("2026-10-11", 2), mv("2026-09-11", 3), mv("2026-06-01", 4)];
+    const [r] = ageingRows(ms, "2026-12-10");
+    expect(r.buckets).toEqual([1, 2, 3, 4]); // 30, 60, 90, 192 days
+    expect(r.total).toBe(10);
+  });
+  it("is empty with no stock and ignores on-the-way and later movements", () => {
+    expect(ageingRows([], "2026-12-10")).toEqual([]);
+    expect(ageingRows([mv("2026-12-01", 5, "transfer-in", "on-the-way"), mv("2026-12-20", 5)], "2026-12-10")).toEqual([]);
+  });
+  it("does not treat a bin-move or state change inside a place as an arrival", () => {
+    const rows = ageingRows(
+      [
+        mv("2026-06-01", 4, "opening"),
+        mv("2026-12-09", -4, "bin-move", "ready", { binId: "A", refId: "b1" }),
+        mv("2026-12-09", 4, "bin-move", "ready", { binId: "B", refId: "b1" }),
+        mv("2026-12-09", -4, "state-change", "ready", { refId: "s1" }),
+        mv("2026-12-09", 4, "state-change", "reserved", { refId: "s1" }),
+      ],
+      "2026-12-10",
+    );
+    expect(rows[0].buckets).toEqual([0, 0, 0, 4]);
+  });
+  it("dates a transfer from its arrival and filters by place", () => {
+    const ms = [
+      mv("2026-12-01", 3, "transfer-in", "on-the-way"),
+      mv("2026-12-05", -3, "state-change", "on-the-way", { refId: "t" }),
+      mv("2026-12-05", 3, "state-change", "ready", { refId: "t" }),
+      mv("2026-12-05", 2, "receipt", "ready", { locationId: "loc-y" }),
+    ];
+    expect(ageingRows(ms, "2026-12-10", { locationId: "loc-x" })).toEqual([{ skuId: "sku-a", locationId: "loc-x", buckets: [3, 0, 0, 0], total: 3 }]);
+    expect(ageingRows(ms, "2026-12-10")).toHaveLength(2);
+  });
+  it("lets a departure that precedes its arrival cancel it", () => {
+    expect(ageingRows([mv("2026-12-01", -2, "sale"), mv("2026-12-02", 5)], "2026-12-10")[0].total).toBe(3);
   });
 });
