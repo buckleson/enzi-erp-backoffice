@@ -153,6 +153,13 @@ describe("cancel and change size", () => {
     expect(cancelLines(order(lines), [{ line: 1, qty: 1 }], base, ctx).ok).toBe(true);
   });
 
+  it("a line takes an optional list price and promotion; old lines without them still parse", () => {
+    const parse = (extra = {}) => OrderSchema.shape.lines.element.safeParse(line("s1", 1, extra)).success;
+    expect(parse()).toBe(true);
+    expect(parse({ listPrice: 1000, promotionId: "promo-x" })).toBe(true);
+    expect(parse({ listPrice: -1 })).toBe(false);
+  });
+
   it("ship-to state code is two capital letters", () => {
     const shipTo = { name: "A", line: "1 Rd", city: "Thane", stateCode: "MH", pin: "400601" };
     const parse = (stateCode: string) => OrderSchema.shape.shipTo.safeParse({ ...shipTo, stateCode }).success;

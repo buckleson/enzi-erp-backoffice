@@ -120,18 +120,14 @@ export function applyPromotions(
     const free = Math.floor(total / group) * p.getQty!;
     if (free === 0) continue;
     // the cheapest pieces are free (ties: earlier line first)
-    const pieces = idx.flatMap((i) =>
-      Array.from({ length: lines[i]!.qty }, () => i),
-    );
-    pieces.sort(
-      (a, b) =>
-        paise(lines[a]!.listPrice) - paise(lines[b]!.listPrice) || a - b,
-    );
-    const freed = pieces.slice(0, free);
-    const worth = freed.reduce(
-      (n, i) => n + Math.round((paise(lines[i]!.listPrice) * p.pct) / 100),
-      0,
-    );
+    let left0 = free;
+    let worth = 0;
+    for (const i of [...idx].sort((x, y) => paise(lines[x]!.listPrice) - paise(lines[y]!.listPrice) || x - y)) {
+      const take = Math.min(left0, lines[i]!.qty);
+      worth += take * Math.round((paise(lines[i]!.listPrice) * p.pct) / 100);
+      left0 -= take;
+      if (left0 === 0) break;
+    }
     // spread over the group's lines in proportion to price; the last line takes the rounding
     const totals = idx.map((i) => paise(lines[i]!.listPrice) * lines[i]!.qty);
     const sum = totals.reduce((a, b) => a + b, 0);

@@ -14,7 +14,11 @@ export const PAYMENT_METHODS = ["upi", "card", "netbanking", "wallet"] as const;
 export const OrderLineSchema = z.object({
   skuId: z.string().min(1),
   qty: z.number().int().positive("Enter a quantity above zero"),
+  /** What one piece costs after any promotion (GST-inclusive); GST and credit notes use this. */
   unitPrice: z.number().min(0),
+  /** The price before the promotion, and which promotion lowered it; absent on orders from before promotions. */
+  listPrice: z.number().min(0).optional(),
+  promotionId: z.string().min(1).optional(),
   reservedQty: z.number().int().min(0),
   shippedQty: z.number().int().min(0),
   cancelledQty: z.number().int().min(0),
@@ -49,6 +53,8 @@ export const OrderSchema = z.object({
   lines: z.array(OrderLineSchema).min(1, "Add at least one line"),
   payment: PaymentSchema,
   shipping: z.literal(0),
+  /** The offer code the customer typed, when it was a valid one. */
+  promoCode: z.string().min(1).optional(),
 });
 export type Order = z.infer<typeof OrderSchema>;
 

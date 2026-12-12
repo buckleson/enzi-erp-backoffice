@@ -7,7 +7,6 @@ import { LOYALTY_RULES, normalisePhone } from "@enzi/domain/sales/customer";
 import { STATE_ABBRS } from "@enzi/domain/sales/gst";
 import { balance } from "@enzi/domain/sales/loyalty";
 import { PAYMENT_METHODS, WEB_LOCATION_ID, WEB_OWNER_ID } from "@enzi/domain/sales/order";
-import { priceFor } from "@enzi/domain/sales/pricing";
 import { creditBalance } from "@enzi/domain/sales/store-credit";
 import { sellable } from "@enzi/domain/stock/ledger";
 import {
@@ -36,7 +35,8 @@ import { PageHeader } from "@/src/shell/page-header";
 import { useMovements } from "@/src/modules/stock/ledger/data";
 import { ALL as ALL_STYLES, stylesHooks } from "@/src/modules/stock/styles/data";
 import { ALL, creditHooks, customerHooks, pointsHooks } from "../customers/data";
-import { useCreateOrder } from "./data";
+import { ALL as ALL_PROMOS, describePromotion, promotionHooks } from "../promotions/data";
+import { codeProblem, priceWebLines, useCreateOrder } from "./data";
 
 const back = { label: "Selling · Orders", href: "/selling/orders" };
 const METHOD: Record<(typeof PAYMENT_METHODS)[number], string> = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet" };
@@ -72,6 +72,7 @@ export function OrderForm() {
   const { data: pts } = pointsHooks.useList(ALL);
   const { data: cr } = creditHooks.useList(ALL);
   const { data: movements } = useMovements();
+  const { data: promos } = promotionHooks.useList(ALL_PROMOS);
   const working = useRef(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -81,6 +82,7 @@ export function OrderForm() {
   const [method, setMethod] = useState<(typeof PAYMENT_METHODS)[number]>("upi");
   const [points, setPoints] = useState("");
   const [credit, setCredit] = useState("");
+  const [code, setCode] = useState("");
 
   if (!can(user, "order.create")) {
     return (
@@ -95,7 +97,7 @@ export function OrderForm() {
       />
     );
   }
-  if (!styles || !customers || !pts || !cr || !movements) return <Skeleton className="h-64 w-full" aria-busy />;
+  if (!styles || !customers || !pts || !cr || !movements || !promos) return <Skeleton className="h-64 w-full" aria-busy />;
 
   const active = styles.items.filter((s) => s.status === "active");
   const normal = normalisePhone(phone);
@@ -110,10 +112,18 @@ export function OrderForm() {
     const style = active.find((s) => s.id === r.styleId);
     return style && skusOf(style).find((k) => k.colour.code === r.colour && k.size === r.size);
   };
-  const priced = rows.map((r) => {
-    const style = active.find((s) => s.id === r.styleId);
-    const sku = skuOf(r);
-    return { sku, qty: Number(r.qty), price: style && sku ? priceFor(style, { member }) : 0, online: sku ? sellable(movements, sku.id, WEB_LOCATION_ID, { channel: "online", ownerId: WEB_OWNER_ID }) : undefined };
+  const base = rows.map((r) => ({ sku: skuOf(r), qty: Number(r.qty), online: skuOf(r) ? sellable(movements, skuOf(r)!.id, WEB_LOCATION_ID, { channel: "online", ownerId: WEB_OWNER_ID }) : undefined }));
+  const offerProblem = codeProblem(promos.items, code, today);
+  const net = priceWebLines(
+    base.flatMap((l) => (l.sku && Number.isFinite(l.qty) ? [{ skuId: l.sku.id, qty: l.qty }] : [])),
+    active,
+    promos.items,
+    { today, member, ...(customer?.member?.birthday ? { birthday: customer.member.birthday } : {}), ...(code.trim() && !offerProblem ? { code: code.trim() } : {}) },
+  );
+  let at = 0;
+  const priced = base.map((l) => {
+    const n = l.sku && Number.isFinite(l.qty) ? net.lines[at++] : undefined;
+    return { ...l, price: n?.unitPrice ?? 0, list: n?.listPrice ?? 0, offer: n?.promotionId ? promos.items.find((p) => p.id === n.promotionId) : undefined };
   });
   const total = priced.reduce((s, l) => s + (Number.isFinite(l.qty) ? l.qty : 0) * l.price, 0);
   const usePoints = Number(points) || 0;
@@ -132,6 +142,7 @@ export function OrderForm() {
         method,
         points: usePoints,
         credit: useCredit,
+        code,
       });
       if (!res.ok) return setError(res.error);
       setError("");
@@ -200,7 +211,7 @@ export function OrderForm() {
                   label="Quantity"
                   htmlFor={`ord-qty-${i}`}
                   className="w-32"
-                  hint={l.sku ? `${l.online} sellable online · ${formatINR(l.price)} each${l.qty > (l.online ?? 0) ? " · the rest waits for stock" : ""}` : undefined}
+                  hint={l.sku ? `${l.online} sellable online · ${formatINR(l.price)} each${l.offer ? ` (was ${formatINR(l.list)}, ${describePromotion(l.offer)})` : ""}${l.qty > (l.online ?? 0) ? " · the rest waits for stock" : ""}` : undefined}
                 >
                   <Input id={`ord-qty-${i}`} type="number" inputMode="numeric" min={1} value={r.qty} onChange={(e) => setRow(i, { qty: e.target.value })} />
                 </Field>
@@ -229,11 +240,14 @@ export function OrderForm() {
           <Field label="Store credit to use" htmlFor="ord-credit" hint={`${formatINR(haveCredit)} available`}>
             <Input id="ord-credit" type="number" inputMode="decimal" min={0} value={credit} onChange={(e) => setCredit(e.target.value)} />
           </Field>
+          <Field label="Offer code" htmlFor="ord-code" error={offerProblem ?? null}>
+            <Input id="ord-code" value={code} onChange={(e) => setCode(e.target.value)} />
+          </Field>
           <Pick id="ord-method" label="Payment method" value={method} onChange={(v) => setMethod(v as typeof method)} options={PAYMENT_METHODS.map((m) => ({ value: m, label: METHOD[m] }))} placeholder="Choose a method" />
         </CardContent>
       </Card>
       <p className="text-sm" data-numeric>
-        Order total {formatINR(total)} · To pay {formatINR(toPay)}
+        Order total {formatINR(total)}{net.discount > 0 ? ` (you save ${formatINR(net.discount)})` : ""} · To pay {formatINR(toPay)}
       </p>
       {error && <FieldError>{error}</FieldError>}
       <div className="flex gap-2">

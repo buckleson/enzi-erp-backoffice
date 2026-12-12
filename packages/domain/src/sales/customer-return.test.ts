@@ -196,6 +196,12 @@ const sku = () => ({ hsn: "6109", description: "Pace Tee" });
 const inspected = (r: CustomerReturn) => at(r, "inspected");
 
 describe("refund", () => {
+  it("credits the net price of a promoted line", () => {
+    const o = order({ lines: [{ ...line("s1", 2), unitPrice: 900, listPrice: 1000, promotionId: "promo-x" } as never], payment: { method: "upi", gatewayRef: "DEMO-PAY-1", paidAt: AT, amount: 1800, storeCredit: 0, points: 0 } });
+    const x = ok(refund(o, inspected(web([L("s1", 2)], o).ret), { earlier: [], points: [], customer, sku }, ctx));
+    expect(x.amount).toBe(1800);
+    expect(x.creditNoteLines).toEqual([{ skuId: "s1", hsn: "6109", description: "Pace Tee", qty: 2, unitPrice: 900 }]);
+  });
   it("credits the paid value, no fee, with credit-note lines and messages", () => {
     const o = order();
     const x = ok(refund(o, inspected(web([L("s1", 2)], o).ret), { earlier: [], points: [], customer, sku }, ctx));
