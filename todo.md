@@ -183,7 +183,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S4.4.3 Warehouse reports (dev B, reassigned) 6c5c474 [x]
 - S4.4.4 Search covers Warehouse (dev A, reassigned) 078513f [x]
 - S4.6.1 Handheld goods receipt against an arrival or PO (dev A) (1 fix round; committed, gate queued) [.]
-- S4.6.2 Count plans: weekly section / quarterly full (dev C) (edge tests) [.]
+- S4.6.2 Count plans: weekly section / quarterly full (dev C) (1 fix round; committed, gate queued) [.]
 - S4.6.3 Packing slip print (dev C) (1 fix round; committed, gate queued) [.]
 - S4.5.1 E2E Warehouse flows per role (test writer) (committed on p4-e2e, gate with wave 5) [.]
 - S4.5.2 Republish GitHub Pages + user approval [ ]
