@@ -40,7 +40,7 @@ Unicommerce, Increff, Vinculum, LS Central, Lightspeed, Shopify, Easyrewardz, Ap
   - Reverse a movement from the screen (ledger rule).
   - Stock ageing report.
 - **Selling:**
-  - Promotions: code, buy-X-get-Y, scheduled. Answer 7.9 is open; the demo uses defaults, and 8.3 "no manual discount" stays.
+  - Promotions: code, buy-X-get-Y, scheduled. User chose discount codes, buy X get Y, scheduled price drops and member-only offers, and 8.3 "no manual discount" stays.
   - Birthday offer and early access to drops (13.1).
   - Suggest a similar item when sold out (9.12).
   - E-receipt by WhatsApp or email (7.12, 13.10).
@@ -82,7 +82,7 @@ Unicommerce, Increff, Vinculum, LS Central, Lightspeed, Shopify, Easyrewardz, Ap
 - Liabilities for store credit and points.
 - Immutable entries with 8-year retention.
 
-### E. Not in the plan yet — needs the user's decision
+### E. Phase 7 — HR and payroll (user decision, ADR-036 addendum 1)
 - **HR and payroll (answers section 10):**
   - Employee master and employment types.
   - Attendance with missing-punch correction.

@@ -226,3 +226,8 @@ Seven Sonnet researchers produced `docs/benchmark/census/*.md` (672 union rows, 
 4. HR and payroll (answers section 10) has no phase yet; adding it is the user's decision.
 5. A census is refreshed before each new phase starts; YouTube top-up when the rate limit allows.
 **Consequences.** More work before Phase 5, but every approved module matches what ENZI's answers ask for and what peers ship.
+
+#### ADR-036 addendum 1 — user decisions on census gaps (2026-12-12)
+- HR and payroll becomes **Phase 7**, after Finance (payroll posts into the Finance ledger).
+- Production does **not** track cutting (markers, lays, bundle tickets): the factory's job. ENZI tracks size ratio, fabric issued and stage quantities.
+- Promotions (answer 7.9) for the demo: **discount codes, buy X get Y, scheduled price drops, member-only offers** (incl. the birthday offer). No manual discount at the till stays (8.3).
