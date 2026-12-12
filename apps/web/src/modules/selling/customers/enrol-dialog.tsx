@@ -1,8 +1,9 @@
 "use client";
 
-import { CHANNELS, DEMO_OTP, normalisePhone, type Channel, type Customer } from "@enzi/domain/sales/customer";
+import { CHANNELS, DEMO_OTP, normalisePhone, parseBirthday, type Channel, type Customer } from "@enzi/domain/sales/customer";
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Field, Input, toast } from "@enzi/ui";
 import { useState } from "react";
+import { BirthdayFields } from "./birthday-fields";
 import { customerHooks, ALL, useEnrol } from "./data";
 
 const CHANNEL_LABEL: Record<Channel, string> = { whatsapp: "WhatsApp", email: "Email" };
@@ -27,6 +28,8 @@ export function EnrolDialog({
   const [whatsapp, setWhatsapp] = useState(false);
   const [email, setEmail] = useState(false);
   const [chosen, setChannel] = useState<Channel>("whatsapp");
+  const [day, setDay] = useState("");
+  const [month, setMonth] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -44,9 +47,11 @@ export function EnrolDialog({
   };
 
   const submit = async () => {
+    const born = parseBirthday(day, month);
+    if (!born.ok) return setError(born.error);
     setBusy(true);
     try {
-      const res = await enrol(phone, otp, { via, consent: { whatsapp, email }, preferredChannel: channel });
+      const res = await enrol(phone, otp, { via, consent: { whatsapp, email }, preferredChannel: channel, ...(born.birthday ? { birthday: born.birthday } : {}) });
       if (!res.ok) return setError(res.error);
       toast(`${res.customer.name ?? res.customer.phone} is now a member.`);
       onEnrolled?.(res.customer);
@@ -74,6 +79,7 @@ export function EnrolDialog({
             <Field label="Code" htmlFor="enrol-otp">
               <Input id="enrol-otp" inputMode="numeric" value={otp} onChange={(e) => setOtp(e.target.value)} />
             </Field>
+            <BirthdayFields idPrefix="enrol-birthday" day={day} month={month} onDay={setDay} onMonth={setMonth} />
             <fieldset className="flex flex-col gap-2 border-0 p-0">
               <legend className="text-sm font-medium">Messages the customer agrees to</legend>
               <label className="flex items-center gap-2 text-sm">

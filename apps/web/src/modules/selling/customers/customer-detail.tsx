@@ -1,15 +1,18 @@
 "use client";
 
 import { localToday } from "@enzi/domain";
+import { inBirthdayMonth, parseBirthday } from "@enzi/domain/sales/customer";
 import { balance, expiringWithin } from "@enzi/domain/sales/loyalty";
 import { creditBalance } from "@enzi/domain/sales/store-credit";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, DetailPanel, EmptyState, Skeleton, formatDate } from "@enzi/ui";
 import Link from "next/link";
+import { useState } from "react";
 import { useSession } from "@/src/data/session";
 import { MessagesPanel } from "../messages/messages-panel";
 import { ReviewsCard } from "./reviews-card";
 import { PageHeader } from "@/src/shell/page-header";
 import { customerReturnHooks } from "../customer-returns/data";
+import { BirthdayFields, birthdayText } from "./birthday-fields";
 import { ALL, creditHooks, customerHooks, pointsHooks } from "./data";
 
 const back = { label: "Selling · Customers", href: "/selling/customers" };
@@ -18,6 +21,11 @@ const KIND = { earn: "Earned", redeem: "Redeemed", reverse: "Reversed", restore:
 
 export function CustomerDetail({ id }: { id: string }) {
   const { can } = useSession();
+  const update = customerHooks.useUpdate();
+  const [day, setDay] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
+  const [bdayError, setBdayError] = useState("");
+  const [saving, setSaving] = useState(false);
   const { data: c, isLoading } = customerHooks.useOne(id);
   const { data: pts } = pointsHooks.useList({ filters: { customerId: id }, ...ALL });
   const { data: cr } = creditHooks.useList({ filters: { customerId: id }, ...ALL });
@@ -65,6 +73,7 @@ export function CustomerDetail({ id }: { id: string }) {
         }
       />
       {m?.tier === "founding" && <Badge className="w-fit">Founding member</Badge>}
+      {m && inBirthdayMonth(m.birthday, today) && <Badge className="w-fit">Birthday offer active</Badge>}
       <div className="grid gap-6 lg:grid-cols-2">
         <DetailPanel
           title="Profile"
@@ -77,6 +86,7 @@ export function CustomerDetail({ id }: { id: string }) {
                   { label: "Joined", value: `${formatDate(m.joinedAt)} (${m.via === "store" ? "in a store" : "online"})` },
                   { label: "Consent", value: [m.consent.whatsapp && "WhatsApp", m.consent.email && "Email"].filter(Boolean).join(", ") || "None" },
                   { label: "Channel", value: m.preferredChannel === "email" ? "Email" : "WhatsApp" },
+                  { label: "Birthday", value: m.birthday ? birthdayText(m.birthday) : "Not given" },
                 ]
               : []),
           ]}
@@ -102,6 +112,45 @@ export function CustomerDetail({ id }: { id: string }) {
           </CardContent>
         </Card>
       </div>
+      {m && can("customer.manage") && (
+        <section className="flex flex-col gap-2" aria-label="Birthday">
+          <h2 className="font-display text-base font-semibold">Birthday</h2>
+          <BirthdayFields
+            idPrefix="cust-birthday"
+            day={day ?? m.birthday?.slice(3).replace(/^0/, "") ?? ""}
+            month={month ?? (m.birthday ? String(Number(m.birthday.slice(0, 2))) : "")}
+            onDay={(v) => { setDay(v); setBdayError(""); }}
+            onMonth={(v) => { setMonth(v); setBdayError(""); }}
+          />
+          {bdayError && (
+            <p role="alert" className="text-sm text-destructive">
+              {bdayError}
+            </p>
+          )}
+          <div>
+            <Button
+              variant="outline"
+              loading={saving}
+              onClick={async () => {
+                if (saving) return;
+                const born = parseBirthday(day ?? m.birthday?.slice(3).replace(/^0/, "") ?? "", month ?? (m.birthday ? String(Number(m.birthday.slice(0, 2))) : ""));
+                if (!born.ok) return setBdayError(born.error);
+                setSaving(true);
+                try {
+                  const { birthday: _old, ...rest } = m;
+                  await update.mutateAsync({ id: c.id, patch: { member: { ...rest, ...(born.birthday ? { birthday: born.birthday } : {}) } } });
+                  setDay(null);
+                  setMonth(null);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              Save birthday
+            </Button>
+          </div>
+        </section>
+      )}
       {m && (
         <section className="flex flex-col gap-2" aria-label="Points">
           <h2 className="font-display text-base font-semibold">Points</h2>

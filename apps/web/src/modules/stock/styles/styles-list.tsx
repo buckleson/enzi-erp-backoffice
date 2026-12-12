@@ -8,7 +8,7 @@ import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
 import { recordHref } from "@/src/shell/links";
 import { canManageStyles } from "./access";
-import { ALL, stylesHooks } from "./data";
+import { ALL, launchText, stylesHooks } from "./data";
 
 const CHIPS = [{ value: "all", label: "All" }, ...STYLE_CATEGORIES.map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))];
 
@@ -49,6 +49,7 @@ export function StylesList() {
     },
     { id: "skus", header: "SKUs", accessorFn: (s) => skusOf(s).length },
     { accessorKey: "mrp", header: "MRP", cell: ({ getValue }) => formatINR(getValue<number>()) },
+    { id: "launch", header: "Launch", accessorFn: (s) => (s.launchOn ? launchText(s.launchOn) : "") },
     {
       accessorKey: "status",
       header: "Status",

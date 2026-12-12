@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_OTP, LOYALTY_RULES, enrol, findOrCreateByPhone, normalisePhone, type Customer } from "./customer";
+import { DEMO_OTP, LOYALTY_RULES, enrol, findOrCreateByPhone, inBirthdayMonth, parseBirthday, normalisePhone, type Customer } from "./customer";
 
 const guest = (phone = "+919820012345"): Customer => ({ id: "c1", phone, addresses: [] });
 const input = { via: "online" as const, consent: { whatsapp: true, email: false }, preferredChannel: "whatsapp" as const, memberCount: 0, now: new Date(2026, 11, 11) };
@@ -52,5 +52,30 @@ describe("enrol", () => {
 describe("enrol member count", () => {
   it.each([-1, 1.5, NaN])("refuses memberCount %s", (n) => {
     expect(enrol(guest(), DEMO_OTP, { ...input, memberCount: n }).ok).toBe(false);
+  });
+});
+
+describe("birthday", () => {
+  it("is optional, whole or not at all, and a real date (29 Feb ok, 31 Apr not)", () => {
+    expect(parseBirthday("", "")).toEqual({ ok: true });
+    expect(parseBirthday("29", "2")).toEqual({ ok: true, birthday: "02-29" });
+    expect(parseBirthday("5", "12")).toEqual({ ok: true, birthday: "12-05" });
+    expect(parseBirthday("31", "4").ok).toBe(false);
+    expect(parseBirthday("5", "").ok).toBe(false);
+    expect(parseBirthday("", "5").ok).toBe(false);
+    expect(parseBirthday("1.5", "5").ok).toBe(false);
+    expect(parseBirthday("0", "5").ok).toBe(false);
+    expect(parseBirthday("1e1", "5").ok).toBe(false);
+    expect(parseBirthday("0x1f", "5").ok).toBe(false);
+    expect(parseBirthday(" 7 ", " 3 ")).toEqual({ ok: true, birthday: "03-07" });
+  });
+  it("enrol keeps a given birthday", () => {
+    const r = enrol(guest(), DEMO_OTP, { ...input, birthday: "03-09" });
+    expect(r.ok && r.customer.member?.birthday).toBe("03-09");
+  });
+  it("is active only in the birthday month", () => {
+    expect(inBirthdayMonth("12-31", "2026-12-01")).toBe(true);
+    expect(inBirthdayMonth("12-31", "2027-01-01")).toBe(false);
+    expect(inBirthdayMonth(undefined, "2026-12-01")).toBe(false);
   });
 });

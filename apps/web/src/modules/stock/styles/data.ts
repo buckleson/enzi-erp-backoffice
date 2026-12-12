@@ -1,6 +1,7 @@
 "use client";
 
-import { StyleSchema, skusOf, parseSkuId, type Sku, type Style } from "@enzi/domain/product/style";
+import { StyleSchema, earlyAccessFrom, skusOf, parseSkuId, type Sku, type Style } from "@enzi/domain/product/style";
+import { formatDate } from "@enzi/ui";
 import { useMemo } from "react";
 import { createEntityHooks } from "@/src/data/entity-hooks";
 import { createLocalRepository } from "@/src/data/local-store";
@@ -31,3 +32,7 @@ export function skuLabel(skuId: string, styles: readonly Style[]): string {
   const style = sku && styles.find((s) => s.id === sku.styleId);
   return sku && style && parseSkuId(skuId) ? `${style.name} · ${sku.colour.name} · ${sku.size}` : skuId;
 }
+
+/** "Launches 20 Dec 2026 · members from 18 Dec 2026". */
+export const fullDate = (iso: string) => `${formatDate(iso)} ${iso.slice(0, 4)}`;
+export const launchText = (launchOn: string) => `Launches ${fullDate(launchOn)} · members from ${fullDate(earlyAccessFrom(launchOn))}`;

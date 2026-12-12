@@ -1,7 +1,7 @@
 "use client";
 
 import { localToday } from "@enzi/domain";
-import { skusOf, type Style } from "@enzi/domain/product/style";
+import { earlyAccessFrom, onSaleFor, skusOf, type Style } from "@enzi/domain/product/style";
 import { findOrCreateByPhone, LOYALTY_RULES } from "@enzi/domain/sales/customer";
 import { earn, forReturn, redeem } from "@enzi/domain/sales/loyalty";
 import { cancelLines, changeSize, OrderSchema, ORDER_REF, reserve, reserveWaiting, type Order, type OrderLine, type OrderStep, type PAYMENT_METHODS } from "@enzi/domain/sales/order";
@@ -17,7 +17,7 @@ import seed from "@/src/data/seed/selling/orders.json";
 import shippedSeed from "@/src/data/seed/selling/orders-shipped.json";
 import { useSession } from "@/src/data/session";
 import { ledgerRepo, MOVEMENTS_KEY } from "@/src/modules/stock/ledger/data";
-import { styleRepo } from "@/src/modules/stock/styles/data";
+import { fullDate, styleRepo } from "@/src/modules/stock/styles/data";
 import { creditRepo, customerRepo, pointsRepo } from "../customers/data";
 import { promotionRepo } from "../promotions/data";
 import { useSendMessages } from "../messages/data";
@@ -88,6 +88,10 @@ export function priceWebLines(
   return { lines: out, discount: r2(out.reduce((n, l) => n + (l.listPrice === undefined ? 0 : (l.listPrice - l.unitPrice) * l.qty), 0)) };
 }
 
+/** One sentence when this style cannot be bought yet by this customer; undefined when it is on sale for them. */
+export const launchProblem = (style: Pick<Style, "launchOn">, member: boolean, today: string): string | undefined =>
+  onSaleFor(style, { member }, today) ? undefined : member ? `Members can order from ${fullDate(earlyAccessFrom(style.launchOn!))}.` : `Members only until ${fullDate(style.launchOn!)}.`;
+
 const fail = (error: string): Outcome => ({ ok: false, error });
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const worth = (lines: readonly OrderLine[], qty: (l: OrderLine) => number) => lines.reduce((s, l) => s + qty(l) * l.unitPrice, 0);
@@ -146,6 +150,8 @@ export function useCreateOrder() {
 
     const skuStyle = new Set(styles.items.flatMap((st) => skusOf(st).map((k) => k.id)));
     if (input.lines.some((l) => !skuStyle.has(l.skuId))) return fail("Choose a style, colour and size for every line.");
+    const early = input.lines.map((l) => styles.items.find((st) => skusOf(st).some((k) => k.id === l.skuId))).find((st) => st && launchProblem(st, member, today));
+    if (early) return fail(`${early.name}: ${launchProblem(early, member, today)}`);
     const wrongCode = codeProblem(promos.items, input.code, today);
     if (wrongCode) return fail(wrongCode);
     const priced = priceWebLines(input.lines, styles.items, promos.items, { today, member, ...(customer.member?.birthday ? { birthday: customer.member.birthday } : {}), ...(input.code?.trim() ? { code: input.code.trim() } : {}) });

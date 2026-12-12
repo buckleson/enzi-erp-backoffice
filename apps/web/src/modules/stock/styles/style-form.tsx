@@ -66,6 +66,7 @@ function FormBody({ existing }: { existing?: Style }) {
   const [season, setSeason] = useState(existing?.season ?? "SS27");
   const [mrp, setMrp] = useState(existing?.mrp.toString() ?? "");
   const [memberPrice, setMemberPrice] = useState(existing?.memberPrice?.toString() ?? "");
+  const [launchOn, setLaunchOn] = useState(existing?.launchOn ?? "");
   const [cost, setCost] = useState(existing?.cost.toString() ?? "");
   const [hsn, setHsn] = useState(existing?.hsn ?? "");
   const [status, setStatus] = useState<Style["status"]>(existing?.status ?? "active");
@@ -91,6 +92,7 @@ function FormBody({ existing }: { existing?: Style }) {
       hsn: hsn.trim(),
       status,
       memberPrice: num(memberPrice),
+      launchOn: launchOn || undefined,
     });
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -176,6 +178,9 @@ function FormBody({ existing }: { existing?: Style }) {
           <Input id="s-hsn" value={hsn} onChange={(e) => setHsn(e.target.value)} />
         </Field>
         {pick("Status", "s-status", status, STYLE_STATUSES, setStatus)}
+        <Field label="Launch date" htmlFor="s-launch" error={errors.launchOn} hint="Optional. Members can buy two days before.">
+          <Input id="s-launch" type="date" value={launchOn} onChange={(e) => setLaunchOn(e.target.value)} />
+        </Field>
       </div>
       {errors.memberPrice && (
         <p role="alert" className="text-sm text-destructive">

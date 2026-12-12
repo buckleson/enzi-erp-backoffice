@@ -81,11 +81,15 @@ export function parseSkuId(id: string): { styleCode: string; colourCode: string;
 /** Members may buy a new drop this many days before everyone else. */
 export const EARLY_ACCESS_DAYS = 2;
 
+/** The first day members can buy a style launching on `launchOn` (YYYY-MM-DD): two days earlier. */
+export function earlyAccessFrom(launchOn: string): string {
+  const [y, m, d] = launchOn.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d - EARLY_ACCESS_DAYS)).toISOString().slice(0, 10);
+}
+
 /** Whether the style can be bought on `today` (local YYYY-MM-DD): members from launchOn minus 2 days, others from launchOn. */
 export function onSaleFor(style: Pick<Style, "launchOn">, who: { member: boolean }, today: string): boolean {
   if (!style.launchOn) return true;
   if (!who.member) return today >= style.launchOn;
-  const [y, m, d] = style.launchOn.split("-").map(Number) as [number, number, number];
-  const from = new Date(Date.UTC(y, m - 1, d - EARLY_ACCESS_DAYS)).toISOString().slice(0, 10);
-  return today >= from;
+  return today >= earlyAccessFrom(style.launchOn);
 }

@@ -83,10 +83,26 @@ export function findOrCreateByPhone(
   return { ok: true, customer: { id: `cus-${p.slice(3)}`, phone: p, addresses: [] }, created: true };
 }
 
+/** "MM-DD" from a typed day and month number; blank for both is no birthday; 29 Feb is allowed. */
+export function parseBirthday(day: string, month: string): { ok: true; birthday?: string } | { ok: false; error: string } {
+  if (day.trim() === "" && month.trim() === "") return { ok: true };
+  if (day.trim() === "" || month.trim() === "") return { ok: false, error: "Give both the day and the month of the birthday." };
+  if (!/^\d{1,2}$/.test(day.trim()) || !/^\d{1,2}$/.test(month.trim())) return { ok: false, error: "That day does not exist in that month." };
+  const d = Number(day);
+  const m = Number(month);
+  const value = `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  if (!Number.isInteger(d) || !Number.isInteger(m) || !MemberSchema.shape.birthday.safeParse(value).success) return { ok: false, error: "That day does not exist in that month." };
+  return { ok: true, birthday: value };
+}
+
+/** True when `today` (local YYYY-MM-DD) is in the member's birthday month. */
+export const inBirthdayMonth = (birthday: string | undefined, today: string) => birthday !== undefined && birthday.slice(0, 2) === today.slice(5, 7);
+
 export type EnrolInput = {
   via: Member["via"];
   consent: Member["consent"];
   preferredChannel: Member["preferredChannel"];
+  birthday?: string;
   /** How many members exist already; decides the Founding tier. */
   memberCount: number;
   now?: Date;
@@ -104,6 +120,7 @@ export function enrol(customer: Customer, otp: string, input: EnrolInput): Custo
     tier: input.memberCount < LOYALTY_RULES.launchOfferMembers ? "founding" : "member",
     consent: input.consent,
     preferredChannel: input.preferredChannel,
+    ...(input.birthday ? { birthday: input.birthday } : {}),
   };
   return { ok: true, customer: { ...customer, member } };
 }

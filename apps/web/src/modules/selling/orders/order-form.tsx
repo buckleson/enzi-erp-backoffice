@@ -36,7 +36,7 @@ import { useMovements } from "@/src/modules/stock/ledger/data";
 import { ALL as ALL_STYLES, stylesHooks } from "@/src/modules/stock/styles/data";
 import { ALL, creditHooks, customerHooks, pointsHooks } from "../customers/data";
 import { ALL as ALL_PROMOS, describePromotion, promotionHooks } from "../promotions/data";
-import { codeProblem, priceWebLines, useCreateOrder } from "./data";
+import { codeProblem, launchProblem, priceWebLines, useCreateOrder } from "./data";
 
 const back = { label: "Selling · Orders", href: "/selling/orders" };
 const METHOD: Record<(typeof PAYMENT_METHODS)[number], string> = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet" };
@@ -207,6 +207,11 @@ export function OrderForm() {
                 <Pick id={`ord-style-${i}`} label="Style" value={r.styleId} onChange={(v) => setRow(i, { styleId: v, colour: "", size: "" })} options={active.map((s) => ({ value: s.id, label: s.name }))} placeholder="Choose a style" />
                 <Pick id={`ord-colour-${i}`} label="Colour" value={r.colour} onChange={(v) => setRow(i, { colour: v })} options={(style?.colours ?? []).map((c) => ({ value: c.code, label: c.name }))} placeholder="Choose a colour" />
                 <Pick id={`ord-size-${i}`} label="Size" value={r.size} onChange={(v) => setRow(i, { size: v })} options={STYLE_SIZES.filter((s) => style?.sizes.includes(s)).map((s) => ({ value: s, label: s }))} placeholder="Choose a size" />
+                {style && launchProblem(style, member, today) && (
+                  <p role="alert" className="w-full text-sm text-destructive">
+                    {launchProblem(style, member, today)}
+                  </p>
+                )}
                 <Field
                   label="Quantity"
                   htmlFor={`ord-qty-${i}`}

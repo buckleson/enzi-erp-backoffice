@@ -8,7 +8,7 @@ import { useSession } from "@/src/data/session";
 import { editHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 import { canManageStyles } from "./access";
-import { stylesHooks } from "./data";
+import { launchText, stylesHooks } from "./data";
 
 export function StyleDetail({ id }: { id: string }) {
   const { user } = useSession();
@@ -74,6 +74,7 @@ function Body({ style, manage }: { style: Style; manage: boolean }) {
         <FactCell label="Category" value={<span className="capitalize">{style.category}</span>} />
         <FactCell label="MRP" value={formatINR(style.mrp)} />
         <FactCell label="Member price" value={style.memberPrice === undefined ? "None" : formatINR(style.memberPrice)} />
+        <FactCell label="Launch" value={style.launchOn ? launchText(style.launchOn) : "On sale"} />
         <FactCell label="Cost" value={formatINR(style.cost)} />
         <FactCell label="HSN" value={style.hsn} />
         <FactCell label="SKUs" value={skus.length} />

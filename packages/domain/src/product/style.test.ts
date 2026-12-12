@@ -1,4 +1,4 @@
-import { StyleSchema, parseSkuId, skusOf, type Style } from "./style";
+import { StyleSchema, earlyAccessFrom, parseSkuId, skusOf, type Style } from "./style";
 
 const base: Style = {
   id: "sty-pace-tee",
@@ -85,5 +85,12 @@ describe("memberPrice", () => {
     expect(StyleSchema.safeParse({ ...base, memberPrice: 2499 }).success).toBe(false);
     expect(StyleSchema.safeParse({ ...base, memberPrice: 3000 }).success).toBe(false);
     expect(StyleSchema.safeParse({ ...base, memberPrice: 0 }).success).toBe(false);
+  });
+});
+
+describe("earlyAccessFrom", () => {
+  it("is two calendar days before the launch, across month ends", () => {
+    expect(earlyAccessFrom("2026-12-20")).toBe("2026-12-18");
+    expect(earlyAccessFrom("2027-03-01")).toBe("2027-02-27");
   });
 });

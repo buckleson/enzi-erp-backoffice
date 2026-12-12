@@ -183,3 +183,17 @@ describe("Style form", () => {
     expect(saved.colours).toHaveLength(2);
   });
 });
+
+describe("Launch date", () => {
+  it("shows when a style launches and when members can buy", async () => {
+    await styleRepo.update("sty-pace-tee", { launchOn: "2026-12-20" });
+    ui(<StyleDetail id="sty-pace-tee" />);
+    expect((await screen.findByText(/^Launches /)).textContent).toMatch(/Launches .*20.* · members from .*18/);
+  });
+  it("saves an optional launch date from the form", async () => {
+    ui(<StyleForm id="sty-pace-tee" />);
+    fireEvent.change(await screen.findByLabelText("Launch date"), { target: { value: "2027-01-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save style" }));
+    await waitFor(async () => expect((await styleRepo.get("sty-pace-tee"))?.launchOn).toBe("2027-01-05"));
+  });
+});
