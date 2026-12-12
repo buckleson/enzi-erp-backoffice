@@ -96,6 +96,24 @@ describe("useSell", () => {
     expect(member.ok && member.sale.lines[0].unitPrice).toBe(sku.style.memberPrice);
   });
 
+  it("prices a line with ENZI10 on the net: the sale keeps the MRP and offer, and the invoice is split on the net", async () => {
+    const sku = await stocked(BANDRA);
+    await openTill(BANDRA);
+    const sell = sellHook(PRIYA);
+    const net = Math.round(sku.style.mrp * 90) / 100;
+    const res = await sell({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: 1 }], tenders: [{ method: "cash", amount: sku.style.mrp }], code: "enzi10" });
+    if (!res.ok) throw new Error(res.error);
+    expect(res.sale.lines[0]).toMatchObject({ unitPrice: net, listPrice: sku.style.mrp, promotionId: "promo-enzi10" });
+    expect(res.invoice.totals.total).toBe(net);
+  });
+
+  it("gives no discount for a wrong code", async () => {
+    const sku = await stocked(BANDRA);
+    await openTill(BANDRA);
+    const res = await sellHook(PRIYA)({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: 1 }], tenders: [{ method: "cash", amount: sku.style.mrp }], code: "NOPE" });
+    expect(res.ok && res.sale.lines[0]).toEqual({ skuId: sku.id, qty: 1, unitPrice: sku.style.mrp });
+  });
+
   it("gives change on cash, and refuses payments that do not cover the total", async () => {
     const sku = await stocked(BANDRA);
     await openTill(BANDRA);
@@ -145,7 +163,7 @@ describe("useSell", () => {
     const sku = await stocked(BANDRA);
     await openTill(BANDRA);
     const have = readyAt(await ledger(), sku.id, BANDRA);
-    const res = await sellHook(PRIYA)({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: have + 1 }], tenders: [{ method: "card", amount: sku.style.mrp * (have + 1) }] });
+    const res = await sellHook(PRIYA)({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: have + 1 }], tenders: [{ method: "cash", amount: sku.style.mrp * (have + 1) }] });
     expect(res).toMatchObject({ ok: false, error: expect.stringContaining("Not enough stock") });
   });
 
@@ -242,6 +260,35 @@ describe("till page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add item" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No item with the code NOPE");
     expect(screen.queryByText(/discount/i)).not.toBeInTheDocument();
+  });
+
+  it("the offer code field prices the basket and says so for a wrong code; the receipt shows MRP, offer and savings", async () => {
+    const sku = await stocked(BANDRA);
+    await openTill(BANDRA);
+    renderAs(<TillPage />, PRIYA);
+    fireEvent.change(await screen.findByLabelText("SKU code"), { target: { value: sku.code } });
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.change(await screen.findByLabelText("Offer code"), { target: { value: "NOPE" } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("The code NOPE is not valid today");
+    expect(screen.getByText(`Total ₹${sku.style.mrp.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Offer code"), { target: { value: "ENZI10" } });
+    expect(await screen.findByText(/ENZI10 welcome code/)).toBeInTheDocument();
+    expect(screen.queryByText(/is not valid today/)).not.toBeInTheDocument();
+  });
+
+  it("a receipt shows MRP struck, the offer, the net and what was saved; an old sale without listPrice still shows", async () => {
+    const sku = await stocked(BANDRA);
+    await openTill(BANDRA);
+    const res = await sellHook(PRIYA)({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: 1 }], tenders: [{ method: "cash", amount: sku.style.mrp }], code: "ENZI10" });
+    if (!res.ok) throw new Error(res.error);
+    const { unmount } = renderAs(<SaleView id={res.sale.id} />, PRIYA);
+    expect(await screen.findByText(/ENZI10 welcome code/)).toBeInTheDocument();
+    expect(screen.getByText("You saved")).toBeInTheDocument();
+    unmount();
+    const old = (await saleRepo.list(ALL)).items.find((s) => s.lines.every((l) => l.listPrice === undefined))!;
+    renderAs(<SaleView id={old.id} />, PRIYA);
+    expect(await screen.findByText(old.number)).toBeInTheDocument();
+    expect(screen.queryByText("You saved")).not.toBeInTheDocument();
   });
 
   it("shows a size sold out here as Ready elsewhere, with the other stores and Bhiwandi", async () => {

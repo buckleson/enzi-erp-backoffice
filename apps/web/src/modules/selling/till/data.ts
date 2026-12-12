@@ -18,6 +18,7 @@ import { locationRepo } from "@/src/modules/buying/masters";
 import { ledgerRepo } from "@/src/modules/stock/ledger/data";
 import { styleRepo } from "@/src/modules/stock/styles/data";
 import { creditRepo, pointsRepo } from "../customers/data";
+import { promotionRepo } from "../promotions/data";
 import { issueTaxInvoice, STORE_SERIES, type StoredInvoice } from "../tax-invoices/data";
 
 export const ALL = { pageSize: 10_000 } as const;
@@ -32,7 +33,7 @@ const SaleRowSchema = z.object({
   sessionId: z.string().min(1),
   at: z.string(),
   customerId: z.string().optional(),
-  lines: z.array(z.object({ skuId: z.string().min(1), qty: z.number().int().positive(), unitPrice: money })).min(1),
+  lines: z.array(z.object({ skuId: z.string().min(1), qty: z.number().int().positive(), unitPrice: money, listPrice: money.optional(), promotionId: z.string().optional() })).min(1),
   tenders: z.array(z.object({ method: z.enum(TENDER_METHODS), amount: z.number().positive(), ref: z.string().optional() })).min(1),
   changeGiven: money,
 });
@@ -103,19 +104,20 @@ export type SellInput = {
   lines: { skuId: string; qty: number }[];
   tenders: { method: TenderMethod; amount: number }[];
   customer?: Customer;
+  code?: string;
 };
 export type SellOutcome = { ok: true; sale: SaleRow; invoice: StoredInvoice } | { ok: false; error: string };
 
 async function sell(i: SellInput, user: SessionUser): Promise<SellOutcome> {
   const all = async <T extends { id: string }>(repo: { list: (q: typeof ALL) => Promise<{ items: T[] }> }) => (await repo.list(ALL)).items;
-  const [sessions, sales, styles, ledger, points, credit] = await Promise.all([
-    all(sessionRepo), all(saleRepo), all(styleRepo), all(ledgerRepo), all(pointsRepo), all(creditRepo),
+  const [sessions, sales, styles, ledger, points, credit, promotions] = await Promise.all([
+    all(sessionRepo), all(saleRepo), all(styleRepo), all(ledgerRepo), all(pointsRepo), all(creditRepo), all(promotionRepo),
   ]);
   const at = new Date().toISOString();
   const number = nextSaleNumber(sales, i.storeId);
   const plan = planSale(
-    { id: number, number, at, by: user.name, lines: i.lines, tenders: i.tenders, ...(i.customer ? { customer: i.customer } : {}) },
-    { session: sessions.find((s) => s.storeId === i.storeId && s.status === "open"), styleOf: styleOfSku(styles), ledger, points, credit },
+    { id: number, number, at, by: user.name, lines: i.lines, tenders: i.tenders, ...(i.customer ? { customer: i.customer } : {}), ...(i.code ? { code: i.code } : {}) },
+    { session: sessions.find((s) => s.storeId === i.storeId && s.status === "open"), styleOf: styleOfSku(styles), ledger, points, credit, promotions },
   );
   if (!plan.ok) return plan;
   try {
@@ -158,7 +160,7 @@ export function useSell() {
   const { user, can } = useSession();
   return (i: SellInput): Promise<SellOutcome> => {
     if (!canSellAt(user, can, i.storeId)) return Promise.resolve({ ok: false, error: REFUSED });
-    const key = JSON.stringify(["sell", user.id, i.storeId, i.lines, i.tenders, i.customer?.id]);
+    const key = JSON.stringify(["sell", user.id, i.storeId, i.lines, i.tenders, i.customer?.id, i.code]);
     return serialised(key, () => sell(i, user), () => void qc.invalidateQueries());
   };
 }

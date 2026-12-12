@@ -32,6 +32,7 @@ const allSkus = styles.flatMap((s) => skusOf(s).map((k) => ({ ...k, style: s }))
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem("enzi:v1:promotions", "[]"); // S-G.8: no live offers, so these tests price at MRP / member price as written
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
 });
 afterEach(() => {

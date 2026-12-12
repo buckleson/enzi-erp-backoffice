@@ -4,8 +4,7 @@ import { localToday } from "@enzi/domain/dates";
 import { skusOf, type Style } from "@enzi/domain/product/style";
 import { normalisePhone } from "@enzi/domain/sales/customer";
 import { balance } from "@enzi/domain/sales/loyalty";
-import { priceFor } from "@enzi/domain/sales/pricing";
-import { STORE_OWNER_ID } from "@enzi/domain/sales/pos-sale";
+import { priceSaleLines, STORE_OWNER_ID } from "@enzi/domain/sales/pos-sale";
 import { creditBalance } from "@enzi/domain/sales/store-credit";
 import { onHand } from "@enzi/domain/stock/ledger";
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Field, FilterChips, Input, Skeleton } from "@enzi/ui";
@@ -21,6 +20,7 @@ import { stylesHooks, ALL as STYLES } from "@/src/modules/stock/styles/data";
 import { creditHooks, customerHooks, pointsHooks, ALL as PEOPLE } from "../customers/data";
 import { EnrolDialog } from "../customers/enrol-dialog";
 import { CloseDialog } from "./close-dialog";
+import { ALL as ALL_PROMOS, promotionHooks } from "../promotions/data";
 import { ALL, canSellAt, sessionHooks, useOpenSession, useSell } from "./data";
 import { TenderDialog, type Tenders } from "./tender-dialog";
 
@@ -111,9 +111,11 @@ function Counter({ storeId }: { storeId: string }) {
   const { data: people } = customerHooks.useList(PEOPLE);
   const { data: pts } = pointsHooks.useList(PEOPLE);
   const { data: cr } = creditHooks.useList(PEOPLE);
+  const { data: promoData } = promotionHooks.useList(ALL_PROMOS);
 
   const [cart, setCart] = useState<CartLine[]>([]);
   const [code, setCode] = useState("");
+  const [offer, setOffer] = useState("");
   const [styleId, setStyleId] = useState("");
   const [colour, setColour] = useState("");
   const [phone, setPhone] = useState("");
@@ -135,9 +137,16 @@ function Counter({ storeId }: { storeId: string }) {
 
   const customer = (people?.items ?? []).find((c) => c.id === customerId);
   const member = customer?.member !== undefined;
-  const priceOf = (skuId: string) => priceFor(skus.find((k) => k.id === skuId)!.style, { member });
-  const total = Math.round(cart.reduce((s, l) => s + priceOf(l.skuId) * l.qty, 0) * 100) / 100;
   const today = localToday();
+  const promotions = promoData?.items ?? [];
+  const priced = priceSaleLines(
+    cart,
+    { at: new Date().toISOString(), ...(customer ? { customer } : {}), code: offer },
+    { styleOf: (id) => skus.find((k) => k.id === id)?.style, promotions, today },
+  );
+  const lineOf = (skuId: string) => (priced.ok ? priced.lines.find((x) => x.skuId === skuId) : undefined);
+  const priceOf = (skuId: string) => lineOf(skuId)?.unitPrice ?? 0;
+  const total = Math.round(cart.reduce((s, l) => s + priceOf(l.skuId) * l.qty, 0) * 100) / 100;
   const points = customer && member ? balance(pts?.items ?? [], customer.id, today) : undefined;
   const credit = customer ? creditBalance(cr?.items ?? [], customer.id) : undefined;
 
@@ -166,7 +175,7 @@ function Counter({ storeId }: { storeId: string }) {
   };
 
   const complete = async (tenders: Tenders) => {
-    const res = await sell({ storeId, lines: cart, tenders, ...(customer ? { customer } : {}) });
+    const res = await sell({ storeId, lines: cart, tenders, ...(customer ? { customer } : {}), ...(offer.trim() ? { code: offer } : {}) });
     if (!res.ok) return res.error;
     router.push(recordHref("sales", res.sale.id));
     return undefined;
@@ -249,6 +258,11 @@ function Counter({ storeId }: { storeId: string }) {
                     <li key={l.skuId} className="flex items-center justify-between gap-3 text-sm">
                       <span>
                         {k.style.name} · {k.colour.name} · {k.size} × {l.qty}
+                        {lineOf(l.skuId)?.promotionId && (
+                          <span className="block text-xs text-muted-foreground">
+                            <s>MRP {money(lineOf(l.skuId)!.listPrice!)}</s> · {promotions.find((p) => p.id === lineOf(l.skuId)!.promotionId)?.name ?? "Offer"}
+                          </span>
+                        )}
                       </span>
                       <span className="flex items-center gap-2">
                         {money(priceOf(l.skuId) * l.qty)}
@@ -261,13 +275,26 @@ function Counter({ storeId }: { storeId: string }) {
                 })}
               </ul>
             )}
-            <p className="text-base font-semibold">Total {money(total)}</p>
+            <Field label="Offer code" htmlFor="till-offer">
+              <Input id="till-offer" value={offer} onChange={(e) => setOffer(e.target.value)} />
+            </Field>
+            {priced.ok && priced.codeError && (
+              <p role="alert" className="text-sm text-destructive">
+                {priced.codeError}
+              </p>
+            )}
+            {!priced.ok && (
+              <p role="alert" className="text-sm text-destructive">
+                {priced.error}
+              </p>
+            )}
+            <p className="text-base font-semibold">Total {priced.ok ? money(total) : "—"}</p>
             {note && (
               <p role="alert" className="text-sm text-destructive">
                 {note}
               </p>
             )}
-            <Button disabled={cart.length === 0} onClick={() => setPayOpen(true)}>
+            <Button disabled={cart.length === 0 || !priced.ok} onClick={() => setPayOpen(true)}>
               Take payment
             </Button>
           </CardContent>

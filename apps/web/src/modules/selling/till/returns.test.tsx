@@ -135,6 +135,19 @@ describe("useCounterReturn", () => {
     expect(balance((await pointsRepo.list(ALL)).items, MEMBER.id, "2026-12-11")).toBeGreaterThanOrEqual(400 - 100 + 100);
   });
 
+  it("returning a discounted item refunds the net price", async () => {
+    const sku = await stocked(BANDRA);
+    await openTill(BANDRA);
+    const h = hooks(PRIYA);
+    const net = Math.round(sku.style.mrp * 90) / 100;
+    const res = await h.sell({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: 1 }], tenders: [{ method: "card", amount: net }], customer: { ...MEMBER, member: undefined }, code: "ENZI10" });
+    if (!res.ok) throw new Error(res.error);
+    expect(res.sale.lines[0].promotionId).toBe("promo-enzi10");
+    const ret = await h.ret({ saleId: res.sale.id, lines: [one(sku.id)] });
+    if (!ret.ok) throw new Error(ret.error);
+    expect(ret.amount).toBe(net);
+  });
+
   it("a guest sale needs a customer; nothing is written until one is given", async () => {
     const { sku, sale, h } = await soldTwo();
     const before = await counts();

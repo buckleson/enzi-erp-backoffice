@@ -1,10 +1,12 @@
+import { localToday } from "../dates";
 import { priceFor } from "./pricing";
+import { applyPromotions, type Promotion } from "./promotion";
 import { LOYALTY_RULES, type Customer } from "./customer";
 import { earn, redeem, type PointEntry } from "./loyalty";
 import { spend, type CreditEntry } from "./store-credit";
 import { TENDER_METHODS, type TenderMethod, type TillSession } from "./till";
 import { saleOut, sellable, validateMovementBatch, balances, type Movement, type NewMovement } from "../stock/ledger";
-import type { Style } from "../product/style";
+import { onSaleFor, parseSkuId, type Style } from "../product/style";
 
 export const POS_REF = "pos-sale";
 export const STORE_OWNER_ID = "co-in";
@@ -12,7 +14,8 @@ export const CARD_DEMO_REF = "DEMO-APPROVED";
 export const UPI_DEMO_REF = "DEMO-UPI";
 
 export type Tender = { method: TenderMethod; amount: number; ref?: string };
-export type SaleLine = { skuId: string; qty: number; unitPrice: number };
+/** `listPrice` and `promotionId` are set when an offer lowered the price; sales made before offers existed have neither. */
+export type SaleLine = { skuId: string; qty: number; unitPrice: number; listPrice?: number; promotionId?: string };
 export type Sale = {
   id: string;
   number: string;
@@ -33,12 +36,18 @@ export type SaleInput = {
   lines: { skuId: string; qty: number }[];
   tenders: { method: TenderMethod; amount: number }[];
   customer?: Customer;
+  /** An offer code typed at the till. There is no manual discount. */
+  code?: string;
 };
 
 export type SaleContext = {
   session: TillSession | undefined;
   /** The style a SKU belongs to; undefined when the SKU is unknown. */
-  styleOf: (skuId: string) => Pick<Style, "mrp" | "memberPrice"> | undefined;
+  styleOf: (skuId: string) => (Pick<Style, "mrp" | "memberPrice"> & Partial<Pick<Style, "code" | "name" | "colours" | "launchOn">>) | undefined;
+  /** The offers that exist; the live ones are picked by date. */
+  promotions?: readonly Promotion[];
+  /** The local day of the sale; defaults to the local day of `at`. */
+  today?: string;
   ledger: readonly Movement[];
   points: readonly PointEntry[];
   credit: readonly CreditEntry[];
@@ -52,6 +61,51 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 const fail = (error: string): SalePlan => ({ ok: false, error });
 const bySource = (x: { binId?: string }, y: { binId?: string }) => Number(!!x.binId) - Number(!!y.binId) || (x.binId ?? "").localeCompare(y.binId ?? "");
 
+/**
+ * Prices the basket: member price or MRP, then the best live offer per line. Refuses a style that is not yet on sale to this customer.
+ * A wrong or expired code gives no discount and a `codeError` sentence.
+ */
+export function priceSaleLines(
+  items: readonly { skuId: string; qty: number }[],
+  i: { at: string; customer?: Customer; code?: string },
+  c: Pick<SaleContext, "styleOf" | "promotions" | "today">,
+): { ok: true; lines: SaleLine[]; discount: number; codeError?: string } | { ok: false; error: string } {
+  const today = c.today ?? localToday(new Date(i.at));
+  const m = i.customer?.member;
+  const member = m !== undefined;
+  const floor = new Map<string, number>(); // what the customer pays without an offer: the member price or the MRP
+  const priced: { skuId: string; styleCode: string; qty: number; listPrice: number }[] = [];
+  for (const { skuId, qty } of items) {
+    const style = c.styleOf(skuId);
+    if (!style) return { ok: false, error: `Unknown item ${skuId}` };
+    if (style.launchOn && !onSaleFor({ launchOn: style.launchOn }, { member }, today)) {
+      const p = parseSkuId(skuId);
+      const label = p ? `${style.name ?? p.styleCode} · ${style.colours?.find((k) => k.code === p.colourCode)?.name ?? p.colourCode} · ${p.size}` : skuId;
+      return { ok: false, error: `${label} launches on ${style.launchOn}; until then only members can buy it` };
+    }
+    priced.push({ skuId, styleCode: style.code ?? "", qty, listPrice: style.mrp });
+    floor.set(skuId, priceFor(style, { member }));
+  }
+  const promos = c.promotions ?? [];
+  const code = i.code?.trim();
+  const res = applyPromotions(priced, promos, { today, member, ...(m?.birthday ? { birthday: m.birthday } : {}), ...(code ? { code } : {}) });
+  const live = code ? promos.filter((p) => p.kind === "code" && p.code?.trim().toLowerCase() === code.toLowerCase() && p.startsOn <= today && today <= p.endsOn) : [];
+  const fits = live.some((p) => p.styleCodes.length === 0 || priced.some((l) => p.styleCodes.includes(l.styleCode)));
+  // Offers work off the MRP; the member price is only a candidate, so the two never stack. The lower wins, a tie goes to the member price.
+  const lines: SaleLine[] = res.lines.map((l) => {
+    const base = floor.get(l.skuId)!;
+    return l.unitPrice < base
+      ? { skuId: l.skuId, qty: l.qty, unitPrice: l.unitPrice, listPrice: l.listPrice, ...(l.promotionId ? { promotionId: l.promotionId } : {}) }
+      : { skuId: l.skuId, qty: l.qty, unitPrice: base };
+  });
+  return {
+    ok: true,
+    lines,
+    discount: r2(lines.reduce((n, l) => n + (l.listPrice === undefined ? 0 : (l.listPrice - l.unitPrice) * l.qty), 0)),
+    ...(!code || fits ? {} : { codeError: live.length === 0 ? `The code ${code} is not valid today, so no discount was applied` : `Code ${live[0].code} doesn't apply to these items.` }),
+  };
+}
+
 export function planSale(i: SaleInput, c: SaleContext): SalePlan {
   const { session } = c;
   if (!session || session.status !== "open") return fail("Open a till session before selling");
@@ -64,12 +118,9 @@ export function planSale(i: SaleInput, c: SaleContext): SalePlan {
   }
 
   const member = i.customer?.member !== undefined;
-  const lines: SaleLine[] = [];
-  for (const [skuId, qty] of qtyBySku) {
-    const style = c.styleOf(skuId);
-    if (!style) return fail(`Unknown item ${skuId}`);
-    lines.push({ skuId, qty, unitPrice: priceFor(style, { member }) });
-  }
+  const priced = priceSaleLines([...qtyBySku].map(([skuId, qty]) => ({ skuId, qty })), i, c);
+  if (!priced.ok) return fail(priced.error);
+  const lines = priced.lines;
   const total = r2(lines.reduce((s, l) => s + l.unitPrice * l.qty, 0));
 
   const paid: Record<TenderMethod, number> = { cash: 0, card: 0, upi: 0, "store-credit": 0, points: 0 };

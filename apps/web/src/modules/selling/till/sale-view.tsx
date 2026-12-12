@@ -11,6 +11,7 @@ import { locationHooks } from "@/src/modules/stock/locations/data";
 import { skuLabel, stylesHooks, ALL as STYLES } from "@/src/modules/stock/styles/data";
 import { pointsHooks, ALL as ALL_ROWS } from "../customers/data";
 import { customerReturnHooks } from "../customer-returns/data";
+import { ALL as ALL_PROMOS, promotionHooks } from "../promotions/data";
 import { useCreditNotes, useTaxInvoices } from "../tax-invoices/data";
 import { canSellAt, saleHooks } from "./data";
 import { ReturnDialog } from "./return-dialog";
@@ -28,6 +29,7 @@ export function SaleView({ id }: { id: string }) {
   const { data: pts } = pointsHooks.useList(ALL_ROWS);
   const { data: returns } = customerReturnHooks.useList(ALL_ROWS);
   const { data: notes } = useCreditNotes();
+  const { data: promos } = promotionHooks.useList(ALL_PROMOS);
   const { user, can } = useSession();
   const [returning, setReturning] = useState(false);
 
@@ -51,6 +53,8 @@ export function SaleView({ id }: { id: string }) {
   const mine = (returns?.items ?? []).filter((r) => r.orderId === sale.id);
   const canReturn = canSellAt(user, can, sale.storeId) && sale.lines.some((l) => l.qty > (returnedQtyOf(sale.id, mine).get(l.skuId) ?? 0));
   const total = sale.lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+  const saved = Math.round(sale.lines.reduce((s, l) => s + ((l.listPrice ?? l.unitPrice) - l.unitPrice) * l.qty, 0) * 100) / 100;
+  const offerName = (id?: string) => promos?.items.find((p) => p.id === id)?.name ?? "Offer";
 
   return (
     <div className="flex flex-col gap-6">
@@ -80,7 +84,15 @@ export function SaleView({ id }: { id: string }) {
             <tr key={l.skuId} className="border-b border-border">
               <td className="px-2 py-1.5">{skuLabel(l.skuId, styles?.items ?? [])}</td>
               <td className="px-2 py-1.5 text-right">{l.qty}</td>
-              <td className="px-2 py-1.5 text-right">{money(l.unitPrice)}</td>
+              <td className="px-2 py-1.5 text-right">
+                {l.listPrice !== undefined && l.listPrice !== l.unitPrice && (
+                  <>
+                    <s className="text-muted-foreground">MRP {money(l.listPrice)}</s>{" "}
+                  </>
+                )}
+                {money(l.unitPrice)}
+                {l.promotionId && <span className="block text-xs text-muted-foreground">{offerName(l.promotionId)}</span>}
+              </td>
               <td className="px-2 py-1.5 text-right">{money(l.unitPrice * l.qty)}</td>
             </tr>
           ))}
@@ -92,6 +104,14 @@ export function SaleView({ id }: { id: string }) {
             </td>
             <td className="px-2 py-1.5 text-right">{money(total)}</td>
           </tr>
+          {saved > 0 && (
+            <tr>
+              <td className="px-2 py-1.5" colSpan={3}>
+                You saved
+              </td>
+              <td className="px-2 py-1.5 text-right">{money(saved)}</td>
+            </tr>
+          )}
         </tfoot>
       </table>
       <section aria-label="Payment" className="flex flex-col gap-1 text-sm">
