@@ -190,7 +190,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S4.5.2 Republish GitHub Pages + user approval (gh-pages 093bbd0; approved 2026-12-12) [x]
 
 ## Phase 4b — Wave G gap closure (starts after Warehouse approval)
-- S-G.1 Access + nav pre-registration (dev A) (edge tests) [.]
+- S-G.1 Access + nav pre-registration (dev A) (committed, gate queued) [.]
 - S-G.2 Supplier address, contacts, bank, tax IDs (dev A) (building) [.]
 - S-G.3 Send PO/RFQ + RFQ print (dev A) [ ]
 - S-G.4a Late delivery domain (dev A) [ ]
