@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-12 — Phase 4 waves 1–3 handheld merged; final stack (p4-wave3) gating; module census running
+**Updated:** 2026-12-12 — Phase 4 Warehouse complete and published; awaiting user approval; module census done; wave G planned
 
 ## State
 - Modules done and approved on main: **Buying** (v1, v2) and **Inventory/Stock** (approved 2026-12-11). Demo: https://vjk7989.github.io/enzi-erp-backoffice/
@@ -9,13 +9,14 @@
 - Last green gate (search, 2026-12-11): web 6,025 · domain 5,173 · ui 372 unit tests; 75 e2e; 2 pages.
 
 ## In flight
-- Final Warehouse stack `G:/enzi-erp-backoffice.p4-wave3` (branch p4-wave3, 7 commits: S4.2.10, S4.3.5, S4.3.6, S4.4.1, S4.4.4, S4.4.2, S4.4.3). Unit/lint/typecheck/build gate GREEN (web 7,917 · domain 5,666 · ui 411); e2e cut off at 55/91 by a restart, re-running.
-- Module census (todo "Module census"): 7 Sonnet researchers write docs/benchmark/census/<area>.md (docs + YouTube transcripts), raw text in sources/benchmark/census-raw/ (gitignored).
+- Nothing building. Warehouse (Phase 4, ADR-035 + addendum 1) fully merged incl. wave 5 census gaps (handheld goods receipt, count plans, packing slip) and 10 Warehouse e2e specs. Published: gh-pages 093bbd0 (main 906a072).
+- Last green gate (p4-wave5): web 8,076 · domain 5,732 · ui 411 unit; 100 e2e; 2 pages.
+- Module census done: docs/benchmark/census/*.md + README gap plan; ADR-036 + addendum 1 (HR = Phase 7, no cutting, four promotion types).
 
 ## Next step
-1. e2e green → `wt merge main` p4-wave3, push, todo [x].
-2. S4.5.1 E2E Warehouse flows per role (test writer) → S4.5.2 republish Pages → ask user to approve Warehouse.
-3. R.8: read the 7 census files, turn P1 gaps for phases 1–4 into fix tasks (plan + todo + ADR if a decision), plan Phase 5 Production from census/production.md. Phase 5 starts only after the user approves Warehouse (memory rule).
+1. User approves Warehouse → record in ADR (like ADR line for Selling) → start Wave G (docs/plan.md "Phase 4b", todo S-G.*): G1 = S-G.1 (A), S-G.2 (A after G.1), S-G.6 (B), S-G.16 (C), S-G.17a (C). Cut every branch from main.
+2. After wave G ships and is approved: plan Phase 5 Production + Quality from census/production.md (planner), then Phase 6 Finance, Phase 7 HR.
+3. Optional: YouTube top-up for Selling/Warehouse/Production census when the agent-reach limit clears (candidate lists in sources/benchmark/census-raw/*).
 Known follow-ups: template approval still uses its own approveTemplate(); edge tests hard-code `enzi:vN:` storage keys; fabric/trim stock not in the ledger.
 Gotchas: subagents that leave background jobs can't send a final report — check their worktree directly; stop them with TaskStop before gating.
 Full web suite under load can time out a few Buying tests or hit "Failed to start forks worker" — re-run the files in isolation, then the suite.
