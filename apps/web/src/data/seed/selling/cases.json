@@ -1,0 +1,48 @@
+[
+  {
+    "id": "case-seed-01",
+    "number": "CS-000001",
+    "customerId": "cus-003",
+    "orderId": "ord-seed-01",
+    "kind": "delivery",
+    "summary": "Parcel has not moved for four days.",
+    "ownerId": "usr-neha",
+    "dueDate": "2026-12-05",
+    "status": "open",
+    "notes": [{ "at": "2026-12-03T10:00:00.000Z", "by": "Neha", "text": "Asked the courier for an update." }],
+    "openedAt": "2026-12-03T09:30:00.000Z",
+    "createdAt": "2026-12-03T09:30:00.000Z",
+    "updatedAt": "2026-12-03T10:00:00.000Z"
+  },
+  {
+    "id": "case-seed-02",
+    "number": "CS-000002",
+    "customerId": "cus-031",
+    "orderId": "ord-seed-02",
+    "kind": "product",
+    "summary": "Zip on the jacket sticks.",
+    "ownerId": "usr-neha",
+    "dueDate": "2027-06-30",
+    "status": "open",
+    "notes": [],
+    "openedAt": "2026-12-10T11:00:00.000Z",
+    "createdAt": "2026-12-10T11:00:00.000Z",
+    "updatedAt": "2026-12-10T11:00:00.000Z"
+  },
+  {
+    "id": "case-seed-03",
+    "number": "CS-000003",
+    "customerId": "cus-007",
+    "kind": "refund",
+    "summary": "Refund not received after a return.",
+    "ownerId": "usr-neha",
+    "dueDate": "2026-11-20",
+    "status": "closed",
+    "notes": [{ "at": "2026-11-19T12:00:00.000Z", "by": "Neha", "text": "Store credit was issued late." }],
+    "resolution": "Store credit added and the customer informed.",
+    "openedAt": "2026-11-18T09:00:00.000Z",
+    "closedAt": "2026-11-19T12:30:00.000Z",
+    "createdAt": "2026-11-18T09:00:00.000Z",
+    "updatedAt": "2026-11-19T12:30:00.000Z"
+  }
+]

@@ -5,6 +5,7 @@ import { balance, expiringWithin } from "@enzi/domain/sales/loyalty";
 import { creditBalance } from "@enzi/domain/sales/store-credit";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, DetailPanel, EmptyState, Skeleton, formatDate } from "@enzi/ui";
 import Link from "next/link";
+import { useSession } from "@/src/data/session";
 import { MessagesPanel } from "../messages/messages-panel";
 import { ReviewsCard } from "./reviews-card";
 import { PageHeader } from "@/src/shell/page-header";
@@ -16,6 +17,7 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionD
 const KIND = { earn: "Earned", redeem: "Redeemed", reverse: "Reversed", restore: "Restored", issue: "Issued", spend: "Spent" } as const;
 
 export function CustomerDetail({ id }: { id: string }) {
+  const { can } = useSession();
   const { data: c, isLoading } = customerHooks.useOne(id);
   const { data: pts } = pointsHooks.useList({ filters: { customerId: id }, ...ALL });
   const { data: cr } = creditHooks.useList({ filters: { customerId: id }, ...ALL });
@@ -50,9 +52,16 @@ export function CustomerDetail({ id }: { id: string }) {
         subtitle={m ? "Member" : "Guest"}
         back={back}
         actions={
-          <Button asChild variant="outline">
-            <Link href={`/selling/orders?customer=${encodeURIComponent(c.id)}`}>See orders</Link>
-          </Button>
+          <span className="flex gap-2">
+            {can("case.manage") && (
+              <Button asChild variant="outline">
+                <Link href={`/selling/cases/new?customer=${encodeURIComponent(c.id)}`}>Open a case</Link>
+              </Button>
+            )}
+            <Button asChild variant="outline">
+              <Link href={`/selling/orders?customer=${encodeURIComponent(c.id)}`}>See orders</Link>
+            </Button>
+          </span>
         }
       />
       {m?.tier === "founding" && <Badge className="w-fit">Founding member</Badge>}
