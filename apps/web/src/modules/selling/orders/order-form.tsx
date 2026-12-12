@@ -7,6 +7,8 @@ import { LOYALTY_RULES, normalisePhone } from "@enzi/domain/sales/customer";
 import { STATE_ABBRS } from "@enzi/domain/sales/gst";
 import { balance } from "@enzi/domain/sales/loyalty";
 import { PAYMENT_METHODS, WEB_LOCATION_ID, WEB_OWNER_ID } from "@enzi/domain/sales/order";
+import { priceFor } from "@enzi/domain/sales/pricing";
+import { similarInStock } from "@enzi/domain/sales/similar";
 import { creditBalance } from "@enzi/domain/sales/store-credit";
 import { sellable } from "@enzi/domain/stock/ledger";
 import {
@@ -202,6 +204,7 @@ export function OrderForm() {
           {rows.map((r, i) => {
             const style = active.find((s) => s.id === r.styleId);
             const l = priced[i];
+            const similar = l.sku && l.online === 0 ? similarInStock(l.sku.id, active, movements, WEB_LOCATION_ID, { channel: "online", ownerId: WEB_OWNER_ID, member, today }) : [];
             return (
               <div key={i} className="flex flex-wrap items-start gap-4">
                 <Pick id={`ord-style-${i}`} label="Style" value={r.styleId} onChange={(v) => setRow(i, { styleId: v, colour: "", size: "" })} options={active.map((s) => ({ value: s.id, label: s.name }))} placeholder="Choose a style" />
@@ -211,6 +214,16 @@ export function OrderForm() {
                   <p role="alert" className="w-full text-sm text-destructive">
                     {launchProblem(style, member, today)}
                   </p>
+                )}
+                {similar.length > 0 && (
+                  <div className="flex w-full flex-wrap items-center gap-2 text-sm">
+                    <span>Sold out. Similar:</span>
+                    {similar.map((o) => (
+                      <Button key={o.sku.id} type="button" variant="outline" size="sm" onClick={() => setRow(i, { styleId: o.style.id, colour: o.sku.colour.code, size: o.sku.size })}>
+                        {o.style.name} · {o.sku.colour.name} · {o.sku.size}, {formatINR(priceFor(o.style, { member }))}
+                      </Button>
+                    ))}
+                  </div>
                 )}
                 <Field
                   label="Quantity"
