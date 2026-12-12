@@ -103,7 +103,7 @@ export function Cartons({
           )}
           {!!t.cartons?.length && (
             <Button asChild variant="outline">
-              <Link href={`/warehouse/labels/print?cartons=${t.id}`}>Print carton labels</Link>
+              <Link href={`/warehouse/labels/print?${new URLSearchParams({ kind: "carton", transfer: t.id }).toString()}`}>Print carton labels</Link>
             </Button>
           )}
         </div>

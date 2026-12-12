@@ -152,7 +152,7 @@ describe("cartons and dispatch", () => {
     expect(await screen.findByText("TR-000005-C1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save cartons for TR-000005" }));
     const link = await screen.findByRole("link", { name: "Print carton labels" });
-    expect(link).toHaveAttribute("href", "/warehouse/labels/print?cartons=tr-seed-5");
+    expect(link).toHaveAttribute("href", "/warehouse/labels/print?kind=carton&transfer=tr-seed-5");
     const t = await transferRepo.get("tr-seed-5");
     expect(t?.cartons?.map((c) => c.code)).toEqual(["TR-000005-C1"]);
     expect(t?.cartons?.[0]!.lines.reduce((s, l) => s + l.qty, 0)).toBe(t!.lines.reduce((s, l) => s + (l.pickedQty ?? 0), 0));

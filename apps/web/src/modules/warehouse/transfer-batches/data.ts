@@ -7,6 +7,7 @@ import { allocatePicked, TransferBatchSchema, type TransferBatch } from "@enzi/d
 import { useQueryClient } from "@tanstack/react-query";
 import { createEntityHooks } from "@/src/data/entity-hooks";
 import { createLocalRepository } from "@/src/data/local-store";
+import { skuLabel, styleRepo } from "../../stock/styles/data";
 import { ledgerRepo, MOVEMENTS_KEY } from "../../stock/ledger/data";
 import { useSales4w } from "../../stock/levels/data";
 import { transferRepo } from "../../stock/transfers/data";
@@ -78,9 +79,10 @@ async function confirm(input: { batchId: string; rows: readonly PickedRow[]; sal
   if (typeof loaded === "string") return loaded;
   const { batch, transfers } = loaded;
   const rows = input.rows;
+  const styles = (await styleRepo.list({ pageSize: Number.MAX_SAFE_INTEGER })).items;
   for (const r of rows) {
-    if (!Number.isInteger(r.picked) || r.picked < 0 || r.picked > r.needed) return `Pick between 0 and ${r.needed} pieces of ${r.skuId}.`;
-    if (r.picked < r.needed && !(r.reason ?? "").trim()) return `Say why fewer than ${r.needed} pieces of ${r.skuId} were picked.`;
+    if (!Number.isInteger(r.picked) || r.picked < 0 || r.picked > r.needed) return `Pick between 0 and ${r.needed} pieces of ${skuLabel(r.skuId, styles)}.`;
+    if (r.picked < r.needed && !(r.reason ?? "").trim()) return `Say why fewer than ${r.needed} pieces of ${skuLabel(r.skuId, styles)} were picked.`;
   }
   const perSku: Record<string, number> = {};
   for (const r of rows) perSku[r.skuId] = (perSku[r.skuId] ?? 0) + r.picked;
@@ -162,7 +164,7 @@ async function saveCartonsNow(transferId: string, cartons: Carton[]): Promise<st
   if (cartons.some((c) => c.lines.some((x) => !t.lines.some((l) => l.skuId === x.skuId)))) return "A carton holds an item that is not on this transfer.";
   if (cartons.some((c) => c.lines.some((x) => !Number.isInteger(x.qty)))) return "Carton quantities must be whole pieces.";
   const over = t.lines.find((l) => cartons.reduce((s, c) => s + c.lines.filter((x) => x.skuId === l.skuId).reduce((n, x) => n + x.qty, 0), 0) > (l.pickedQty ?? 0));
-  if (over) return `The cartons hold more ${over.skuId} than the ${over.pickedQty ?? 0} that were picked.`;
+  if (over) return `The cartons hold more ${skuLabel(over.skuId, (await styleRepo.list({ pageSize: Number.MAX_SAFE_INTEGER })).items)} than the ${over.pickedQty ?? 0} that were picked.`;
   try {
     await transferRepo.update(transferId, { cartons });
   } catch (e) {

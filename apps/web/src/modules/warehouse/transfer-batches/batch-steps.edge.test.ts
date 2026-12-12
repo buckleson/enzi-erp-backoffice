@@ -5,6 +5,7 @@ import { combinedPickRows } from "@enzi/domain/warehouse/transfer-batch";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ledgerRepo } from "../../stock/ledger/data";
 import { transferRepo } from "../../stock/transfers/data";
+import { skuLabel, styleRepo } from "../../stock/styles/data";
 import { pickShortRepo } from "../pick-shorts/data";
 import { nextDispatch } from "./batch-form";
 import { confirmBatchPicked, dispatchBatch, saveCartons, transferBatchRepo, type PickedRow } from "./data";
@@ -15,6 +16,8 @@ const WH = { id: "usr-rajesh", name: "Rajesh Patil", role: "warehouse" as const 
 const FOUNDER = { id: "usr-sujith", name: "Sujith", role: "founder" as const };
 const ALL_IDS = ["tr-seed-4", "tr-seed-5", "tr-seed-6", "tr-seed-7", "tr-seed-8"];
 
+/** The item as the sentences name it: style · colour · size, never the raw id. */
+const label = async (skuId: string) => skuLabel(skuId, (await styleRepo.list({ pageSize: Number.MAX_SAFE_INTEGER })).items);
 const ledger = async () => (await ledgerRepo.list({ pageSize: Number.MAX_SAFE_INTEGER })).items;
 const transfer = async (id: string) => (await transferRepo.get(id))!;
 const transfersOf = async (ids: readonly string[]) => Promise.all(ids.map(transfer));
@@ -74,7 +77,8 @@ describe("confirmBatchPicked: typed quantities (AC 2)", () => {
       const first = rows[0]!;
       const before = await snapshot();
       const out = await confirmBatchPicked({ batchId: b.id, rows: [{ ...first, picked: value(first.needed) as number, reason: "x" }, ...rows.slice(1)], sales4w: [], user: WH });
-      expect(out).toBe(`Pick between 0 and ${first.needed} pieces of ${first.skuId}.`);
+      expect(out).toBe(`Pick between 0 and ${first.needed} pieces of ${await label(first.skuId)}.`);
+      expect(out).not.toContain(first.skuId);
       expect(await snapshot()).toBe(before);
     });
   }
@@ -106,7 +110,7 @@ describe("confirmBatchPicked: typed quantities (AC 2)", () => {
       const before = await snapshot();
       const first = rows[0]!;
       const out = await confirmBatchPicked({ batchId: b.id, rows: [{ ...first, picked: first.needed - 1, ...(reason === undefined ? {} : { reason }) }, ...rows.slice(1)], sales4w: [], user: WH });
-      expect(out).toBe(`Say why fewer than ${first.needed} pieces of ${first.skuId} were picked.`);
+      expect(out).toBe(`Say why fewer than ${first.needed} pieces of ${await label(first.skuId)} were picked.`);
       expect(await snapshot()).toBe(before);
     });
   }
@@ -329,7 +333,8 @@ describe("saveCartons (AC 3)", () => {
       { code: "TR-000005-C1", lines: [{ skuId: l.skuId, qty: l.pickedQty! }] },
       { code: "TR-000005-C2", lines: [{ skuId: l.skuId, qty: 1 }] },
     ]);
-    expect(out).toBe(`The cartons hold more ${l.skuId} than the ${l.pickedQty} that were picked.`);
+    expect(out).toBe(`The cartons hold more ${await label(l.skuId)} than the ${l.pickedQty} that were picked.`);
+    expect(out).not.toContain(l.skuId);
     expect((await transfer(t.id)).cartons).toBeUndefined();
   });
 

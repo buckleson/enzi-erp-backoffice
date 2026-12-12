@@ -14,6 +14,7 @@ import NewPage from "@/app/(console)/warehouse/transfer-batches/new/page";
 import ViewPage from "@/app/(console)/warehouse/transfer-batches/view/page";
 import { ledgerRepo } from "../../stock/ledger/data";
 import { transferRepo } from "../../stock/transfers/data";
+import { skuLabel, styleRepo } from "../../stock/styles/data";
 import { pickShortRepo } from "../pick-shorts/data";
 import { BatchDetail } from "./batch-detail";
 import { BatchForm } from "./batch-form";
@@ -213,7 +214,7 @@ describe("BatchDetail: the no-bin row (stock that is not there)", () => {
     expect(field(`pick-${i}`)).toBeDisabled();
     expect(field(`pick-${i}`).value).toBe("0");
     confirm();
-    expect(await screen.findByRole("alert")).toHaveTextContent(`Say why fewer than ${r.unfilled[0]!.qty} pieces of ${big.skuId} were picked.`);
+    expect(await screen.findByRole("alert")).toHaveTextContent(`Say why fewer than ${r.unfilled[0]!.qty} pieces of ${skuLabel(big.skuId, (await styleRepo.list({ pageSize: 1000 })).items)} were picked.`);
     fireEvent.change(field(`why-${i}`), { target: { value: "never arrived" } });
     confirm();
     await waitFor(async () => expect(await status(b.id)).toBe("picked"));
@@ -379,7 +380,7 @@ describe("roles", () => {
       expect(screen.queryByRole("button", { name: /^Add carton to/ })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /^Save cartons for/ })).not.toBeInTheDocument();
       for (const input of screen.getAllByLabelText(/^TR-000005-C1 · /)) expect(input).toBeDisabled();
-      expect(screen.getByRole("link", { name: "Print carton labels" })).toHaveAttribute("href", "/warehouse/labels/print?cartons=tr-seed-5");
+      expect(screen.getByRole("link", { name: "Print carton labels" })).toHaveAttribute("href", "/warehouse/labels/print?kind=carton&transfer=tr-seed-5");
     });
   }
 

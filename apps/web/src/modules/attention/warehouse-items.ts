@@ -53,7 +53,7 @@ function pickShortItems(d: AttentionData & WarehouseData, today: string): Attent
         {
           id: `pick-short-${s.id}`,
           kind: "pick-short",
-          title: `${s.qty} ${s.qty === 1 ? "piece" : "pieces"} of ${what} not found${s.binId ? ` in ${s.binId}` : ""}: ${action.toLowerCase()}`,
+          title: `${s.qty} ${s.qty === 1 ? "piece" : "pieces"} of ${what} not found${s.binId ? ` in ${s.binId}` : ""}: ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
           detail: s.binId ?? "Receiving area",
           recordHref: COUNTS_HREF,
           ownerId: ownerFor(d.users, "warehouse"),
