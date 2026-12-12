@@ -236,3 +236,6 @@ The user approved Module 4 Warehouse ("Approve, continue") after the republish (
 
 ### ADR-037 — Promotions model (2026-12-12)
 Four kinds (ADR-036 addendum 1): code, buy-x-get-y, price-drop, member (incl. birthday month). A promotion lowers the line `unitPrice` (GST-inclusive); lines keep `listPrice` and `promotionId`. One promotion per line — lowest unit price wins, ties go to the first listed. Buy X get Y frees the cheapest qualifying pieces per promotion and spreads the discount by price; per-unit prices are whole paise, so `discount` = list total − Σ unitPrice × qty and can differ from the freed value by a few paise (accepted for the demo). GST and credit notes use the net `unitPrice`. Member `birthday` "MM-DD"; style `launchOn` with members 2 days early (`onSaleFor`). No manual discount at the till (8.3).
+
+### ADR-038 — UPI tender at the till (2026-12-13)
+`upi` joins the tender methods and till Amounts (stored sessions default to 0). A UPI tender carries a demo ref `DEMO-UPI-<sale number>`; no gateway. UPI is expected, not counted, at close: a missing counted UPI equals expected. Change comes only from cash. UPI earns points like card.
