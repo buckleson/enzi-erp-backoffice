@@ -182,11 +182,37 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S4.4.2 Warehouse overview (dev B) 138ad9d [x]
 - S4.4.3 Warehouse reports (dev B, reassigned) 6c5c474 [x]
 - S4.4.4 Search covers Warehouse (dev A, reassigned) 078513f [x]
-- S4.6.1 Handheld goods receipt against an arrival or PO (dev A) (building) [.]
-- S4.6.2 Count plans: weekly section / quarterly full (dev C) (building) [.]
-- S4.6.3 Packing slip print (dev C) (edge tests) [.]
+- S4.6.1 Handheld goods receipt against an arrival or PO (dev A) (1 fix round; committed, gate queued) [.]
+- S4.6.2 Count plans: weekly section / quarterly full (dev C) (edge tests) [.]
+- S4.6.3 Packing slip print (dev C) (1 fix round; committed, gate queued) [.]
 - S4.5.1 E2E Warehouse flows per role (test writer) (committed on p4-e2e, gate with wave 5) [.]
 - S4.5.2 Republish GitHub Pages + user approval [ ]
+
+## Phase 4b — Wave G gap closure (starts after Warehouse approval)
+- S-G.1 Access + nav pre-registration (dev A) [ ]
+- S-G.2 Supplier address, contacts, bank, tax IDs (dev A) [ ]
+- S-G.3 Send PO/RFQ + RFQ print (dev A) [ ]
+- S-G.4a Late delivery domain (dev A) [ ]
+- S-G.4b Late delivery screens + penalty debit note (dev A) [ ]
+- S-G.5 Unit conversion on receipts + PO print (dev A) [ ]
+- S-G.6 Promotions, birthday, early access domain (dev B) [ ]
+- S-G.7 Promotions screens + seed (dev B) [ ]
+- S-G.8 Promotions + early access at the till (dev B) [ ]
+- S-G.9 Promotions on web orders (dev C) [ ]
+- S-G.10 Birthday + early access screens (dev C) [ ]
+- S-G.11 Similar item when sold out, web (dev C) [ ]
+- S-G.12 Similar item at the till (dev B) [ ]
+- S-G.13 E-receipt by WhatsApp/email (dev B) [ ]
+- S-G.14 UPI/QR tender at the till (dev B) [ ]
+- S-G.15 Customer service cases (dev C) [ ]
+- S-G.16 Opening stock screen (dev C) [ ]
+- S-G.17a Reverse a movement (dev C) [ ]
+- S-G.17b Stock ageing report (dev C) [ ]
+- S-G.18 Five morning numbers on Today (dev B) [ ]
+- S-G.19 Scheduled reports (demo) (dev A) [ ]
+- S-G.20 Audit trail with before/after (dev A) [ ]
+- S-G.21 E2E wave G (test writer) [ ]
+- S-G.22 Republish Pages + user approval [ ]
 
 ## Module census (user request 2026-12-12: research every module/sub-module of reference ERPs, check past phases, then continue)
 - R.1 Procurement census + ENZI match (sonnet) [x]
@@ -197,3 +223,12 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - R.6 Finance census (Phase 6 input) (sonnet) [x]
 - R.7 Platform / cross-cutting census (masters, admin, HR, integrations) (sonnet) [x]
 - R.8 Gap plan: P1 gaps in phases 1–4 → fix tasks; Phase 5 plan from R.5 (orchestrator; docs/benchmark/census/README.md) [x]
+
+## Phase 5 — Production and Quality (after wave G; plan from docs/benchmark/census/production.md)
+- Plan Phase 5 tasks (planner) [ ]
+
+## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
+- Plan Phase 6 tasks [ ]
+
+## Phase 7 — HR and payroll (user decision 2026-12-12, ADR-036 addendum 1)
+- Plan Phase 7 tasks [ ]
