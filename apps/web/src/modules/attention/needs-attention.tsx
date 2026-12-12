@@ -99,7 +99,12 @@ export function NeedsAttention() {
               href={i.recordHref}
               pill={<StatusPill tone={SEVERITY_TONE[i.severity]}>{i.pill}</StatusPill>}
               title={i.title}
-              meta={`${i.ref} · ${i.deadline} · ${name(i.ownerId)}`}
+              meta={
+                <>
+                  {i.detail && i.detail !== i.ref ? <span className="block">{i.detail}</span> : null}
+                  <span className="block">{`${i.ref} · ${i.deadline} · ${name(i.ownerId)}`}</span>
+                </>
+              }
             />
           ))
         )}

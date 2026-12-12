@@ -43,6 +43,7 @@ function TaskCard({ item, busy, onLater, onRun }: { item: Attention; busy: boole
       </div>
       <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight">{item.title}</h2>
       <p className="max-w-xl text-[15px] text-muted-foreground">{item.body}</p>
+      {item.detail && item.detail !== item.body && item.detail !== item.ref ? <p className="max-w-xl text-sm text-muted-foreground">{item.detail}</p> : null}
       {item.facts.length > 0 && (
         <FactRow className="max-w-xl">
           {item.facts.map((f) => (
