@@ -4,16 +4,20 @@ import type { Bin, Zone } from "@enzi/domain";
 import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, DetailPanel, EmptyState } from "@enzi/ui";
 import Link from "next/link";
 import { useSession } from "@/src/data/session";
-import { editHref } from "@/src/shell/links";
+import { editHref, openingHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 import { binBreach, binUsage } from "./bin-rules";
-import { useBalances } from "../ledger/data";
+import { useBalances, useMovements } from "../ledger/data";
+import { openOpeningTransfer } from "@enzi/domain/stock/opening";
+import { ALL, transferHooks } from "../transfers/data";
 import { locationHooks } from "./data";
 
 export function LocationDetail({ id }: { id: string }) {
   const { can } = useSession();
   const { data: loc, isPending } = locationHooks.useOne(id);
   const { data: held } = useBalances({ locationId: id });
+  const { data: moved } = useMovements({ locationId: id });
+  const { data: transfers } = transferHooks.useList(ALL);
 
   if (isPending) return <PageHeader eyebrow="Stock" title="Location" />;
   if (!loc) {
@@ -43,9 +47,16 @@ export function LocationDetail({ id }: { id: string }) {
         back={{ label: "Stock · Locations", href: "/stock/locations" }}
         actions={
           can("location.manage") && (
-            <Button asChild>
-              <Link href={editHref("locations", id)}>Edit location</Link>
-            </Button>
+            <>
+              {loc.kind === "store" && moved?.length === 0 && transfers && !openOpeningTransfer(transfers.items, id) && (
+                <Button asChild variant="outline">
+                  <Link href={openingHref(id)}>Plan opening stock</Link>
+                </Button>
+              )}
+              <Button asChild>
+                <Link href={editHref("locations", id)}>Edit location</Link>
+              </Button>
+            </>
           )
         }
       />

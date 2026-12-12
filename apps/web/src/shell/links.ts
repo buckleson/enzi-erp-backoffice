@@ -39,6 +39,7 @@ const base = (kind: RecordKind) =>
 
 export const recordHref = (kind: RecordKind, id: string) => withId(`${base(kind)}/${kind}/view`, id);
 export const editHref = (kind: RecordKind, id: string) => withId(`${base(kind)}/${kind}/edit`, id);
+export const openingHref = (id: string) => withId("/stock/locations/opening", id);
 export const compareHref = (id: string) => withId("/buying/quotes/compare", id);
 export const taxInvoicePrintHref = (id: string) => withId("/selling/tax-invoices/print", id);
 export const packingSlipHref = (id: string) => withId("/selling/shipments/packing-slip", id);
