@@ -2,7 +2,7 @@
 
 import { canSee } from "@enzi/domain/access";
 import { localToday } from "@enzi/domain/dates";
-import { MOVEMENT_KINDS, type MovementKind } from "@enzi/domain/stock/ledger";
+import { MOVEMENT_KINDS, reverse, type Movement, type MovementKind } from "@enzi/domain/stock/ledger";
 import { Button, DataTable, Field, FilterChips, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, formatDate, formatINR } from "@enzi/ui";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type ComponentProps } from "react";
@@ -11,13 +11,14 @@ import { AccessDenied } from "@/src/shell/access-denied";
 import { PageHeader } from "@/src/shell/page-header";
 import { downloadCsv, toCsv, type CsvCell } from "@/src/modules/buying/reports/csv";
 import { useMasters } from "@/src/modules/buying/masters";
-import { useMovements } from "../ledger/data";
+import { useAppendMovements, useMovements } from "../ledger/data";
 import { ALL as ALL_STYLES, stylesHooks } from "../styles/data";
 import { ALL as ALL_LEVELS, levelHooks } from "../levels/data";
 import { ALL as ALL_TRANSFERS, transferHooks } from "../transfers/data";
 import { statusLabel } from "../transfers/ui";
 import { STATE_LABEL } from "../overview/views";
-import { dateOf, movementRegister, onHandRows, skusOfStyles, stockOuts, transferRegister, valuationRows } from "./aggregate";
+import { ReverseDialog } from "./reverse-dialog";
+import { dateOf, isReversed, movementRegister, onHandRows, reversalLegs, reversible, skusOfStyles, stockOuts, transferRegister, valuationRows } from "./aggregate";
 
 const REPORTS = [
   { value: "on-hand", label: "On hand" },
@@ -38,13 +39,22 @@ interface Table {
   note?: string;
   cols: Col[];
   rows: CsvCell[][];
+  /** Movements register only: the movement behind each row. */
+  movementIds?: string[];
 }
 
+const reverseText = (x: Movement) => {
+  const n = Math.abs(x.qty);
+  if (x.kind === "bin-move") return `Reverse bin-move of ${n} pieces. Both sides are reversed.`;
+  return `Reverse ${x.kind}, ${x.qty < 0 ? "removing" : "adding"} ${n} pieces.`;
+};
 const inr = (v: CsvCell) => formatINR(Number(v));
 const date = (v: CsvCell) => (v === "" ? "" : formatDate(String(v)));
 
 export function StockReportsPage() {
-  const { user } = useSession();
+  const { user, can } = useSession();
+  const append = useAppendMovements();
+  const [reversing, setReversing] = useState<Movement | null>(null);
   const m = useMasters();
   const mv = useMovements();
   const sty = stylesHooks.useList(ALL_STYLES);
@@ -91,6 +101,7 @@ export function StockReportsPage() {
             { header: "Pieces", numeric: true },
             { header: "Reason" },
           ],
+          movementIds: movementRegister(movements, { from, to, kind, locationId: placeId, skuId }).map((x) => x.id),
           rows: movementRegister(movements, { from, to, kind, locationId: placeId, skuId }).map((x) => [
             dateOf(x.at),
             x.kind,
@@ -159,6 +170,37 @@ export function StockReportsPage() {
       return c.show ? c.show(v) : String(v);
     },
   }));
+
+  const withActions = report === "movements" && table?.movementIds !== undefined;
+  if (withActions) {
+    columns.push({
+      id: "action",
+      header: "Action",
+      accessorFn: (r: CsvCell[]) => r[r.length - 1],
+      cell: ({ getValue }: { getValue: () => unknown }) => {
+        const x = movements.find((y) => y.id === getValue());
+        if (!x) return null;
+        if (x.kind === "reversal") return "Reversal";
+        if (isReversed(x, movements)) return "Reversed";
+        if (!reversible(x.kind) || !can("stock.adjust")) return null;
+        return (
+          <Button variant="outline" size="sm" onClick={() => setReversing(x)}>
+            Reverse…
+          </Button>
+        );
+      },
+    });
+  }
+
+  const reverseIt = async (x: Movement, reason: string): Promise<string | undefined> => {
+    try {
+      await append.mutateAsync(reversalLegs(x, movements).map((l) => reverse(l, user.name, reason)));
+      return undefined;
+    } catch (e) {
+      const errors = (e as { fieldErrors?: Record<string, string[]> }).fieldErrors;
+      return errors ? Object.values(errors).flat()[0] : "The movement could not be reversed.";
+    }
+  };
 
   const exportCsv = () => {
     if (table) downloadCsv(`stock-${report}-${report === "movements" ? `${from}-to-${to}` : report === "on-hand" || report === "valuation" ? asOf : today}.csv`, toCsv(table.cols.map((c) => c.header), table.rows));
@@ -253,7 +295,7 @@ export function StockReportsPage() {
           </h2>
           {table.note && <p className="text-xs text-muted-foreground">{table.note}</p>}
           <DataTable
-            data={table.rows}
+            data={withActions ? table.rows.map((r, i) => [...r, table.movementIds![i]]) : table.rows}
             columns={columns}
             caption={`${table.rows.length} ${table.rows.length === 1 ? "row" : "rows"}`}
             loading={lv.isPending || mv.isPending || sty.isPending || tr.isPending || m.loading}
@@ -261,6 +303,13 @@ export function StockReportsPage() {
           />
         </section>
       ) : null}
+      {reversing && (
+        <ReverseDialog
+          description={reverseText(reversing)}
+          onConfirm={(reason) => reverseIt(reversing, reason)}
+          onClose={() => setReversing(null)}
+        />
+      )}
     </div>
   );
 }

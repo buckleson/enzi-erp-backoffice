@@ -8,6 +8,28 @@ import { totalMissing, type Transfer } from "@enzi/domain/stock/transfer";
 export const dateOf = (iso: string) => localToday(new Date(iso));
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
+/** Only these can be reversed from the register; document movements are corrected through their documents. */
+export const reversible = (kind: MovementKind) => kind === "adjustment" || kind === "opening" || kind === "bin-move";
+
+const hasReversal = (id: string, ledger: readonly Movement[]) => ledger.some((x) => x.kind === "reversal" && x.refId === id);
+
+/**
+ * The legs one reversal covers: a bin-move and its other leg (same refId, SKU, state, owner, lot, place and time, equal size, opposite sign),
+ * otherwise the movement alone. A refId can be shared by several moves, so it alone does not make a pair.
+ */
+export const reversalLegs = (m: Movement, ledger: readonly Movement[]): Movement[] => {
+  if (m.kind !== "bin-move" || m.refId === undefined) return [m];
+  const others = ledger.filter(
+    (x) => x.id !== m.id && x.kind === "bin-move" && x.refId === m.refId && x.skuId === m.skuId && x.state === m.state && x.ownerId === m.ownerId && x.lotId === m.lotId && x.locationId === m.locationId && x.at === m.at && x.qty === -m.qty,
+  );
+  const other = others.find((x) => !hasReversal(x.id, ledger)) ?? others[0];
+  return other ? [m, other] : [m];
+};
+
+/** True when a reversal exists for the movement or for the other leg of its pair. */
+export const isReversed = (m: Movement, ledger: readonly Movement[]): boolean =>
+  hasReversal(m.id, ledger) || (m.kind === "bin-move" && reversalLegs(m, ledger).some((x) => hasReversal(x.id, ledger)));
+
 /** Movements dated on or before `asOf` (a YYYY-MM-DD date, the whole day counts). */
 export const upTo = (movements: readonly Movement[], asOf: string) => movements.filter((m) => dateOf(m.at) <= asOf);
 

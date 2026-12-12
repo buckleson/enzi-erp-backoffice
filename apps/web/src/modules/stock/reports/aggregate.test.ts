@@ -8,7 +8,7 @@ import transferSeed from "@/src/data/seed/stock/transfer-movements.json";
 import transfersSeed from "@/src/data/seed/stock/transfers.json";
 import stylesSeed from "@/src/data/seed/stock/styles.json";
 import levelsSeed from "@/src/data/seed/stock/levels.json";
-import { movementRegister, onHandRows, skusOfStyles, stockOuts, transferRegister, upTo, valuationRows } from "./aggregate";
+import { isReversed, movementRegister, reversalLegs, onHandRows, skusOfStyles, reversible, stockOuts, transferRegister, upTo, valuationRows } from "./aggregate";
 
 const mv = (o: Partial<Movement>): Movement => ({
   id: "m", at: "2026-12-01T10:00:00.000Z", skuId: "sku-a", locationId: "loc-w", state: "ready", ownerId: "co-in", qty: 1, kind: "opening", by: "t", createdAt: "t", updatedAt: "t", ...o,
@@ -118,5 +118,23 @@ describe("transfer register", () => {
 describe("CSV of a report", () => {
   it("escapes formula text and commas in a reason", () => {
     expect(toCsv(["Reason", "Pieces"], [["=HYPERLINK(1)", 2], ["a, b", -1]])).toBe("Reason,Pieces\r\n'=HYPERLINK(1),2\r\n\"a, b\",-1");
+  });
+});
+
+describe("reversible / isReversed", () => {
+  const mk = (id: string, kind: Movement["kind"], refId?: string, qty = 1) => ({ id, kind, refId, qty, skuId: "s", state: "ready", ownerId: "o", locationId: "l", at: "t" }) as Movement;
+  it("allows only adjustment, opening and bin-move", () => {
+    expect(["adjustment", "opening", "bin-move"].every((k) => reversible(k as Movement["kind"]))).toBe(true);
+    expect(["sale", "receipt", "transfer-out", "reversal"].some((k) => reversible(k as Movement["kind"]))).toBe(false);
+  });
+  it("sees a reversal of the movement or of its bin-move pair", () => {
+    const a = mk("a", "bin-move", "p1");
+    const b = mk("b", "bin-move", "p1", -1);
+    const ledger = [a, b, mk("r", "reversal", "a")];
+    expect(isReversed(b, ledger)).toBe(true);
+    expect(isReversed(mk("x", "adjustment"), ledger)).toBe(false);
+    const other = [mk("c", "bin-move", "p1", 2), mk("d", "bin-move", "p1", -2), ...ledger];
+    expect(isReversed(other[0], other)).toBe(false);
+    expect(reversalLegs(other[0], other).map((x) => x.id)).toEqual(["c", "d"]);
   });
 });
