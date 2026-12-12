@@ -214,8 +214,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S-G.18 Five morning numbers on Today (dev B) c1eae05 [x]
 - S-G.19 Scheduled reports (demo) (dev B, reassigned) b5dde8b [x]
 - S-G.20 Audit trail with before/after (dev A) 2e14594 [x]
-- S-G.21 E2E wave G (test writer) [.]
-- S-G.22 Republish Pages + user approval [ ]
+- S-G.21 E2E wave G (test writer) cf63d43 [x]
+- S-G.22 Republish Pages + user approval (gh-pages f22fb77; awaiting approval) [.]
 
 ## Module census (user request 2026-12-12: research every module/sub-module of reference ERPs, check past phases, then continue)
 - R.1 Procurement census + ENZI match (sonnet) [x]

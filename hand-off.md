@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-12 — Phase 4 Warehouse complete and published; awaiting user approval; module census done; wave G planned
+**Updated:** 2026-12-13 — Wave G gap closure complete and published; awaiting user approval
 
 ## State
 - Modules done and approved on main: **Buying** (v1, v2) and **Inventory/Stock** (approved 2026-12-11). Demo: https://vjk7989.github.io/enzi-erp-backoffice/
@@ -9,14 +9,13 @@
 - Last green gate (search, 2026-12-11): web 6,025 · domain 5,173 · ui 372 unit tests; 75 e2e; 2 pages.
 
 ## In flight
-- Nothing building. Warehouse (Phase 4, ADR-035 + addendum 1) fully merged incl. wave 5 census gaps (handheld goods receipt, count plans, packing slip) and 10 Warehouse e2e specs. Published: gh-pages 093bbd0 (main 906a072).
-- Last green gate (p4-wave5): web 8,076 · domain 5,732 · ui 411 unit; 100 e2e; 2 pages.
-- Module census done: docs/benchmark/census/*.md + README gap plan; ADR-036 + addendum 1 (HR = Phase 7, no cutting, four promotion types).
+- Nothing building. Warehouse approved 2026-12-12. Wave G (Phase 4b, 20 sub-tasks, ADR-036..043) merged and published: gh-pages f22fb77 (main cf63d43).
+- Last green gate (g21-e2e): web 9,364 · domain 6,534 · ui 411 unit (4 load timeouts pass in isolation); 117 e2e; 2 pages.
 
 ## Next step
-1. User approves Warehouse → record in ADR (like ADR line for Selling) → start Wave G (docs/plan.md "Phase 4b", todo S-G.*): G1 = S-G.1 (A), S-G.2 (A after G.1), S-G.6 (B), S-G.16 (C), S-G.17a (C). Cut every branch from main.
-2. After wave G ships and is approved: plan Phase 5 Production + Quality from census/production.md (planner), then Phase 6 Finance, Phase 7 HR.
-3. Optional: YouTube top-up for Selling/Warehouse/Production census when the agent-reach limit clears (candidate lists in sources/benchmark/census-raw/*).
+1. User approves wave G → record approval in the ADR log → plan Phase 5 Production + Quality (lean-planner, from docs/benchmark/census/production.md; no cutting — ADR-036 addendum 1) → refresh the production census (YouTube top-up) per ADR-036 rule 5.
+2. Then Phase 6 Finance (census/finance.md), Phase 7 HR and payroll.
+3. Follow-ups in todo "Phase 0 — Follow-ups" (vitest timeout under load; dispatchTransfer raw SKU id; Orders-not-shipped tile range).
 Known follow-ups: template approval still uses its own approveTemplate(); edge tests hard-code `enzi:vN:` storage keys; fabric/trim stock not in the ledger.
 Gotchas: subagents that leave background jobs can't send a final report — check their worktree directly; stop them with TaskStop before gating.
 Full web suite under load can time out a few Buying tests or hit "Failed to start forks worker" — re-run the files in isolation, then the suite.
