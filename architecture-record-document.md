@@ -215,3 +215,14 @@ Decisions:
 - Manifest close records the same "shipped" customer message as a normal ship, after all writes succeed.
 - Lists fall back to their default group for unknown URL filters (arrivals, receipts, invoices, purchase orders).
 - Seeds: putaway seed bins most Bhiwandi stock (bins A-01-01, A-01-02, A-02-01 untouched); four requested transfers TR-000005..008; arrival numbers 6-digit like every other series. Count-based tests read the seed at runtime or build their own data.
+
+### ADR-036 — Module census drives gap closure before each new phase (2026-12-12)
+**Context.** The user asked for a deep check of every module and sub-module the leading ERPs ship (docs, sites, YouTube) and a re-check of finished phases before going on.
+Seven Sonnet researchers produced `docs/benchmark/census/*.md` (672 union rows, each matched against ENZI code); `docs/benchmark/census/README.md` holds the gap plan.
+**Decision.**
+1. P1 gaps in the module awaiting approval are closed before asking for approval (Warehouse wave 5: handheld receipt against arrival/PO, count plans, packing slip).
+2. P1 gaps in approved modules that rest on ENZI's discovery answers become one gap-closure wave (G) before Phase 5; open answers get demo defaults recorded in that wave's plan (e.g. promotions types, 7.9).
+3. Gaps owned by later modules stay with those phases (landed cost, valuation, payments → Phase 6; tech packs, BOM, AQL inspections, WIP, consumption → Phase 5).
+4. HR and payroll (answers section 10) has no phase yet; adding it is the user's decision.
+5. A census is refreshed before each new phase starts; YouTube top-up when the rate limit allows.
+**Consequences.** More work before Phase 5, but every approved module matches what ENZI's answers ask for and what peers ship.

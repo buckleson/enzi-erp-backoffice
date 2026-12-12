@@ -553,6 +553,20 @@ Wave 3 verify: `cd apps/web && npx vitest run src/modules/handheld src/modules/w
 - **S4.4.4 Search covers Warehouse (C)** — S. Arrivals, transfer batches, manifests, bins (bin code → contents).
 Wave 4 verify: `cd apps/web && npx vitest run src/modules/warehouse src/modules/search` + std.
 
+### Wave 5 — census gaps (docs/benchmark/census/README.md §A), before approval
+- **S4.6.1 Handheld goods receipt against an arrival or PO (dev A, M)** — `/m/receive-goods`: `receipt.post` only; lists arrivals waiting
+  (and open receivable POs without an arrival); open one → expected lines from `receiptLinesFromPo` (remaining qty); ScanField +1 per SKU,
+  "Damaged" toggle counts the next scans as damaged, manual +/-; running expected vs counted, short highlighted; "Finish" creates and posts
+  the receipt through the same path as the desktop (arrivalId kept, short/damaged on the lines, claim raised as today); guarded; /m home link.
+  Verify: `cd apps/web && npx vitest run src/modules/handheld src/modules/buying/receipts app`.
+- **S4.6.2 Count plans (dev B, M)** — Stock › Counts gets "Count plans": place, scope (whole place / zones), frequency (weekly on a weekday /
+  quarterly), counter role or user; `stock.count.plan` = founder + store manager for own store. Due counts are created (planned, due date set)
+  when the counts page loads and a plan's next date is today or past — idempotent per plan × due date. Seed: weekly section count per store,
+  quarterly full count at Bhiwandi. Verify: `cd packages/domain && npx vitest run src/stock` + `cd apps/web && npx vitest run src/modules/stock/counts`.
+- **S4.6.3 Packing slip (dev C, S)** — print page `/selling/shipments/packing-slip?id=` for a packed (or later) shipment: order number, customer,
+  ship-to, lines (style · colour · size, qty), pieces, no prices; "Print packing slip" on order picks "To pack" after packing and on shipment
+  detail; print CSS like the PO print. Verify: `cd apps/web && npx vitest run src/modules/selling/shipments src/modules/warehouse/order-picks app`.
+
 ### Verify + ship
 - **S4.5.1 E2E (test writer)** — arrival with a missing document → receipt → QC release → put away (suggestion, full-bin refusal);
   batch of 3 transfers → short pick → cartons → carton labels → dispatch; store `/m/receive` scans a carton and pieces → short →
