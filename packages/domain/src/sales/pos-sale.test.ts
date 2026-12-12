@@ -46,6 +46,21 @@ describe("planSale", () => {
     expect(r.pointsEntries).toEqual([{ at: "2026-12-11", customerId: "c1", kind: "earn", points: 44, ref: "sale1" }]);
   });
 
+  it("splits cash and UPI, storing a demo UPI reference on the sale", () => {
+    const r = planSale({ ...base, lines: [{ skuId: "s1", qty: 1 }], tenders: [{ method: "cash", amount: 1000 }, { method: "upi", amount: 1999 }], customer: guest }, ctx());
+    if (!r.ok) throw new Error(r.error);
+    expect(r.sale.tenders).toEqual([
+      { method: "cash", amount: 1000 },
+      { method: "upi", amount: 1999, ref: "DEMO-UPI-BND/0001" },
+    ]);
+    expect(r.sale.changeGiven).toBe(0);
+  });
+
+  it("does not let UPI give change", () => {
+    const r = planSale({ ...base, lines: [{ skuId: "s1", qty: 1 }], tenders: [{ method: "upi", amount: 3500 }] }, ctx());
+    expect(r.ok).toBe(false);
+  });
+
   it("refuses payments that do not cover the total", () => {
     const r = planSale({ ...base, lines: [{ skuId: "s1", qty: 1 }], tenders: [{ method: "cash", amount: 100 }] }, ctx());
     expect(r.ok).toBe(false);

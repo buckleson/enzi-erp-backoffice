@@ -1,4 +1,4 @@
-export const TENDER_METHODS = ["cash", "card", "store-credit", "points"] as const;
+export const TENDER_METHODS = ["cash", "card", "upi", "store-credit", "points"] as const;
 export type TenderMethod = (typeof TENDER_METHODS)[number];
 export type Amounts = Record<TenderMethod, number>;
 
@@ -24,7 +24,7 @@ export type TillResult<T> = ({ ok: true } & T) | { ok: false; error: string };
 export type SessionSale = { sessionId: string; tenders: readonly { method: TenderMethod; amount: number }[]; changeGiven: number };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const zero = (): Amounts => ({ cash: 0, card: 0, "store-credit": 0, points: 0 });
+const zero = (): Amounts => ({ cash: 0, card: 0, upi: 0, "store-credit": 0, points: 0 });
 
 export function openSession(
   sessions: readonly TillSession[],
@@ -35,7 +35,7 @@ export function openSession(
   return { ok: true, session: { id: i.id, storeId: i.storeId, openedAt: i.at, openedBy: i.by, float: i.float, status: "open" } };
 }
 
-/** Cash = float + cash tenders - change; card = card tenders; credit and points are non-cash totals. */
+/** Cash = float + cash tenders - change; card and UPI = their tenders; credit and points are non-cash totals. */
 export function expectedAmounts(session: Pick<TillSession, "id" | "float">, sales: readonly SessionSale[]): Amounts {
   const out = zero();
   out.cash = session.float;
@@ -50,15 +50,17 @@ export function expectedAmounts(session: Pick<TillSession, "id" | "float">, sale
 export function closeSession(
   session: TillSession,
   sales: readonly SessionSale[],
-  i: { counted: Amounts; at: string; by: string; reason?: string },
+  i: { counted: Omit<Amounts, "upi"> & { upi?: number }; at: string; by: string; reason?: string },
 ): TillResult<{ session: TillSession }> {
   if (session.status !== "open") return { ok: false, error: "Only an open till session can be closed" };
+  const expected = expectedAmounts(session, sales);
+  /** UPI settles with the bank and is never counted by hand: a missing count equals the expected. */
+  const counted: Amounts = { ...i.counted, upi: i.counted.upi ?? expected.upi };
   for (const m of TENDER_METHODS) {
-    const c = i.counted[m];
+    const c = counted[m];
     if (!Number.isFinite(c) || c < 0 || r2(c) !== c) return { ok: false, error: `Enter the counted ${m} in rupees and paise, zero or more` };
   }
-  const expected = expectedAmounts(session, sales);
-  const off = TENDER_METHODS.some((m) => r2(i.counted[m] - expected[m]) !== 0);
+  const off = TENDER_METHODS.some((m) => r2(counted[m] - expected[m]) !== 0);
   const reason = i.reason?.trim();
   if (off && !reason) return { ok: false, error: "Counted and expected differ: give a reason" };
   return {
@@ -68,7 +70,7 @@ export function closeSession(
       status: "closed",
       closedAt: i.at,
       closedBy: i.by,
-      counted: i.counted,
+      counted,
       expected,
       ...(off && reason ? { differenceReason: reason } : {}),
     },

@@ -55,7 +55,7 @@ const openTill = (storeId: string) => sessionRepo.create({ storeId, openedAt: "2
 async function closeSeededBandra() {
   localStorage.setItem(SESSION_KEY, FOUNDER);
   const close = renderHook(() => useCloseSession(), { wrapper: AppProviders }).result.current;
-  const res = await close("ses-seed-14", { cash: 2000, card: 0, "store-credit": 0, points: 0 });
+  const res = await close("ses-seed-14", { cash: 2000, card: 0, upi: 0, "store-credit": 0, points: 0 });
   if (!res.ok) throw new Error(res.error);
 }
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

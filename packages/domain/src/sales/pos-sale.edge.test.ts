@@ -163,8 +163,8 @@ describe("tenders: cover, change, card ref", () => {
     expect(planSale(sale({ tenders: [cash(2999), { method: "card", amount }] }), ctx()).ok).toBe(false);
   });
 
-  it("refuses an unknown payment method (e.g. upi)", () => {
-    expect(err(planSale(sale({ tenders: [{ method: "upi" as never, amount: 2999 }] }), ctx()))).toMatch(/Unknown payment method/);
+  it("refuses an unknown payment method (e.g. cheque)", () => {
+    expect(err(planSale(sale({ tenders: [{ method: "cheque" as never, amount: 2999 }] }), ctx()))).toMatch(/Unknown payment method/);
   });
 });
 
@@ -375,6 +375,6 @@ describe("result shape and purity", () => {
 
   it("a planned sale feeds expectedAmounts (float + cash − change)", () => {
     const r = ok(planSale(sale({ tenders: [cash(3000)] }), ctx()));
-    expect(expectedAmounts(session, [r.sale])).toEqual({ cash: 1000 + 3000 - 1, card: 0, "store-credit": 0, points: 0 });
+    expect(expectedAmounts(session, [r.sale])).toEqual({ cash: 1000 + 3000 - 1, card: 0, upi: 0, "store-credit": 0, points: 0 });
   });
 });

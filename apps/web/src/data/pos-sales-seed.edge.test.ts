@@ -126,7 +126,7 @@ describe("edge: seeded till sessions", () => {
       const mine = sales.filter((s) => s.sessionId === ses.id);
       const sum = (m: string) => r2(mine.flatMap((s) => s.tenders).filter((t) => t.method === m).reduce((a, t) => a + t.amount, 0));
       const change = r2(mine.reduce((a, s) => a + s.changeGiven, 0));
-      expect(ses.expected, ses.id).toEqual({ cash: r2(ses.float + sum("cash") - change), card: sum("card"), "store-credit": 0, points: 0 });
+      expect(ses.expected, ses.id).toEqual({ cash: r2(ses.float + sum("cash") - change), card: sum("card"), upi: sum("upi"), "store-credit": 0, points: 0 });
     }
   });
 });

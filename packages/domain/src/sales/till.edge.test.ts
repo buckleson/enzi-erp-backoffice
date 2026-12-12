@@ -1,18 +1,18 @@
 // S3.2.5 edges: till session — open, expected amounts, close with differences, review.
 import { describe, expect, it } from "vitest";
-import { closeSession, expectedAmounts, openSession, reviewSession, type Amounts, type SessionSale, type TillSession } from "./till";
+import { TENDER_METHODS, closeSession, expectedAmounts, openSession, reviewSession, type Amounts, type SessionSale, type TillSession } from "./till";
 
 const opened = (over: Partial<{ id: string; storeId: string; float: number }> = {}, existing: TillSession[] = []): TillSession => {
   const r = openSession(existing, { id: "ts1", storeId: "st1", at: "t0", by: "A", float: 1000, ...over });
   if (!r.ok) throw new Error(r.error);
   return r.session;
 };
-const zero: Amounts = { cash: 0, card: 0, "store-credit": 0, points: 0 };
+const zero = Object.fromEntries(TENDER_METHODS.map((m) => [m, 0])) as Amounts;
 const sales: SessionSale[] = [
   { sessionId: "ts1", tenders: [{ method: "cash", amount: 3000 }], changeGiven: 1 },
   { sessionId: "ts1", tenders: [{ method: "card", amount: 500 }, { method: "store-credit", amount: 200 }, { method: "points", amount: 100 }], changeGiven: 0 },
 ];
-const exact: Amounts = { cash: 3999, card: 500, "store-credit": 200, points: 100 };
+const exact: Amounts = { ...zero, cash: 3999, card: 500, "store-credit": 200, points: 100 };
 const close = (s: TillSession, counted: Amounts, reason?: string, list: SessionSale[] = sales) =>
   closeSession(s, list, { counted, at: "t1", by: "B", ...(reason !== undefined ? { reason } : {}) });
 
@@ -89,7 +89,7 @@ describe("closeSession", () => {
     expect(close(opened(), { ...zero, cash: 1000 }, undefined, []).ok).toBe(true);
   });
 
-  it.each(["cash", "card", "store-credit", "points"] as const)("a 1-paisa difference in %s needs a reason (short or over)", (m) => {
+  it.each(TENDER_METHODS)("a 1-paisa difference in %s needs a reason (short or over)", (m) => {
     const s = opened();
     expect(close(s, { ...exact, [m]: exact[m] + 0.01 })).toEqual({ ok: false, error: "Counted and expected differ: give a reason" });
     if (exact[m] > 0) expect(close(s, { ...exact, [m]: exact[m] - 0.01 }).ok).toBe(false);

@@ -17,7 +17,7 @@ const FARAH = "usr-farah"; // finance
 const ANIL = "usr-anil"; // auditor
 const BANDRA_OPEN = "ses-seed-14";
 const KHAN_SHORT = "ses-seed-13";
-const zero = { cash: 0, card: 0, "store-credit": 0, points: 0 };
+const zero = { cash: 0, card: 0, upi: 0, "store-credit": 0, points: 0 };
 const hook = <T,>(userId: string, use: () => T) => {
   localStorage.setItem(SESSION_KEY, userId);
   return renderHook(use, { wrapper: AppProviders }).result.current;

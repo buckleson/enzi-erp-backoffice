@@ -38,7 +38,7 @@ const SaleRowSchema = z.object({
 });
 export type SaleRow = z.infer<typeof SaleRowSchema>;
 
-const amounts = z.object({ cash: money, card: money, "store-credit": money, points: money });
+const amounts = z.object({ cash: money, card: money, upi: money.default(0), "store-credit": money, points: money });
 const SessionRowSchema = z.object({
   id: z.string(),
   ...stamp,
@@ -184,7 +184,7 @@ export function useOpenSession() {
   };
 }
 
-export const METHOD_LABEL: Record<TenderMethod, string> = { cash: "Cash", card: "Card", "store-credit": "Store credit", points: "Points" };
+export const METHOD_LABEL: Record<TenderMethod, string> = { cash: "Cash", card: "Card", upi: "UPI", "store-credit": "Store credit", points: "Points" };
 
 /** A closed or reviewed session whose count differed from what was expected in any method. */
 export const hasDifference = (s: SessionRow) =>

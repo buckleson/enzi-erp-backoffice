@@ -28,7 +28,7 @@ export const returnedQtyOf = (saleId: string, returns: readonly Pick<ReturnRow, 
   return m;
 };
 
-/** A till sale as the returns domain sees an order: everything shipped at once; cash and card net of change, credit and points as tendered. */
+/** A till sale as the returns domain sees an order: everything shipped at once; cash, card and UPI net of change, credit and points as tendered. */
 export function returnOrderOf(sale: SaleRow, customerId: string, returns: readonly ReturnRow[]): ReturnOrder {
   const returned = returnedQtyOf(sale.id, returns);
   const tendered = (m: string) => sale.tenders.filter((t) => t.method === m).reduce((s, t) => s + t.amount, 0);
@@ -41,7 +41,7 @@ export function returnOrderOf(sale: SaleRow, customerId: string, returns: readon
       method: "card",
       gatewayRef: `DEMO-PAY-${sale.number}`,
       paidAt: sale.at,
-      amount: r2(tendered("cash") + tendered("card") - sale.changeGiven),
+      amount: r2(tendered("cash") + tendered("card") + tendered("upi") - sale.changeGiven),
       storeCredit: tendered("store-credit"),
       points: Math.round(tendered("points") / LOYALTY_RULES.pointValue),
     },

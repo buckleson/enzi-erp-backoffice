@@ -11,12 +11,14 @@
     "counted": {
       "cash": 5799,
       "card": 8998,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 5799,
       "card": 8998,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -35,12 +37,14 @@
     "counted": {
       "cash": 6499,
       "card": 12797,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 6499,
       "card": 12797,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -59,12 +63,14 @@
     "counted": {
       "cash": 6499,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 6499,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -83,12 +89,14 @@
     "counted": {
       "cash": 23795,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 23795,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -107,12 +115,14 @@
     "counted": {
       "cash": 12397,
       "card": 11097,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 12397,
       "card": 11097,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -131,12 +141,14 @@
     "counted": {
       "cash": 16596,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 16596,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -155,12 +167,14 @@
     "counted": {
       "cash": 2000,
       "card": 18395,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 2000,
       "card": 18395,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -179,12 +193,14 @@
     "counted": {
       "cash": 10998,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 10998,
       "card": 4499,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -203,12 +219,14 @@
     "counted": {
       "cash": 21095,
       "card": 0,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 21095,
       "card": 0,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -227,12 +245,14 @@
     "counted": {
       "cash": 2000,
       "card": 13196,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 2000,
       "card": 13196,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -251,12 +271,14 @@
     "counted": {
       "cash": 10298,
       "card": 8298,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 10298,
       "card": 8298,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -275,12 +297,14 @@
     "counted": {
       "cash": 4799,
       "card": 2799,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 4799,
       "card": 2799,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
@@ -299,12 +323,14 @@
     "counted": {
       "cash": 1800,
       "card": 0,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },
     "expected": {
       "cash": 2000,
       "card": 0,
+      "upi": 0,
       "store-credit": 0,
       "points": 0
     },

@@ -17,7 +17,7 @@ import { ReturnDialog } from "./return-dialog";
 import { returnedQtyOf } from "./returns";
 
 const money = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const METHOD = { cash: "Cash", card: "Card", "store-credit": "Store credit", points: "Points" } as const;
+const METHOD = { cash: "Cash", card: "Card", upi: "UPI", "store-credit": "Store credit", points: "Points" } as const;
 
 /** The receipt of one till sale, read only. */
 export function SaleView({ id }: { id: string }) {
@@ -99,6 +99,7 @@ export function SaleView({ id }: { id: string }) {
           <p key={t.method}>
             {METHOD[t.method]}: {money(t.amount)}
             {t.method === "card" ? " · Approved (demo)" : ""}
+            {t.method === "upi" && t.ref ? ` · Ref ${t.ref} (demo)` : ""}
           </p>
         ))}
         <p>Change given: {money(sale.changeGiven)}</p>

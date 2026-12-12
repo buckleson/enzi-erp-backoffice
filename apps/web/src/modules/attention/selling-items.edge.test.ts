@@ -2,6 +2,7 @@ import { ATTENTION_KINDS } from "@enzi/domain/activity";
 import type { Order } from "@enzi/domain/sales/order";
 import type { Review } from "@enzi/domain/sales/review";
 import type { Shipment } from "@enzi/domain/sales/shipment";
+import { TENDER_METHODS, type TenderMethod } from "@enzi/domain/sales/till";
 import { describe, expect, it } from "vitest";
 
 import orderSeed from "@/src/data/seed/selling/orders.json";
@@ -46,9 +47,10 @@ const order = (paidAt: string, lines: Partial<Line>[] = [{}], id = "o1"): Order 
 const shipment = (status: string, attempts: string[], over: Partial<Shipment> = {}): Shipment =>
   ({ id: "sh1", number: "SHP-000001", orderId: "o1", status, attempts: attempts.map((a, i) => ({ at: a, reason: `Reason ${i + 1}` })), ...over }) as Shipment;
 const review = (rating: number, over: Partial<Review> = {}): Review => ({ id: "r1", customerId: "c1", rating, text: "Too tight", at: "2026-12-10", ...over }) as Review;
-type Amounts = { cash: number; card: number; "store-credit": number; points: number };
+type Amounts = Record<TenderMethod, number>;
+const zeroAmounts = Object.fromEntries(TENDER_METHODS.map((m) => [m, 0])) as Amounts;
 const session = (diff: Partial<Amounts>, over: Partial<SessionRow> = {}): SessionRow => {
-  const expected = { cash: 2000, card: 5000, "store-credit": 300, points: 100 };
+  const expected: Amounts = { ...zeroAmounts, cash: 2000, card: 5000, "store-credit": 300, points: 100 };
   const counted = { ...expected };
   for (const [m, d] of Object.entries(diff)) counted[m as keyof Amounts] += d;
   return { id: "ses1", storeId: "loc-store-khan", status: "closed", closedAt: at(2026, 12, 10, 21), counted, expected, ...over } as SessionRow;
@@ -187,7 +189,7 @@ describe("till-difference", () => {
     expect(till([session({})])).toHaveLength(0);
   });
   it("float noise below a paisa is not a difference", () => {
-    const s = session({}, { counted: { cash: 0.1 + 0.2, card: 0, "store-credit": 0, points: 0 }, expected: { cash: 0.3, card: 0, "store-credit": 0, points: 0 } });
+    const s = session({}, { counted: { ...zeroAmounts, cash: 0.1 + 0.2 }, expected: { ...zeroAmounts, cash: 0.3 } });
     expect(till([s])).toHaveLength(0);
   });
   it("one paisa short is a difference", () => {

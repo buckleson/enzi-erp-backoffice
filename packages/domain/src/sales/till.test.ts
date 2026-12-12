@@ -12,16 +12,23 @@ const sales = [
   { sessionId: "other", tenders: [{ method: "cash" as const, amount: 9999 }], changeGiven: 0 },
 ];
 
+describe("till session UPI", () => {
+  it("expects UPI as tendered and leaves cash alone", () => {
+    const e = expectedAmounts(s, [{ sessionId: "ts1", tenders: [{ method: "cash", amount: 100 }, { method: "upi", amount: 400 }], changeGiven: 0 }]);
+    expect(e).toEqual({ cash: 1100, card: 0, upi: 400, "store-credit": 0, points: 0 });
+  });
+});
+
 describe("till session", () => {
   it("allows one open session per store", () => {
     expect(openSession([s], { id: "ts2", storeId: "st1", at: "t", by: "A", float: 0 }).ok).toBe(false);
     expect(openSession([s], { id: "ts2", storeId: "st2", at: "t", by: "A", float: 0 }).ok).toBe(true);
   });
   it("expects float + cash - change, card, and non-cash totals", () => {
-    expect(expectedAmounts(s, sales)).toEqual({ cash: 3999, card: 500, "store-credit": 0, points: 100 });
+    expect(expectedAmounts(s, sales)).toEqual({ cash: 3999, card: 500, upi: 0, "store-credit": 0, points: 100 });
   });
   it("closes with matching counts, needs a reason for a difference, then review", () => {
-    const exact = { cash: 3999, card: 500, "store-credit": 0, points: 100 };
+    const exact = { cash: 3999, card: 500, upi: 0, "store-credit": 0, points: 100 };
     const c = closeSession(s, sales, { counted: exact, at: "t", by: "A" });
     if (!c.ok) throw new Error(c.error);
     expect(c.session.status).toBe("closed");

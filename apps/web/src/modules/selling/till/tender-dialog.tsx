@@ -28,7 +28,7 @@ export function TenderDialog({
   /** Resolves to an error sentence, or nothing when the sale went through. */
   onComplete: (tenders: Tenders) => Promise<string | undefined>;
 }) {
-  const [text, setText] = useState({ cash: "", card: "", credit: "", points: "" });
+  const [text, setText] = useState({ cash: "", card: "", upi: "", credit: "", points: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof text) => (e: React.ChangeEvent<HTMLInputElement>) => setText({ ...text, [k]: e.target.value });
@@ -36,18 +36,20 @@ export function TenderDialog({
   const n = (s: string) => (s.trim() === "" ? 0 : Number(s));
   const cash = n(text.cash);
   const card = n(text.card);
+  const upi = n(text.upi);
   const credit = n(text.credit);
   const points = n(text.points);
   const pointsValue = r2(points * LOYALTY_RULES.pointValue);
-  const paid = r2(cash + card + credit + pointsValue);
+  const paid = r2(cash + card + upi + credit + pointsValue);
   const left = r2(total - paid);
   const change = left < 0 ? r2(-left) : 0;
-  const valid = [cash, card, credit, points].every((x) => Number.isFinite(x) && x >= 0);
+  const valid = [cash, card, upi, credit, points].every((x) => Number.isFinite(x) && x >= 0);
 
   const submit = async () => {
     const tenders: Tenders = [
       { method: "cash" as const, amount: cash },
       { method: "card" as const, amount: card },
+      { method: "upi" as const, amount: upi },
       { method: "store-credit" as const, amount: credit },
       { method: "points" as const, amount: pointsValue },
     ].filter((t) => t.amount > 0);
@@ -71,6 +73,14 @@ export function TenderDialog({
         <Field label="Card (₹)" htmlFor="tender-card" hint="Approved (demo): no card machine is connected.">
           <Input id="tender-card" inputMode="decimal" value={text.card} onChange={set("card")} />
         </Field>
+        <Field label="UPI (₹)" htmlFor="tender-upi" hint="Demo: no UPI gateway is connected.">
+          <Input id="tender-upi" inputMode="decimal" value={text.upi} onChange={set("upi")} />
+        </Field>
+        {upi > 0 && (
+          <pre aria-label="Scan to pay (demo)" className="rounded-md border border-border p-2 text-xs leading-tight">
+            {`Scan to pay (demo)\n▛▀▀▜ ▚▞ ▛▀▀▜\n▌▛▜▐ ▞▚ ▌▛▜▐\n▙▄▄▟ ▛▜ ▙▄▄▟\nenzi@demo-upi · ${money(upi)}`}
+          </pre>
+        )}
         {availableCredit !== undefined && (
           <Field label="Store credit (₹)" htmlFor="tender-credit" hint={`Available ${money(availableCredit)}`}>
             <Input id="tender-credit" inputMode="decimal" value={text.credit} onChange={set("credit")} />

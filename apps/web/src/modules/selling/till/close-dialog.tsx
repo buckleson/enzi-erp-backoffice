@@ -18,7 +18,8 @@ export function CloseDialog({ session, onOpenChange, onClosed }: { session: Sess
   const [busy, setBusy] = useState(false);
 
   const expected = expectedAmounts(session, sales?.items ?? []);
-  const counted = Object.fromEntries(TENDER_METHODS.map((m) => [m, (text[m] ?? "").trim() === "" ? NaN : Number(text[m])])) as Amounts;
+  /** UPI is settled by the bank: shown as expected only. */
+  const counted = Object.fromEntries(TENDER_METHODS.map((m) => [m, m === "upi" ? expected.upi : (text[m] ?? "").trim() === "" ? NaN : Number(text[m])])) as Amounts;
   const diff = (m: (typeof TENDER_METHODS)[number]) => r2(counted[m] - expected[m]);
   const filled = TENDER_METHODS.every((m) => Number.isFinite(counted[m]));
   const off = filled && TENDER_METHODS.some((m) => diff(m) !== 0);
@@ -57,9 +58,9 @@ export function CloseDialog({ session, onOpenChange, onClosed }: { session: Sess
                 <td className="px-2 py-1.5">{METHOD_LABEL[m]}</td>
                 <td className="px-2 py-1.5 text-right">{money(expected[m])}</td>
                 <td className="px-2 py-1.5 text-right">
-                  <Input aria-label={`Counted ${METHOD_LABEL[m].toLowerCase()}`} inputMode="decimal" value={text[m] ?? ""} onChange={(e) => setText({ ...text, [m]: e.target.value })} />
+                  {m === "upi" ? "-" : <Input aria-label={`Counted ${METHOD_LABEL[m].toLowerCase()}`} inputMode="decimal" value={text[m] ?? ""} onChange={(e) => setText({ ...text, [m]: e.target.value })} />}
                 </td>
-                <td className="px-2 py-1.5 text-right">{Number.isFinite(counted[m]) ? money(diff(m)) : "-"}</td>
+                <td className="px-2 py-1.5 text-right">{m === "upi" ? "-" : Number.isFinite(counted[m]) ? money(diff(m)) : "-"}</td>
               </tr>
             ))}
           </tbody>

@@ -9,6 +9,7 @@ import type { Style } from "../product/style";
 export const POS_REF = "pos-sale";
 export const STORE_OWNER_ID = "co-in";
 export const CARD_DEMO_REF = "DEMO-APPROVED";
+export const UPI_DEMO_REF = "DEMO-UPI";
 
 export type Tender = { method: TenderMethod; amount: number; ref?: string };
 export type SaleLine = { skuId: string; qty: number; unitPrice: number };
@@ -71,7 +72,7 @@ export function planSale(i: SaleInput, c: SaleContext): SalePlan {
   }
   const total = r2(lines.reduce((s, l) => s + l.unitPrice * l.qty, 0));
 
-  const paid: Record<TenderMethod, number> = { cash: 0, card: 0, "store-credit": 0, points: 0 };
+  const paid: Record<TenderMethod, number> = { cash: 0, card: 0, upi: 0, "store-credit": 0, points: 0 };
   for (const t of i.tenders) {
     if (!TENDER_METHODS.includes(t.method)) return fail(`Unknown payment method ${t.method}`);
     if (!Number.isFinite(t.amount) || !(t.amount > 0) || r2(t.amount) !== t.amount) return fail("Enter each payment in rupees and paise above zero");
@@ -102,7 +103,7 @@ export function planSale(i: SaleInput, c: SaleContext): SalePlan {
     creditEntries.push(r.entry);
   }
   if (i.customer?.member) {
-    const e = earn(i.customer.id, r2(paid.cash + paid.card - changeGiven), i.customer.member.tier, i.id, day);
+    const e = earn(i.customer.id, r2(paid.cash + paid.card + paid.upi - changeGiven), i.customer.member.tier, i.id, day);
     if (e) pointsEntries.push(e);
   }
 
@@ -130,6 +131,7 @@ export function planSale(i: SaleInput, c: SaleContext): SalePlan {
     method: m,
     amount: paid[m],
     ...(m === "card" ? { ref: CARD_DEMO_REF } : {}),
+    ...(m === "upi" ? { ref: `${UPI_DEMO_REF}-${i.number}` } : {}),
   }));
   const sale: Sale = {
     id: i.id,

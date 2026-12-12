@@ -31,7 +31,7 @@ const KHAN = "loc-store-khan";
 const BANDRA_OPEN = "ses-seed-14";
 const KHAN_SHORT = "ses-seed-13";
 const NOT_FOUND = "We can't find that till session";
-const zero: Amounts = { cash: 0, card: 0, "store-credit": 0, points: 0 };
+const zero = Object.fromEntries(TENDER_METHODS.map((m) => [m, 0])) as Amounts;
 const even: Amounts = { ...zero, cash: 2000 }; // ses-seed-14: float 2000, no sales
 const styles = seedStyles as never as Style[];
 const allSkus = styles.flatMap((s) => skusOf(s).map((k) => ({ ...k, style: s })));

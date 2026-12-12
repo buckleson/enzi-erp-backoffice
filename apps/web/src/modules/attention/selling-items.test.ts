@@ -35,7 +35,7 @@ const shipment = (status: string, attempts: string[], over: Partial<Shipment> = 
 const review = (rating: number, over: Partial<Review> = {}): Review => ({ id: "r1", customerId: "c1", rating, text: "Too tight", at: "2026-12-10", ...over }) as Review;
 const session = (over: Partial<SessionRow> = {}): SessionRow => ({
   id: "ses1", storeId: "loc-store-khan", status: "closed", closedAt: "2026-12-10T15:30:00.000Z",
-  counted: { cash: 1800, card: 0, "store-credit": 0, points: 0 }, expected: { cash: 2000, card: 0, "store-credit": 0, points: 0 }, ...over,
+  counted: { cash: 1800, card: 0, upi: 0, "store-credit": 0, points: 0 }, expected: { cash: 2000, card: 0, upi: 0, "store-credit": 0, points: 0 }, ...over,
 }) as SessionRow;
 
 describe("shipment-late", () => {
@@ -109,12 +109,12 @@ describe("till-difference", () => {
     expect(i.title).toContain("₹200 short");
   });
   it("an over count says over, and the deadline crosses a month end", () => {
-    const [i] = kind(build({ sessions: [session({ closedAt: "2026-12-31T15:30:00.000Z", counted: { cash: 2100, card: 0, "store-credit": 0, points: 0 } })] }, "2027-01-02"), "till-difference");
+    const [i] = kind(build({ sessions: [session({ closedAt: "2026-12-31T15:30:00.000Z", counted: { cash: 2100, card: 0, upi: 0, "store-credit": 0, points: 0 } })] }, "2027-01-02"), "till-difference");
     expect(i.dueAt).toBe("2027-01-01");
     expect(i.title).toContain("₹100 over");
   });
   it("differences that net to zero name the methods", () => {
-    const [i] = kind(build({ sessions: [session({ counted: { cash: 1800, card: 200, "store-credit": 0, points: 0 } })] }, "2026-12-11"), "till-difference");
+    const [i] = kind(build({ sessions: [session({ counted: { cash: 1800, card: 200, upi: 0, "store-credit": 0, points: 0 } })] }, "2026-12-11"), "till-difference");
     expect(i.title).toBe("Methods don't match at Khan Market (cash −₹200, card +₹200)");
   });
   it("an inactive owner is skipped, then the founder, then anyone active", () => {
@@ -130,7 +130,7 @@ describe("till-difference", () => {
     expect(i.dueAt).toBe("2027-01-01");
   });
   it("clears once reviewed; open sessions and exact counts raise nothing", () => {
-    expect(kind(build({ sessions: [session({ status: "reviewed" }), session({ id: "s2", status: "open", counted: undefined, expected: undefined }), session({ id: "s3", counted: { cash: 2000, card: 0, "store-credit": 0, points: 0 } })] }, "2026-12-11"), "till-difference")).toHaveLength(0);
+    expect(kind(build({ sessions: [session({ status: "reviewed" }), session({ id: "s2", status: "open", counted: undefined, expected: undefined }), session({ id: "s3", counted: { cash: 2000, card: 0, upi: 0, "store-credit": 0, points: 0 } })] }, "2026-12-11"), "till-difference")).toHaveLength(0);
   });
   it("falls back to the founder when there is no finance user", () => {
     expect(kind(build({ sessions: [session()], users: [founder] }, "2026-12-11"), "till-difference")[0].ownerId).toBe(founder.id);

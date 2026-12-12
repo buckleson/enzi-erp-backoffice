@@ -374,7 +374,7 @@ describe("returns by reason", () => {
 });
 
 describe("till", () => {
-  const amounts = (cash: number, card = 0, credit = 0, points = 0) => ({ cash, card, "store-credit": credit, points });
+  const amounts = (cash: number, card = 0, credit = 0, points = 0, upi = 0) => ({ cash, card, upi, "store-credit": credit, points });
   const ses = (id: string, status: string, expected?: ReturnType<typeof amounts>, counted?: ReturnType<typeof amounts>, openedAt = "2026-12-10T04:30:00.000Z") => ({ id, storeId: "loc-store-bandra", openedAt, status, expected, counted });
 
   it("open differences: closed only; a difference on any tender counts; sub-paisa noise and offsetting tenders do not hide it", () => {
