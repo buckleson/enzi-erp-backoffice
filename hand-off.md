@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-11 — Phase 4 wave 1 merged; wave 2 building
+**Updated:** 2026-12-12 — Phase 4 waves 1–3 handheld merged; final stack (p4-wave3) gating; module census running
 
 ## State
 - Modules done and approved on main: **Buying** (v1, v2) and **Inventory/Stock** (approved 2026-12-11). Demo: https://vjk7989.github.io/enzi-erp-backoffice/
@@ -9,10 +9,13 @@
 - Last green gate (search, 2026-12-11): web 6,025 · domain 5,173 · ui 372 unit tests; 75 e2e; 2 pages.
 
 ## In flight
-- Phase 4 Warehouse (plan in docs/plan.md, ADR-035): wave 1 merged (S4.1.1–S4.1.7). Wave 2 building: dev B S4.2.1 put-away screen + binned seed (p4-putaway-ui), dev C S4.2.3 transfer batches (p4-batches), dev A S4.2.6 arrivals screens (p4-arrivals-ui). Gate tip: stack ready branches and gate the top once, then merge in order.
+- Final Warehouse stack `G:/enzi-erp-backoffice.p4-wave3` (branch p4-wave3, 7 commits: S4.2.10, S4.3.5, S4.3.6, S4.4.1, S4.4.4, S4.4.2, S4.4.3). Unit/lint/typecheck/build gate GREEN (web 7,917 · domain 5,666 · ui 411); e2e cut off at 55/91 by a restart, re-running.
+- Module census (todo "Module census"): 7 Sonnet researchers write docs/benchmark/census/<area>.md (docs + YouTube transcripts), raw text in sources/benchmark/census-raw/ (gitignored).
 
 ## Next step
-S3.5.1 E2E Selling flows per role (test writer, plan line 401) → gate → merge; S3.5.2 republish GitHub Pages, share the link, ask the user to approve Selling. Then Phase 4 Warehouse.
+1. e2e green → `wt merge main` p4-wave3, push, todo [x].
+2. S4.5.1 E2E Warehouse flows per role (test writer) → S4.5.2 republish Pages → ask user to approve Warehouse.
+3. R.8: read the 7 census files, turn P1 gaps for phases 1–4 into fix tasks (plan + todo + ADR if a decision), plan Phase 5 Production from census/production.md. Phase 5 starts only after the user approves Warehouse (memory rule).
 Known follow-ups: template approval still uses its own approveTemplate(); edge tests hard-code `enzi:vN:` storage keys; fabric/trim stock not in the ledger.
 Gotchas: subagents that leave background jobs can't send a final report — check their worktree directly; stop them with TaskStop before gating.
 Full web suite under load can time out a few Buying tests or hit "Failed to start forks worker" — re-run the files in isolation, then the suite.
