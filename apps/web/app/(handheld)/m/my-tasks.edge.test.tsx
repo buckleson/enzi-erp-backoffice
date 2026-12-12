@@ -140,12 +140,12 @@ describe("My tasks: states", () => {
     expect(within(section()).getByText("Nothing waits for you.")).toBeInTheDocument();
   });
 
-  it("the task section sits after the four action links", () => {
+  it("the task section sits after the five action links", () => {
     state.current = { loading: false, tasks: [task("putaway", "/warehouse/putaway")] };
     const { section } = open();
     const all = screen.getAllByRole("link");
     const firstTask = within(section()).getByRole("link");
-    expect(all.slice(0, 4).map((a) => a.textContent)).toEqual(["Receive transfer", "Put away", "Pick", "Count"]);
-    expect(all.indexOf(firstTask)).toBe(4);
+    expect(all.slice(0, 5).map((a) => a.textContent)).toEqual(["Receive transfer", "Receive goods", "Put away", "Pick", "Count"]);
+    expect(all.indexOf(firstTask)).toBe(5);
   });
 });

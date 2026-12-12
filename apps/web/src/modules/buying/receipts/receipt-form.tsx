@@ -33,9 +33,9 @@ import { canReceive, lineMaxReceivable, withinTolerance, type PurchaseOrder } fr
 import { materialLabel } from "../purchase-orders/format";
 import { useMasters } from "../masters";
 import { receiptHooks, receiptRepo, usePostReceipt } from "./data";
+import { garmentSizes } from "./garment";
 import { canPostReceipt, receiptLinesFromPo, receiptProblems, ReceiptSchema } from "@enzi/domain/procurement/receipt";
 import { recordHref } from "@/src/shell/links";
-import { STYLE_SIZES } from "@enzi/domain/product/style";
 import { ALL as ALL_STYLES, stylesHooks } from "../../stock/styles/data";
 
 const InputSchema = ReceiptSchema.omit({ id: true, createdAt: true, updatedAt: true });
@@ -135,15 +135,7 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
   const poLineOf = (id: string) => po.lines.find((l) => l.id === id)!;
   const isGarment = (materialId: string) => m.material(materialId)?.kind === "garment";
   /** The sizes a garment can come in, or the reason it cannot go into stock (not linked, or not in the style catalogue). */
-  const garment = (materialId: string): { sizes: typeof STYLE_SIZES[number][]; problem?: string } => {
-    const mat = m.material(materialId);
-    if (!mat?.styleCode || !mat.colourCode) return { sizes: [], problem: `${mat?.name ?? "This garment"} is not linked to a style and colour, so its pieces cannot go into stock.` };
-    if (!styles) return { sizes: [] };
-    const style = styles.items.find((x) => x.code === mat.styleCode);
-    if (!style || !style.colours.some((c) => c.code === mat.colourCode))
-      return { sizes: [], problem: `${mat.name} points to a style or colour that is not in the catalogue, so its pieces cannot go into stock. Fix the material first.` };
-    return { sizes: STYLE_SIZES.filter((z) => style.sizes.includes(z)) };
-  };
+  const garment = (materialId: string) => garmentSizes(m.material(materialId), styles?.items);
   const sizesOf = (materialId: string) => garment(materialId).sizes;
 
   const busy = useRef(false); // set before any await, so a second click cannot reuse the number the first one is about to take

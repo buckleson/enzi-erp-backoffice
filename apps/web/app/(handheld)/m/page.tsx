@@ -9,6 +9,7 @@ import { useMyTasks } from "@/src/modules/warehouse/tasks/data";
 
 const TASKS = [
   { label: "Receive transfer", href: "/m/receive", actions: ["transfer.receive"] },
+  { label: "Receive goods", href: "/m/receive-goods", actions: ["receipt.post"] },
   { label: "Put away", href: "/m/putaway", actions: ["stock.move"] },
   { label: "Pick", href: "/m/pick", actions: ["transfer.dispatch", "order.fulfil"] },
   { label: "Count", href: "/m/count", actions: ["stock.count"] },

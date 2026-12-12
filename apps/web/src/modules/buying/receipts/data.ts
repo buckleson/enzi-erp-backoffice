@@ -9,7 +9,10 @@ import { styleRepo } from "../../stock/styles/data";
 import { skusOf } from "@enzi/domain/product/style";
 import { materialRepo } from "../materials/data";
 import { poRepo } from "../purchase-orders/data";
-import { postReceipt, setClaim, ReceiptSchema, type ClaimStatus, type Receipt } from "@enzi/domain/procurement/receipt";
+import { nextNumber } from "@enzi/domain";
+import { localToday } from "@enzi/domain/dates";
+import { canReceive, type Actor, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import { postReceipt, receiptLinesFromPo, receiptProblems, setClaim, ReceiptSchema, type ClaimStatus, type Receipt, type SizeQty } from "@enzi/domain/procurement/receipt";
 import { receiptMovements } from "@enzi/domain/stock/receipt-stock";
 
 export const receiptRepo = createLocalRepository<Receipt>({
@@ -31,36 +34,98 @@ let posting: Promise<unknown> = Promise.resolve(); // one post at a time: a seco
  * Posts a draft receipt: the receipt and its purchase order are updated together, each with a history entry. The garment
  * pieces go into the ledger first, in one batch; when the ledger refuses it nothing else is written and the receipt stays a draft.
  */
+async function postNow(receiptId: string, user: Actor): Promise<{ receipt: Receipt; po: PurchaseOrder }> {
+  // Read inside the queue, so a post that was waiting sees the receipt the first one just posted.
+  const receipt = await receiptRepo.get(receiptId);
+  const po = receipt && (await poRepo.get(receipt.poId));
+  if (!receipt || !po) throw new Error("That receipt or its purchase order no longer exists.");
+  const at = new Date().toISOString();
+  const materials = (await materialRepo.list({ pageSize: 10_000 })).items;
+  const out = postReceipt(receipt, po, user, at, new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id)));
+  const catalogue = new Set((await styleRepo.list({ pageSize: 10_000 })).items.flatMap(skusOf).map((s) => s.id));
+  const movements = receiptMovements(receipt, po.companyId, materials, user.name, at, (id) => catalogue.has(id));
+  if (movements.length > 0) {
+    try {
+      await ledgerRepo.append(movements);
+    } catch (e) {
+      throw new Error(firstProblem(e));
+    }
+  }
+  await poRepo.update(po.id, { lines: out.po.lines, status: out.po.status, history: out.po.history });
+  await receiptRepo.update(receipt.id, { status: out.receipt.status, history: out.receipt.history });
+  return out;
+}
+
+const inPostingQueue = <T,>(run: () => Promise<T>): Promise<T> => {
+  const result = posting.then(run);
+  posting = result.catch(() => undefined);
+  return result;
+};
+
 export function usePostReceipt() {
   const qc = useQueryClient();
   const { user } = useSession();
   return useMutation({
-    mutationFn: (receiptId: string) => {
-      const run = async () => {
-      // Read inside the queue, so a post that was waiting sees the receipt the first one just posted.
-      const receipt = await receiptRepo.get(receiptId);
-      const po = receipt && (await poRepo.get(receipt.poId));
-      if (!receipt || !po) throw new Error("That receipt or its purchase order no longer exists.");
-      const at = new Date().toISOString();
-      const materials = (await materialRepo.list({ pageSize: 10_000 })).items;
-      const out = postReceipt(receipt, po, user, at, new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id)));
-      const catalogue = new Set((await styleRepo.list({ pageSize: 10_000 })).items.flatMap(skusOf).map((s) => s.id));
-      const movements = receiptMovements(receipt, po.companyId, materials, user.name, at, (id) => catalogue.has(id));
-      if (movements.length > 0) {
-        try {
-          await ledgerRepo.append(movements);
-        } catch (e) {
-          throw new Error(firstProblem(e));
-        }
-      }
-      await poRepo.update(po.id, { lines: out.po.lines, status: out.po.status, history: out.po.history });
-      await receiptRepo.update(receipt.id, { status: out.receipt.status, history: out.receipt.history });
-      return out;
-      };
-      const result = posting.then(run);
-      posting = result.catch(() => undefined);
-      return result;
+    mutationFn: (receiptId: string) => inPostingQueue(() => postNow(receiptId, user)),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["receipts"] });
+      void qc.invalidateQueries({ queryKey: ["purchase-orders"] });
+      void qc.invalidateQueries({ queryKey: [MOVEMENTS_KEY] });
     },
+  });
+}
+
+export interface CountedLine {
+  poLineId: string;
+  good: number;
+  damaged: number;
+  sizes?: { size: SizeQty["size"]; qty: number }[];
+}
+
+/**
+ * The handheld "Finish": in one queued step it re-reads the order, its arrival's receipts and the receipt numbers, refuses
+ * (writing nothing) if the arrival is already received, the order has nothing left, or a count is over what is left now, then
+ * creates the draft and posts it. Expected on each line is what the order still needs at that moment.
+ */
+export function useReceiveGoods() {
+  const qc = useQueryClient();
+  const { user } = useSession();
+  return useMutation({
+    mutationFn: (input: { poId: string; arrivalId?: string; counted: CountedLine[] }) =>
+      inPostingQueue(async () => {
+        const po = await poRepo.get(input.poId);
+        if (!po) throw new Error("That purchase order no longer exists.");
+        const receipts = (await receiptRepo.list({ pageSize: 10_000 })).items;
+        if (input.arrivalId && receipts.some((r) => r.arrivalId === input.arrivalId && r.status === "posted")) throw new Error("This arrival has already been received.");
+        const open = receiptLinesFromPo(po);
+        if (!canReceive(po) || open.length === 0) throw new Error("This order has nothing left to receive.");
+        for (const c of input.counted) {
+          const left = open.find((l) => l.poLineId === c.poLineId)?.qty ?? 0;
+          if (c.good + c.damaged > left) throw new Error(`Too many — only ${left} expected now`);
+        }
+        const lines = open.map((l) => {
+          const c = input.counted.find((x) => x.poLineId === l.poLineId);
+          return { ...l, qty: c?.good ?? 0, shippedQty: l.qty, damagedQty: c?.damaged ?? 0, ...(c?.sizes ? { sizes: c.sizes } : {}) };
+        });
+        const now = new Date().toISOString();
+        const draft = {
+          number: nextNumber("GRN", receipts.map((r) => r.number)),
+          status: "draft" as const,
+          poId: po.id,
+          ...(input.arrivalId ? { arrivalId: input.arrivalId } : {}),
+          locationId: po.deliverToId,
+          receivedOn: localToday(),
+          receivedBy: user.name,
+          notes: "",
+          lines,
+          history: [{ at: now, by: user.name, text: `Started against ${po.number}` }],
+        };
+        const materials = (await materialRepo.list({ pageSize: 10_000 })).items;
+        const problems = receiptProblems(draft, po, user, new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id)));
+        if (problems.length > 0) throw new Error(problems[0]);
+        const created = await receiptRepo.create(draft);
+        return postNow(created.id, user);
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["receipts"] });
       void qc.invalidateQueries({ queryKey: ["purchase-orders"] });

@@ -13,6 +13,7 @@ const as = (id: string) => {
 };
 
 const RECEIVE = ["Receive transfer", "/m/receive"];
+const RECEIVE_GOODS = ["Receive goods", "/m/receive-goods"];
 const PUTAWAY = ["Put away", "/m/putaway"];
 const PICK = ["Pick", "/m/pick"];
 const COUNT = ["Count", "/m/count"];
@@ -21,19 +22,19 @@ describe("/m home", () => {
   beforeEach(() => localStorage.clear());
 
   it("founder sees all four tasks in order", () => {
-    expect(as("usr-sujith")).toEqual([RECEIVE, PUTAWAY, PICK, COUNT]);
+    expect(as("usr-sujith")).toEqual([RECEIVE, RECEIVE_GOODS, PUTAWAY, PICK, COUNT]);
   });
 
   it("warehouse sees all four tasks", () => {
-    expect(as("usr-rajesh")).toEqual([RECEIVE, PUTAWAY, PICK, COUNT]);
+    expect(as("usr-rajesh")).toEqual([RECEIVE, RECEIVE_GOODS, PUTAWAY, PICK, COUNT]);
   });
 
   it("a store manager has no bins: Receive and Count only", () => {
     expect(as("usr-priya")).toEqual([RECEIVE, COUNT]);
   });
 
-  it("sourcing has no handheld action and sees nothing", () => {
-    expect(as("usr-aditi")).toEqual([]);
+  it("sourcing sees only Receive goods", () => {
+    expect(as("usr-aditi")).toEqual([RECEIVE_GOODS]);
   });
 });
 

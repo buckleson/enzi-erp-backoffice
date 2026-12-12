@@ -28,10 +28,11 @@ const patchUser = (id: string, patch: Record<string, unknown>) =>
   saveUsers(readUsers().map((u) => (u.id === id ? ({ ...u, ...patch } as typeof u) : u)));
 
 const RECEIVE = ["Receive transfer", "/m/receive"];
+const RECEIVE_GOODS = ["Receive goods", "/m/receive-goods"];
 const PUTAWAY = ["Put away", "/m/putaway"];
 const PICK = ["Pick", "/m/pick"];
 const COUNT = ["Count", "/m/count"];
-// The four action links only: S4.3.6 adds task links in the "My tasks" section below them, which do not count here.
+// The action links only: S4.3.6 adds task links in the "My tasks" section below them, which do not count here.
 const links = () =>
   screen
     .queryAllByRole("link")
@@ -115,12 +116,12 @@ describe("/m layout: the shell", () => {
   });
 });
 
-describe("/m home: every role × the four links", () => {
+describe("/m home: every role × the five links", () => {
   const roles: [UserRole, string, string[][]][] = [
-    ["founder", "usr-sujith", [RECEIVE, PUTAWAY, PICK, COUNT]],
-    ["warehouse", "usr-rajesh", [RECEIVE, PUTAWAY, PICK, COUNT]],
+    ["founder", "usr-sujith", [RECEIVE, RECEIVE_GOODS, PUTAWAY, PICK, COUNT]],
+    ["warehouse", "usr-rajesh", [RECEIVE, RECEIVE_GOODS, PUTAWAY, PICK, COUNT]],
     ["store", "usr-priya", [RECEIVE, COUNT]],
-    ["sourcing", "usr-aditi", []],
+    ["sourcing", "usr-aditi", [RECEIVE_GOODS]],
     ["designer", "usr-kabir", []],
     ["qc", "usr-meera", []],
     ["finance", "usr-farah", []],
@@ -137,6 +138,7 @@ describe("/m home: every role × the four links", () => {
     home(id);
     const shown = links().map(([label]) => label);
     expect(shown.includes("Receive transfer")).toBe(can({ role }, "transfer.receive"));
+    expect(shown.includes("Receive goods")).toBe(can({ role }, "receipt.post"));
     expect(shown.includes("Pick")).toBe(can({ role }, "transfer.dispatch") || can({ role }, "order.fulfil"));
     expect(shown.includes("Count")).toBe(can({ role }, "stock.count"));
     if (!can({ role }, "stock.move")) expect(shown).not.toContain("Put away");
@@ -174,10 +176,10 @@ describe("/m home: Put away needs bins at the user's place", () => {
     expect(links()).toEqual([RECEIVE, COUNT]);
   });
 
-  it("a warehouse user tied to the warehouse (which has bins) sees all four", async () => {
+  it("a warehouse user tied to the warehouse (which has bins) sees all five", async () => {
     patchUser("usr-rajesh", { locationId: "loc-bhiwandi" });
     home("usr-rajesh");
-    await waitFor(() => expect(links()).toEqual([RECEIVE, PUTAWAY, PICK, COUNT]));
+    await waitFor(() => expect(links()).toEqual([RECEIVE, RECEIVE_GOODS, PUTAWAY, PICK, COUNT]));
   });
 
   it("a role without stock.move never sees Put away, even with no location", () => {
