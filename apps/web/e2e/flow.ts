@@ -53,9 +53,18 @@ export async function signInAs(page: Page, name: DemoUser) {
     .getByRole("region", { name: "Try a demo account" })
     .getByRole("button", { name: `Sign in as ${name}, ${ACCOUNTS[name].role}` });
   await expect(button).toBeVisible();
-  // A click before hydration does nothing; click again until the app moves on.
+  // A click before hydration does nothing, so click again until the app moves on. Once a click has landed (the session key
+  // names this user) only wait: re-clicking would restart router.replace("/today") and, under load, could keep cancelling it.
+  const id = `usr-${ACCOUNTS[name].email.split("@")[0]}`;
+  let clickedAt = 0;
   await expect(async () => {
-    if (onSignIn(page)) await button.click();
+    if (onSignIn(page)) {
+      const stored = await page.evaluate(() => window.localStorage.getItem("enzi:v1:session")).catch(() => undefined);
+      if (stored !== undefined && (stored !== id || Date.now() - clickedAt > 10_000)) {
+        await button.click();
+        clickedAt = Date.now();
+      }
+    }
     await expect(page).toHaveURL(/\/today\/?$/, { timeout: 1_000 });
   }).toPass();
   await expect(userCard(page)).toHaveAccessibleName(new RegExp(`^Signed in as ${name}\\.`));
