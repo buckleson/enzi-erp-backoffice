@@ -5,6 +5,7 @@ import { skusOf, type Style } from "@enzi/domain/product/style";
 import { normalisePhone } from "@enzi/domain/sales/customer";
 import { balance } from "@enzi/domain/sales/loyalty";
 import { priceSaleLines, STORE_OWNER_ID } from "@enzi/domain/sales/pos-sale";
+import { similarInStock } from "@enzi/domain/sales/similar";
 import { creditBalance } from "@enzi/domain/sales/store-credit";
 import { onHand } from "@enzi/domain/stock/ledger";
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Field, FilterChips, Input, Skeleton } from "@enzi/ui";
@@ -121,6 +122,7 @@ function Counter({ storeId }: { storeId: string }) {
   const [phone, setPhone] = useState("");
   const [customerId, setCustomerId] = useState("");
   const [note, setNote] = useState("");
+  const [soldOut, setSoldOut] = useState("");
   const [enrolOpen, setEnrolOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
 
@@ -153,8 +155,12 @@ function Counter({ storeId }: { storeId: string }) {
   const add = (skuId: string) => {
     const have = ready(skuId);
     const inCart = cart.find((l) => l.skuId === skuId)?.qty ?? 0;
-    if (inCart + 1 > have) return setNote(`Only ${have} ready at this store`);
+    if (inCart + 1 > have) {
+      setSoldOut(have === 0 ? skuId : "");
+      return setNote(`Only ${have} ready at this store`);
+    }
     setNote("");
+    setSoldOut("");
     setCart(inCart ? cart.map((l) => (l.skuId === skuId ? { ...l, qty: l.qty + 1 } : l)) : [...cart, { skuId, qty: 1 }]);
   };
   const addByCode = () => {
@@ -163,6 +169,11 @@ function Counter({ storeId }: { storeId: string }) {
     if (!hit) return setNote(`No item with the code ${code.trim() || "(empty)"}`);
     setCode("");
     add(hit.id);
+  };
+  const similar = soldOut ? similarInStock(soldOut, styles, [...moves, ...cart.map((l) => ({ skuId: l.skuId, locationId: storeId, state: "ready" as const, ownerId: STORE_OWNER_ID, qty: -l.qty }))], storeId, { channel: "store", ownerId: STORE_OWNER_ID, member, today }) : [];
+  const similarPrice = (skuId: string) => {
+    const r = priceSaleLines([{ skuId, qty: 1 }], { at: new Date().toISOString(), ...(customer ? { customer } : {}), code: offer }, { styleOf: (id) => skus.find((k) => k.id === id)?.style, promotions, today });
+    return r.ok ? r.lines[0]?.unitPrice : undefined;
   };
   const lower = (skuId: string) => setCart(cart.flatMap((l) => (l.skuId !== skuId ? [l] : l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : [])));
 
@@ -194,6 +205,19 @@ function Counter({ storeId }: { storeId: string }) {
         <Button variant="outline" onClick={addByCode}>
           Add item
         </Button>
+        {similar.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span>Sold out here. Similar:</span>
+            {similar.map((o) => {
+              const price = similarPrice(o.sku.id);
+              return (
+                <Button key={o.sku.id} type="button" variant="outline" size="sm" onClick={() => add(o.sku.id)}>
+                  {o.style.name} · {o.sku.colour.name} · {o.sku.size}{price !== undefined ? `, ${money(price)}` : ""}
+                </Button>
+              );
+            })}
+          </div>
+        )}
         <FilterChips aria-label="Style" options={styles.map((s) => ({ value: s.id, label: s.name }))} value={styleId} onValueChange={(v) => { setStyleId(v); setColour(""); }} />
         {style && <FilterChips aria-label="Colour" options={colours.map((c) => ({ value: c.code, label: c.name }))} value={colour} onValueChange={setColour} />}
         {sizes.length > 0 && (
