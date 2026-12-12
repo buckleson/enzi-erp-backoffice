@@ -152,6 +152,12 @@ export function ContractDetail({ id }: { id: string }) {
               { label: "Starts", value: formatDay(contract.startDate) },
               { label: "Ends", value: formatDay(contract.endDate) },
               { label: "Value", value: contract.valueInr === undefined ? "Not set" : formatINR(contract.valueInr) },
+              ...(contract.latePenaltyPctPerWeek === undefined
+                ? []
+                : [
+                    { label: "Late penalty", value: `${contract.latePenaltyPctPerWeek}% per week` },
+                    { label: "Penalty cap", value: contract.latePenaltyCapPct === undefined ? "No cap" : `${contract.latePenaltyCapPct}%` },
+                  ]),
               { label: "Owner", value: owner },
             ]}
           />

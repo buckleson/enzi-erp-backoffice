@@ -89,3 +89,37 @@ describe("Contract form", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("Late penalty terms (S-G.4b)", () => {
+  it("saves the penalty and cap and shows them on the detail", async () => {
+    ui(<ContractForm id="ct-shree-jersey" />);
+    fireEvent.change(await screen.findByLabelText("Late penalty % per week"), { target: { value: "1.5" } });
+    fireEvent.change(screen.getByLabelText("Cap %"), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save contract" }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(await contractRepo.get("ct-shree-jersey")).toMatchObject({ latePenaltyPctPerWeek: 1.5, latePenaltyCapPct: 10 });
+  });
+
+  it("refuses more than 100 or two decimals", async () => {
+    ui(<ContractForm id="ct-shree-jersey" />);
+    fireEvent.change(await screen.findByLabelText("Late penalty % per week"), { target: { value: "101" } });
+    fireEvent.change(screen.getByLabelText("Cap %"), { target: { value: "2.55" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save contract" }));
+    expect(await screen.findAllByText(/from 0 to 100/)).toHaveLength(2);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("shows no penalty rows on an old contract", async () => {
+    ui(<ContractDetail id="ct-shree-jersey" />);
+    await screen.findByText("Jersey and rib rate agreement");
+    expect(screen.queryByText("Late penalty")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/undefined|NaN/);
+  });
+
+  it("shows the terms on the detail", async () => {
+    await contractRepo.update("ct-shree-jersey", { latePenaltyPctPerWeek: 2, latePenaltyCapPct: 5 });
+    ui(<ContractDetail id="ct-shree-jersey" />);
+    expect(await screen.findByText("2% per week")).toBeInTheDocument();
+    expect(screen.getByText("5%")).toBeInTheDocument();
+  });
+});

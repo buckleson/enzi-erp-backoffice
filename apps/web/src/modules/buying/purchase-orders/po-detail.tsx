@@ -12,14 +12,26 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
   EmptyState,
+  Field,
   FactCell,
   FactRow,
   HistoryTimeline,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Skeleton,
   Stepper,
   StatusPill,
   Swatch,
+  Textarea,
   formatDate,
   formatDateTime,
   formatMoney,
@@ -35,12 +47,15 @@ import { receiptHooks } from "../receipts/data";
 import { invoiceHooks, INVOICE_LABELS } from "../invoices/data";
 import { InvoiceStatusPill } from "../invoices/ui";
 import { canPostReceipt } from "@enzi/domain/procurement/receipt";
-import { canRaiseReturn } from "@enzi/domain/procurement/return-note";
+import { canRaiseReturn, nextReturnNumber, penaltyLine, raisedHistory } from "@enzi/domain/procurement/return-note";
+import { latePenalty } from "@enzi/domain/procurement/contract";
+import { contractHooks } from "../contracts/data";
+import { ALL_ROWS as RETURN_ROWS, returnHooks, returnRepo } from "../returns/data";
 import { canMatchInvoice, invoiceSubtotal } from "@enzi/domain/procurement/supplier-invoice";
 import { sampleHooks } from "../samples/data";
 import { localToday } from "@enzi/domain/dates";
 import { poHooks, poPrefix, poRepo } from "./data";
-import { applyTransition, attentionKind, cancelOrder, netRate, CANCEL_REASON_LABELS, lineSubtotal, type CancelInput, decideApproval, submitOrSend, canReceive, canRaise, isCommitted, canTransition, isEditable, isLate, lineDifference, lineDifferenceValue, lineRemaining, poStatusLabel, approvalDocument, isJobWork, poLifecycle, poTotals, sampleGateBlocks, type PoLine, type PoStatus, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import { applyTransition, attentionKind, cancelOrder, netRate, CANCEL_REASON_LABELS, lineSubtotal, type CancelInput, decideApproval, submitOrSend, canReceive, canRaise, isCommitted, canTransition, isEditable, daysPast, isLate, LATE_REASONS, LATE_REASON_LABELS, recordLateReason, type LateReason, lineDifference, lineDifferenceValue, lineRemaining, poStatusLabel, approvalDocument, isJobWork, poLifecycle, poTotals, sampleGateBlocks, type PoLine, type PoStatus, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { formatRate, materialLabel, moneyText, poTitle, UNIT_WORD } from "./format";
 import { useMasters, userName } from "../masters";
 import { Money, PoStatusPill, swatchOf, type Columns } from "./ui";
@@ -90,6 +105,11 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   const [cancelling, setCancelling] = useState(false);
   const [issuing, setIssuing] = useState(false);
   const [sending, setSending] = useState(false);
+  const [lateOpen, setLateOpen] = useState(false);
+  const penaltyStarted = useRef(false);
+  const { data: contractRows } = contractHooks.useList({ pageSize: 500 });
+  const { data: returnRows } = returnHooks.useList(RETURN_ROWS);
+  const createReturn = returnHooks.useCreate();
 
   const back = { label: "Buying · Purchase orders", href: "/buying/purchase-orders" };
 
@@ -144,6 +164,57 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
       void save(cancelOrder(po, input, user, stamp()), po.status === "partly-received" ? "The rest of the order is cancelled." : "Order cancelled.");
     } catch (e) {
       toast(e instanceof Error ? e.message : "That did not save. Try again.");
+    }
+  };
+
+  const recordLate = async (input: { reason: LateReason["reason"]; note?: string }) => {
+    try {
+      const next = recordLateReason(po, input, user, stamp(), today);
+      await update.mutateAsync({ id: po.id, patch: { late: next.late, history: next.history } });
+      setLateOpen(false);
+      toast("The late reason is recorded.");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "That did not save. Try again.");
+    }
+  };
+
+  // The contract in force with this supplier on the order date, if it has penalty terms.
+  const contract = (contractRows?.items ?? []).filter((c) => c.supplierId === po.supplierId && c.startDate <= po.orderDate && po.orderDate <= c.endDate && (c.latePenaltyPctPerWeek ?? 0) > 0).sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+  const isPenalty = (n: { poId: string; type: string; lines: { description: string }[] }) => n.poId === po.id && n.type === "debit-note" && n.lines.some((l) => l.description.startsWith("Late delivery penalty"));
+  const penaltyNote = (returnRows?.items ?? []).find(isPenalty);
+  const penaltyAmount = lastReceipt && contract ? latePenalty(po, contract, lastReceipt.receivedOn) : 0;
+  const raisePenalty = async () => {
+    if (!lastReceipt || !contract || penaltyStarted.current || penaltyNote || !canRaiseReturn(user)) return;
+    penaltyStarted.current = true;
+    try {
+      const days = Math.max(...po.lines.map((l) => daysPast(l.dueDate, lastReceipt.receivedOn)));
+      // Read at save: another tab may have raised a note since this screen loaded.
+      const fresh = (await returnRepo.list(RETURN_ROWS)).items;
+      const already = fresh.find(isPenalty);
+      if (already) {
+        toast(`A late delivery penalty was already raised for this order (${already.number}).`);
+        return;
+      }
+      const number = nextReturnNumber("debit-note", fresh.map((n) => n.number));
+      const row = await createReturn.mutateAsync({
+        number,
+        type: "debit-note",
+        supplierId: po.supplierId,
+        poId: po.id,
+        receiptId: lastReceipt.id,
+        lines: [penaltyLine(penaltyAmount, days)],
+        reason: `Late delivery penalty on ${po.number} under ${contract.title}.`,
+        currency: po.currency,
+        fxRate: po.fxRate,
+        status: "raised",
+        raisedOn: today,
+        history: [raisedHistory({ user, at: stamp() }, { type: "debit-note", number })],
+      });
+      toast(`${row.number} is raised.`);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "That did not save. Try again.");
+    } finally {
+      penaltyStarted.current = false;
     }
   };
 
@@ -423,6 +494,11 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
             <Button variant="outline" asChild>
               <Link href={printHref(po.id)}>Print</Link>
             </Button>
+            {raiser && late ? (
+              <Button variant="outline" onClick={() => setLateOpen(true)}>
+                Record late reason
+              </Button>
+            ) : null}
             {raiser && isCommitted(po) && po.status !== "closed" ? (
               <Button variant="outline" onClick={() => setSending(true)}>
                 Send to supplier
@@ -523,6 +599,33 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
                 <span className="font-semibold">{CANCEL_REASON_LABELS[po.cancellation.reason]}</span>
                 {po.cancellation.note ? ` · ${po.cancellation.note}` : ""} · {po.cancellation.by} · {formatDateTime(po.cancellation.at)}
               </p>
+            </Card>
+          ) : null}
+
+          {po.late || penaltyNote || (penaltyAmount > 0 && canRaiseReturn(user)) ? (
+            <Card className="gap-2 px-5 py-4" aria-label="Late delivery">
+              <h3 className="text-[13px] text-muted-foreground">Late delivery</h3>
+              {po.late ? (
+                <p className="text-[13.5px]">
+                  <span className="font-semibold">Late: {LATE_REASON_LABELS[po.late.reason]}</span>
+                  {po.late.note ? ` (${po.late.note})` : ""} · {po.late.by} · {formatDateTime(po.late.at)}
+                </p>
+              ) : null}
+              {penaltyNote ? (
+                <p className="text-[13.5px]">
+                  Penalty raised on{" "}
+                  <Link href={recordHref("returns", penaltyNote.id)} className="font-mono text-primary-text underline">
+                    {penaltyNote.number}
+                  </Link>
+                </p>
+              ) : penaltyAmount > 0 && canRaiseReturn(user) ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-[13.5px]">The contract allows a penalty of {formatMoney(penaltyAmount, po.currency)} for the late delivery.</p>
+                  <Button variant="outline" onClick={() => void raisePenalty()}>
+                    Raise penalty debit note
+                  </Button>
+                </div>
+              ) : null}
             </Card>
           ) : null}
 
@@ -639,6 +742,8 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
         />
       ) : null}
 
+      {lateOpen ? <LateReasonDialog onConfirm={(i) => void recordLate(i)} onClose={() => setLateOpen(false)} /> : null}
+
       {issuing ? <IssueMaterialsDialog po={po} m={m} onConfirm={issue} onClose={() => setIssuing(false)} /> : null}
 
       {cancelling ? (
@@ -666,5 +771,48 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
         onConfirm={dialog.run}
       />
     </div>
+  );
+}
+
+/** Asks why an order is late; the note is required for "Other". The domain refuses the rest. */
+function LateReasonDialog({ onConfirm, onClose }: { onConfirm: (input: { reason: LateReason["reason"]; note?: string }) => void; onClose: () => void }) {
+  const [reason, setReason] = useState<LateReason["reason"] | "">("");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const submit = () => {
+    if (!reason) return setError("Pick the reason first.");
+    if (reason === "other" && !note.trim()) return setError("Say what the reason is when you choose Other.");
+    onConfirm({ reason, note: note.trim() || undefined });
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogTitle className="font-display text-base font-semibold">Record late reason</DialogTitle>
+        <DialogDescription className="text-sm text-muted-foreground">Why is this order late? The sourcing lead sees it on the late-order item.</DialogDescription>
+        <Field label="Reason" htmlFor="late-reason" error={reason ? null : error}>
+          <Select value={reason} onValueChange={(v) => { setReason(v as LateReason["reason"]); setError(null); }}>
+            <SelectTrigger id="late-reason" aria-label="Reason">
+              <SelectValue placeholder="Pick one" />
+            </SelectTrigger>
+            <SelectContent>
+              {LATE_REASONS.map((r) => (
+                <SelectItem key={r} value={r}>
+                  {LATE_REASON_LABELS[r]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label={reason === "other" ? "Note (required)" : "Note"} htmlFor="late-note" error={reason ? error : null}>
+          <Textarea id="late-note" value={note} onChange={(e) => { setNote(e.target.value); setError(null); }} />
+        </Field>
+        <div className="flex justify-end gap-2">
+          <DialogClose asChild>
+            <Button variant="outline">Not now</Button>
+          </DialogClose>
+          <Button onClick={submit}>Save reason</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -85,6 +85,16 @@ describe("purchase order items", () => {
     expect(i.actions[0].href).toBe("/buying/purchase-orders/view?id=po1");
   });
 
+  it("a late order's detail shows the recorded reason, or says none was recorded", () => {
+    const base = po({ line: { dueDate: "2026-12-07" } });
+    const [none] = buildAttention(data({ pos: [base] }), aditi, TODAY);
+    expect(none.detail).toContain("No reason recorded");
+    const withReason = { ...base, late: { reason: "transport" as const, note: "Port strike", at: "2026-12-09T09:00:00Z", by: "Aditi" } };
+    const [i] = buildAttention(data({ pos: [withReason] }), aditi, TODAY);
+    expect(i.detail).toContain("Late: Transport (Port strike)");
+    expect(i.detail).not.toContain("No reason recorded");
+  });
+
   it("a late order carries its oldest due date and turns critical after a week", () => {
     const [a] = buildAttention(data({ pos: [po({ line: { dueDate: "2026-12-07" } })] }), aditi, TODAY);
     expect(a).toMatchObject({ kind: "late-po", severity: "warning", dueAt: "2026-12-07", deadline: "Overdue since 7 Dec" });

@@ -40,6 +40,8 @@ function FormBody({ existing }: { existing?: Contract }) {
   const [endDate, setEndDate] = useState(existing?.endDate ?? "");
   const [value, setValue] = useState(existing?.valueInr?.toString() ?? "");
   const [terms, setTerms] = useState(existing?.terms ?? "");
+  const [penaltyPct, setPenaltyPct] = useState(existing?.latePenaltyPctPerWeek?.toString() ?? "");
+  const [capPct, setCapPct] = useState(existing?.latePenaltyCapPct?.toString() ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = async (e: FormEvent) => {
@@ -52,13 +54,19 @@ function FormBody({ existing }: { existing?: Contract }) {
       endDate,
       valueInr: value.trim() === "" ? undefined : Number(value),
       terms: terms.trim() || undefined,
+      latePenaltyPctPerWeek: penaltyPct.trim() === "" ? undefined : Number(penaltyPct),
+      latePenaltyCapPct: capPct.trim() === "" ? undefined : Number(capPct),
       renewedToId: existing?.renewedToId,
       renewedFromId: existing?.renewedFromId,
     };
     const parsed = ContractInputSchema.safeParse(input);
-    if (!parsed.success) {
+    const oneDecimal = (t: string) => t.trim() === "" || /^\d+(\.\d)?$/.test(t.trim());
+    if (!parsed.success || !oneDecimal(penaltyPct) || !oneDecimal(capPct)) {
       const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
+      if (!oneDecimal(penaltyPct)) next.latePenaltyPctPerWeek = "x";
+      if (!oneDecimal(capPct)) next.latePenaltyCapPct = "x";
+      for (const issue of parsed.success ? [] : parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
+      for (const k of ["latePenaltyPctPerWeek", "latePenaltyCapPct"] as const) if (next[k]) next[k] = "Enter a number from 0 to 100, with at most one decimal";
       if (next.supplierId) next.supplierId = "Choose the supplier this contract is with";
       setErrors(next);
       return;
@@ -127,6 +135,12 @@ function FormBody({ existing }: { existing?: Contract }) {
         </Field>
         <Field label="Value in rupees" htmlFor="c-value" hint="Leave blank if it has no fixed value." error={errors.valueInr}>
           <Input id="c-value" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} />
+        </Field>
+        <Field label="Late penalty % per week" htmlFor="c-penalty" hint="Optional. Of the late line's value, for each whole week." error={errors.latePenaltyPctPerWeek}>
+          <Input id="c-penalty" inputMode="decimal" value={penaltyPct} onChange={(e) => setPenaltyPct(e.target.value)} />
+        </Field>
+        <Field label="Cap %" htmlFor="c-cap" hint="Optional. The most the penalty can reach." error={errors.latePenaltyCapPct}>
+          <Input id="c-cap" inputMode="decimal" value={capPct} onChange={(e) => setCapPct(e.target.value)} />
         </Field>
         <Field label="Terms" htmlFor="c-terms" className="sm:col-span-2">
           <Textarea id="c-terms" value={terms} onChange={(e) => setTerms(e.target.value)} />
