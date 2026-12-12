@@ -26,7 +26,7 @@ const supplier = {
   country: "India",
   currency: "INR",
   paymentTerms: "Net 30",
-  contacts: [{ name: "Ravi" }],
+  contacts: [{ name: "Ravi", email: "ravi@example.com" }],
   status: "active",
   rating: 4,
 };

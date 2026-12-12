@@ -264,13 +264,31 @@ export function SupplierDetail({ id }: { id: string }) {
             title="Contacts"
             items={
               supplier.contacts.length
-                ? supplier.contacts.map((c) => ({
-                    label: c.name,
+                ? supplier.contacts.map((c, i) => ({
+                    label: `${c.name}${i === 0 ? " (main)" : ""}${c.role ? `, ${c.role}` : ""}`,
                     value: [c.email, c.phone].filter(Boolean).join(" · ") || "No details",
                   }))
                 : [{ label: "None", value: "Add a contact by editing the supplier." }]
             }
           />
+          {(supplier.address || supplier.gstin || supplier.pan || supplier.bank) && (
+            <DetailPanel
+              title="Address, tax and bank"
+              items={[
+                ...(supplier.address
+                  ? [{ label: "Address", value: [supplier.address.line1, supplier.address.line2, supplier.address.city, supplier.address.state, supplier.address.pin, supplier.address.country].filter(Boolean).join(", ") }]
+                  : []),
+                ...(supplier.gstin ? [{ label: "GSTIN", value: supplier.gstin }] : []),
+                ...(supplier.pan ? [{ label: "PAN", value: supplier.pan }] : []),
+                ...(supplier.bank
+                  ? [
+                      { label: "Bank account", value: `${supplier.bank.accountName}, account ending ${supplier.bank.accountNo.slice(-4)}` },
+                      { label: "IFSC", value: supplier.bank.ifsc },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
           {history.length > 0 && (
             <HistoryTimeline entries={history.map((h) => ({ at: formatDateTime(h.at), text: `${h.text} · ${h.by}` }))} />
           )}

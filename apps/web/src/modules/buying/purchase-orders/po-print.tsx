@@ -111,7 +111,8 @@ export function PurchaseOrderPrint({ id }: { id: string }) {
         <div className="grid grid-cols-2 gap-6 py-4">
           <Block title="Supplier">
             <p className="font-medium">{supplier?.name ?? "Supplier not listed"}</p>
-            {supplier ? <p>{supplier.country}</p> : null}
+            {supplier ? <p>{supplier.address ? join(supplier.address.line1, supplier.address.line2, supplier.address.city, supplier.address.state, supplier.address.pin, supplier.address.country) : supplier.country}</p> : null}
+            {supplier?.gstin ? <p>GSTIN {supplier.gstin}</p> : null}
             {contact ? <p>{join(contact.name, contact.phone, contact.email)}</p> : null}
           </Block>
           <Block title="Deliver to">

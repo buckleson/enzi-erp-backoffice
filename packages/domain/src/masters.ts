@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GSTIN_FORMAT } from "./sales/gst";
 
 const record = {
   id: z.string().min(1),
@@ -73,10 +74,27 @@ export const LocationSchema = LocationBaseSchema.superRefine(checkLocationLayout
 export type Location = z.infer<typeof LocationSchema>;
 
 export const SUPPLIER_KINDS = ["mill", "factory", "trims", "forwarder", "packaging"] as const;
+/** What is stored: lenient, so suppliers saved before the email-or-phone rule still load. */
 export const ContactSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().min(1, "Enter the contact's name"),
+  role: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),
+});
+/** What a form submits: a contact needs an email or a phone. */
+export const ContactInputSchema = ContactSchema.refine((c) => !!c.email?.trim() || !!c.phone?.trim(), { message: "Enter an email or a phone number", path: ["email"] });
+export const SupplierAddressSchema = z.object({
+  line1: z.string().min(1, "Enter the first address line"),
+  line2: z.string().optional(),
+  city: z.string().min(1, "Enter the city"),
+  state: z.string().optional(),
+  pin: z.string().optional(),
+  country: z.string().min(1, "Enter the country"),
+});
+export const SupplierBankSchema = z.object({
+  accountName: z.string().min(1, "Enter the account name"),
+  accountNo: z.string().min(1, "Enter the account number"),
+  ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC, like HDFC0001234"),
 });
 export const SupplierSchema = z.object({
   ...record,
@@ -85,13 +103,20 @@ export const SupplierSchema = z.object({
   country: z.string().min(1),
   currency: currencyCode,
   paymentTerms: z.string().min(1),
+  /** The first contact is the main one. */
   contacts: z.array(ContactSchema),
+  address: SupplierAddressSchema.optional(),
+  gstin: z.string().regex(GSTIN_FORMAT, "Enter a valid 15-character GSTIN").optional(),
+  pan: z.string().regex(/^[A-Z]{5}\d{4}[A-Z]$/, "Enter a valid PAN, like ABCDE1234F").optional(),
+  bank: SupplierBankSchema.optional(),
   status: z.enum(["active", "on-hold"]),
   /** Why the supplier is on hold; shown beside the amber pill. */
   holdReason: z.string().optional(),
   rating: z.number().min(1).max(5),
 });
 export type Supplier = z.infer<typeof SupplierSchema>;
+/** What the supplier form submits. */
+export const SupplierInputSchema = SupplierSchema.extend({ contacts: z.array(ContactInputSchema) });
 
 export const MATERIAL_KINDS = ["fabric", "trim", "packaging", "garment"] as const;
 export const UOMS = ["m", "kg", "roll", "pcs"] as const;

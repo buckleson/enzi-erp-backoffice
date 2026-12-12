@@ -13,6 +13,20 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Plot 14, Sachin GIDC",
+      "city": "Surat",
+      "state": "Gujarat",
+      "pin": "394230",
+      "country": "India"
+    },
+    "gstin": "24AAAPS1234C1ZK",
+    "pan": "AAAPS1234C",
+    "bank": {
+      "accountName": "Shree Textiles Surat Pvt Ltd",
+      "accountNo": "50200012345678",
+      "ifsc": "HDFC0001234"
+    },
     "status": "active",
     "rating": 4
   },
@@ -30,6 +44,12 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Via Roma 12",
+      "city": "Biella",
+      "pin": "13900",
+      "country": "Italy"
+    },
     "status": "active",
     "rating": 5
   },
@@ -47,6 +67,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Organize Sanayi Bolgesi 5",
+      "city": "Bursa",
+      "country": "Turkey"
+    },
     "status": "active",
     "rating": 4
   },
@@ -64,6 +89,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "88 Textile Road, Keqiao",
+      "city": "Shaoxing",
+      "country": "China"
+    },
     "status": "active",
     "rating": 3
   },
@@ -81,6 +111,12 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Rua das Fabricas 30",
+      "city": "Porto",
+      "pin": "4000-001",
+      "country": "Portugal"
+    },
     "status": "active",
     "rating": 4
   },
@@ -98,6 +134,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Meghna Industrial Area",
+      "city": "Narayanganj",
+      "country": "Bangladesh"
+    },
     "status": "active",
     "rating": 3
   },
@@ -115,6 +156,20 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "27 Avinashi Road",
+      "city": "Tiruppur",
+      "state": "Tamil Nadu",
+      "pin": "641603",
+      "country": "India"
+    },
+    "gstin": "33AAACK5678D1Z5",
+    "pan": "AAACK5678D",
+    "bank": {
+      "accountName": "Kavya Apparels Tiruppur Pvt Ltd",
+      "accountNo": "000405123456",
+      "ifsc": "ICIC0004321"
+    },
     "status": "active",
     "rating": 5
   },
@@ -132,6 +187,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "5 Export Processing Zone",
+      "city": "Colombo",
+      "country": "Sri Lanka"
+    },
     "status": "active",
     "rating": 4
   },
@@ -149,6 +209,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "12 Nguyen Hue",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam"
+    },
     "status": "active",
     "rating": 3
   },
@@ -166,6 +231,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Plot 9, Ashulia",
+      "city": "Dhaka",
+      "country": "Bangladesh"
+    },
     "status": "on-hold",
     "rating": 4,
     "holdReason": "Two late deliveries in a row. Released once the next order ships on time."
@@ -184,6 +254,20 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Shop 6, Chira Bazaar",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pin": "400002",
+      "country": "India"
+    },
+    "gstin": "27AAAFM9012E1ZB",
+    "pan": "AAAFM9012E",
+    "bank": {
+      "accountName": "Metro Trims Pvt Ltd",
+      "accountNo": "31234567890",
+      "ifsc": "SBIN0000456"
+    },
     "status": "active",
     "rating": 4
   },
@@ -201,6 +285,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Zhili Zipper Park",
+      "city": "Huzhou",
+      "country": "China"
+    },
     "status": "active",
     "rating": 3
   },
@@ -218,6 +307,11 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "20 Harbour Drive",
+      "city": "Singapore",
+      "country": "Singapore"
+    },
     "status": "active",
     "rating": 4
   },
@@ -235,6 +329,20 @@
         "phone": "+00 000 000 0000"
       }
     ],
+    "address": {
+      "line1": "Unit 3, Padgha Road",
+      "city": "Bhiwandi",
+      "state": "Maharashtra",
+      "pin": "421302",
+      "country": "India"
+    },
+    "gstin": "27AAACP3456F1ZD",
+    "pan": "AAACP3456F",
+    "bank": {
+      "accountName": "PackCraft Bhiwandi Pvt Ltd",
+      "accountNo": "50200098765432",
+      "ifsc": "HDFC0005678"
+    },
     "status": "active",
     "rating": 4
   }
