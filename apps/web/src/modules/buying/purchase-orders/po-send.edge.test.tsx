@@ -150,12 +150,16 @@ describe("Send to supplier: the dialog and the message", () => {
   });
 
   it("under the GitHub Pages base path the link keeps /enzi-erp-backoffice", async () => {
-    window.history.replaceState(null, "", "/enzi-erp-backoffice/buying/purchase-orders/view/?id=po-in-000218");
-    renderAs(<PurchaseOrderDetail id="po-in-000218" />);
-    await heading();
-    fireEvent.click(sendBtn()!);
-    const dlg = await screen.findByRole("dialog");
-    expect(dlg).toHaveTextContent(`${window.location.origin}/enzi-erp-backoffice/buying/purchase-orders/print/?id=po-in-000218`);
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/enzi-erp-backoffice");
+    try {
+      renderAs(<PurchaseOrderDetail id="po-in-000218" />);
+      await heading();
+      fireEvent.click(sendBtn()!);
+      const dlg = await screen.findByRole("dialog");
+      expect(dlg).toHaveTextContent(`${window.location.origin}/enzi-erp-backoffice/buying/purchase-orders/print/?id=po-in-000218`);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("Close leaves no row and no log", async () => {

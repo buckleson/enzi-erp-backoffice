@@ -7,7 +7,9 @@ import type { Customer } from "@enzi/domain/sales/customer";
 import { registrationFor } from "@enzi/domain/sales/gst";
 import { planSale, POS_REF } from "@enzi/domain/sales/pos-sale";
 import { closeSession, openSession, reviewSession, TENDER_METHODS, type Amounts, type TenderMethod } from "@enzi/domain/sales/till";
+import type { MessageCtx } from "@enzi/domain/sales/message";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 import { z } from "zod";
 import { createEntityHooks } from "@/src/data/entity-hooks";
 import { createLocalRepository } from "@/src/data/local-store";
@@ -18,6 +20,8 @@ import { locationRepo } from "@/src/modules/buying/masters";
 import { ledgerRepo } from "@/src/modules/stock/ledger/data";
 import { styleRepo } from "@/src/modules/stock/styles/data";
 import { creditRepo, pointsRepo } from "../customers/data";
+import { absoluteLink, recordHref } from "@/src/shell/links";
+import { useSendMessages } from "../messages/data";
 import { promotionRepo } from "../promotions/data";
 import { issueTaxInvoice, STORE_SERIES, type StoredInvoice } from "../tax-invoices/data";
 
@@ -158,10 +162,25 @@ async function sell(i: SellInput, user: SessionUser): Promise<SellOutcome> {
 export function useSell() {
   const qc = useQueryClient();
   const { user, can } = useSession();
+  const ctx = useRef<MessageCtx>({ at: "", refType: POS_REF, refId: "", orderNumber: "" });
+  const sendReceipt = useSendMessages("receipt", () => ctx.current);
   return (i: SellInput): Promise<SellOutcome> => {
     if (!canSellAt(user, can, i.storeId)) return Promise.resolve({ ok: false, error: REFUSED });
     const key = JSON.stringify(["sell", user.id, i.storeId, i.lines, i.tenders, i.customer?.id, i.code]);
-    return serialised(key, () => sell(i, user), () => void qc.invalidateQueries());
+    return serialised(
+      key,
+      async () => {
+        const res = await sell(i, user);
+        if (res.ok && i.customer) {
+          // The receipt goes to a customer who agreed to messages, on their preferred channel; a guest gets nothing.
+          const amount = Math.round(res.sale.lines.reduce((s, l) => s + l.unitPrice * l.qty, 0) * 100) / 100;
+          ctx.current = { at: res.sale.at, refType: POS_REF, refId: res.sale.id, orderNumber: res.sale.number, amount, link: absoluteLink(recordHref("sales", res.sale.id)) };
+          await sendReceipt([i.customer]);
+        }
+        return res;
+      },
+      () => void qc.invalidateQueries(),
+    );
   };
 }
 

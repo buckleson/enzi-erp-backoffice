@@ -32,7 +32,9 @@ const member = (preferredChannel: "whatsapp" | "email", consent: { whatsapp: boo
 const ALL = { whatsapp: true, email: true };
 const NONE = { whatsapp: false, email: false };
 
-const TRANSACTIONAL = MESSAGE_EVENTS.filter((e) => e !== "points-expiring");
+// Consent-gated events (S-G.13): points reminders and till receipts. Everything else is transactional.
+const CONSENT_GATED: readonly MessageEvent[] = ["points-expiring", "receipt"];
+const TRANSACTIONAL = MESSAGE_EVENTS.filter((e) => !CONSENT_GATED.includes(e));
 
 type Row = [string, Customer, MessageEvent, "whatsapp" | "email" | null];
 const matrix: Row[] = [];
@@ -51,10 +53,20 @@ for (const [name, make] of kinds) {
 }
 
 describe("buildMessage: transactional events × customer kind (S3.1.5 AC)", () => {
-  it("there are exactly the seven events", () => {
+  it("there are exactly the eight events", () => {
     expect([...MESSAGE_EVENTS].sort()).toEqual(
-      ["delivered", "order-confirmed", "out-for-delivery", "points-expiring", "refund-issued", "return-received", "shipped"].sort(),
+      ["delivered", "order-confirmed", "out-for-delivery", "points-expiring", "receipt", "refund-issued", "return-received", "shipped"].sort(),
     );
+    expect(TRANSACTIONAL).toHaveLength(MESSAGE_EVENTS.length - 2);
+  });
+  it.each([
+    ["guest", guest],
+    ["member-whatsapp, consent none", member("whatsapp", NONE)],
+    ["member-email-with-email, consent none", member("email", NONE, "a@example.com")],
+    ["member-email-without-email, email consent", member("email", { whatsapp: false, email: true })],
+    ["member-email-without-email, consent all", member("email", ALL)],
+  ] as [string, Customer][])("receipt is not transactional: %s -> null", (_n, customer) => {
+    expect(buildMessage("receipt", customer, ctx)).toBeNull();
   });
   it.each(matrix)("%s, %s -> %s", (_name, customer, ev, channel) => {
     const m = buildMessage(ev, customer, ctx);

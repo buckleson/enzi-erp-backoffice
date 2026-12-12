@@ -3,20 +3,11 @@
 import { localToday } from "@enzi/domain/dates";
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, formatDateTime, toast } from "@enzi/ui";
 import { useRef, useState } from "react";
+import { absoluteLink } from "@/src/shell/links";
 import { addressFor, OUTBOX_CHANNELS, sentToday, useOutbox, useSend, type OutboxChannel, type Recipient } from "@/src/data/outbox";
 
 const CHANNEL_LABEL: Record<OutboxChannel, string> = { email: "Email", whatsapp: "WhatsApp" };
 const CHANNEL_FIELD: Record<OutboxChannel, string> = { email: "an email address", whatsapp: "a phone number" };
-
-/** A page's full address for a message: this site's origin and base path plus the in-app path. */
-export function shareLink(path: string): string {
-  if (typeof window === "undefined") return path;
-  const { origin, pathname } = window.location;
-  const at = pathname.indexOf("/buying");
-  // The site is exported with a trailing slash, so the page address has one before the query.
-  const withSlash = path.replace(/([^/?])\?/, "$1/?");
-  return `${origin}${at > 0 ? pathname.slice(0, at) : ""}${withSlash}`;
-}
 
 export interface SendDocument {
   refType: string;
@@ -46,7 +37,7 @@ export function SendDialog({
   const send = useSend();
   const { data: rows = [] } = useOutbox({ refType: doc.refType, refId: doc.refId });
   const today = localToday();
-  const link = shareLink(doc.path);
+  const link = absoluteLink(doc.path);
   const body = `${doc.text}\n${link}`;
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const key = (i: number, ch: OutboxChannel) => `${i}:${ch}`;

@@ -1,4 +1,4 @@
-import { compareHref, editHref, recordHref, type RecordKind } from "./links";
+import { absoluteLink, compareHref, editHref, recordHref, type RecordKind } from "./links";
 
 describe("record links", () => {
   it("puts the id in the query string for view, edit and compare", () => {
@@ -42,5 +42,33 @@ describe("skuHref", () => {
     const { skuHref } = await import("./links");
     expect(skuHref("sku-a")).toBe("/stock/sku/view?id=sku-a");
     expect(skuHref("sku-a", { place: "loc-x", state: "held" })).toBe("/stock/sku/view?id=sku-a&place=loc-x&state=held");
+  });
+});
+
+describe("absoluteLink", () => {
+  const here = (p: string) => window.history.pushState({}, "", p);
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    here("/");
+  });
+
+  it("adds origin, base path and a trailing slash, from any current page", () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/enzi-erp-backoffice");
+    for (const page of ["/", "/enzi-erp-backoffice/stock/styles/", "/enzi-erp-backoffice/buying/quotes/"]) {
+      here(page);
+      expect(absoluteLink("/selling/sales/view?id=s1")).toBe(`${window.location.origin}/enzi-erp-backoffice/selling/sales/view/?id=s1`);
+    }
+  });
+
+  it("has no base path when none is set", () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
+    expect(absoluteLink("/buying/quotes/print?id=r")).toBe(`${window.location.origin}/buying/quotes/print/?id=r`);
+  });
+
+  it("handles the root, an existing trailing slash and a hash", () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/b");
+    expect(absoluteLink("/")).toBe(`${window.location.origin}/b/`);
+    expect(absoluteLink("/stock/")).toBe(`${window.location.origin}/b/stock/`);
+    expect(absoluteLink("/stock#x")).toBe(`${window.location.origin}/b/stock/#x`);
   });
 });

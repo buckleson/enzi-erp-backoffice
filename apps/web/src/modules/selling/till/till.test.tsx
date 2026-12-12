@@ -11,6 +11,7 @@ import seedStyles from "@/src/data/seed/stock/styles.json";
 import { ledgerRepo } from "@/src/modules/stock/ledger/data";
 import { ALL as ALL_CUSTOMERS, creditRepo, customerRepo, pointsRepo } from "../customers/data";
 import { taxInvoiceRepo } from "../tax-invoices/data";
+import { messageRepo } from "../messages/data";
 import { ALL, saleRepo, sessionRepo, useSell } from "./data";
 import { SaleView } from "./sale-view";
 import { TillPage } from "./till-page";
@@ -112,6 +113,31 @@ describe("useSell", () => {
     await openTill(BANDRA);
     const res = await sellHook(PRIYA)({ storeId: BANDRA, lines: [{ skuId: sku.id, qty: 1 }], tenders: [{ method: "cash", amount: sku.style.mrp }], code: "NOPE" });
     expect(res.ok && res.sale.lines[0]).toEqual({ skuId: sku.id, qty: 1, unitPrice: sku.style.mrp });
+  });
+
+  it("writes one receipt message on the customer's preferred channel; a guest, no consent, or a refused sale writes nothing", async () => {
+    const sku = await stocked(BANDRA, 2);
+    await openTill(BANDRA);
+    const sell = sellHook(PRIYA);
+    const member = (consent: { whatsapp: boolean; email: boolean }) => ({ id: "cus-001", phone: "+919800010001", addresses: [], member: { joinedAt: "2026-01-06", via: "online" as const, otpVerifiedAt: "2026-01-06", tier: "member" as const, consent, preferredChannel: "whatsapp" as const } });
+    const rows = async () => (await messageRepo.list({ pageSize: 1000 })).items.filter((m) => m.event === "receipt");
+    const pay = [{ method: "cash" as const, amount: sku.style.mrp }];
+    const line = [{ skuId: sku.id, qty: 1 }];
+
+    await sell({ storeId: BANDRA, lines: line, tenders: pay });
+    expect(await rows()).toHaveLength(0);
+    await sell({ storeId: BANDRA, lines: line, tenders: pay, customer: member({ whatsapp: false, email: false }) });
+    expect(await rows()).toHaveLength(0);
+    await sell({ storeId: BANDRA, lines: line, tenders: [{ method: "cash", amount: 1 }], customer: member({ whatsapp: true, email: true }) });
+    expect(await rows()).toHaveLength(0);
+
+    const res = await sell({ storeId: BANDRA, lines: line, tenders: pay, customer: member({ whatsapp: true, email: true }) });
+    if (!res.ok) throw new Error(res.error);
+    const [row] = await rows();
+    expect(await rows()).toHaveLength(1);
+    expect(row).toMatchObject({ channel: "whatsapp", customerId: "cus-001", refId: res.sale.id });
+    expect(row.text).toContain(res.sale.number);
+    expect(row.text).toContain(`/selling/sales/view/?id=${res.sale.id}`);
   });
 
   it("gives change on cash, and refuses payments that do not cover the total", async () => {

@@ -6,6 +6,7 @@ const base = "/enzi-erp-backoffice";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@enzi/ui"],
+  env: { NEXT_PUBLIC_BASE_PATH: pages ? base : "" },
   ...(pages ? { output: "export", basePath: base, assetPrefix: base, trailingSlash: true, images: { unoptimized: true } } : {}),
 };
 

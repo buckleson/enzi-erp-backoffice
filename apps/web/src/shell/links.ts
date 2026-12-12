@@ -55,3 +55,13 @@ export const skuHref = (id: string, filter: { place?: string; state?: string } =
   if (filter.state) q.set("state", filter.state);
   return `/stock/sku/view?${q.toString()}`;
 };
+
+/** A page's full address for a message: this site's origin, the configured base path and the in-app path, with the trailing slash the exported site uses. Relative on the server and in tests without a window. */
+export function absoluteLink(path: string): string {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  if (typeof window === "undefined") return `${basePath}${path}`;
+  const cut = path.search(/[?#]/);
+  const head = cut < 0 ? path : path.slice(0, cut);
+  const tail = cut < 0 ? "" : path.slice(cut);
+  return `${window.location.origin}${basePath}${head.endsWith("/") ? head : `${head}/`}${tail}`;
+}

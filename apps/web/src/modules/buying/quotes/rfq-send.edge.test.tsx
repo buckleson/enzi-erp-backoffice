@@ -120,10 +120,14 @@ describe("RFQ send: the dialog sequence", () => {
   });
 
   it("under the GitHub Pages base path the RFQ link keeps /enzi-erp-backoffice", async () => {
-    window.history.replaceState(null, "", "/enzi-erp-backoffice/buying/quotes/view/?id=rfq-002");
-    as(sourcing);
-    fireEvent.click(await screen.findByRole("button", { name: "Send to 2 suppliers" }));
-    expect(await screen.findByRole("dialog")).toHaveTextContent(`${window.location.origin}/enzi-erp-backoffice/buying/quotes/print/?id=rfq-002`);
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/enzi-erp-backoffice");
+    try {
+      as(sourcing);
+      fireEvent.click(await screen.findByRole("button", { name: "Send to 2 suppliers" }));
+      expect(await screen.findByRole("dialog")).toHaveTextContent(`${window.location.origin}/enzi-erp-backoffice/buying/quotes/print/?id=rfq-002`);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("an RFQ that is already sent has no Send button, so no dialog sequence", async () => {

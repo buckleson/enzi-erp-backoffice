@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAll } from "@/src/data/local-store";
 import { OUTBOX_STATUS, outboxRepo, type Recipient } from "@/src/data/outbox";
 import { AppProviders } from "@/src/data/providers";
-import { SendDialog, SentLog, shareLink } from "./send-dialog";
+import { absoluteLink } from "@/src/shell/links";
+import { SendDialog, SentLog } from "./send-dialog";
 
 vi.mock("@enzi/ui", async (orig) => ({ ...(await orig<typeof import("@enzi/ui")>()), toast: vi.fn() }));
 
@@ -177,16 +178,25 @@ describe("SendDialog: preview and share link", () => {
     ["/buying/purchase-orders/view/", ""],
     ["/enzi-erp-backoffice/buying/purchase-orders/view/", "/enzi-erp-backoffice"],
     ["/enzi-erp-backoffice/buying/quotes/view/", "/enzi-erp-backoffice"],
-    ["/enzi-erp-backoffice/buying", "/enzi-erp-backoffice"],
-  ])("on %s the share link keeps the base path %j", (pathname, basePath) => {
+    ["/selling/till/", "/enzi-erp-backoffice"],
+  ])("on %s with base path %j the share link keeps the base path, whatever the page", (pathname, basePath) => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", basePath);
     window.history.replaceState(null, "", `${pathname}?id=po1`);
-    expect(shareLink("/buying/quotes/print?id=rfq-002")).toBe(`${window.location.origin}${basePath}/buying/quotes/print/?id=rfq-002`);
+    try {
+      expect(absoluteLink("/buying/quotes/print?id=rfq-002")).toBe(`${window.location.origin}${basePath}/buying/quotes/print/?id=rfq-002`);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("the dialog preview uses the base path under GitHub Pages", async () => {
-    window.history.replaceState(null, "", "/enzi-erp-backoffice/buying/purchase-orders/view/?id=po1");
-    open([ravi]);
-    expect(await screen.findByText(new RegExp(`${window.location.origin}/enzi-erp-backoffice/buying/purchase-orders/print/\\?id=po1`))).toBeInTheDocument();
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/enzi-erp-backoffice");
+    try {
+      open([ravi]);
+      expect(await screen.findByText(new RegExp(`${window.location.origin}/enzi-erp-backoffice/buying/purchase-orders/print/\\?id=po1`))).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

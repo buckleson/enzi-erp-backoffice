@@ -8,6 +8,7 @@ export const MESSAGE_EVENTS = [
   "return-received",
   "refund-issued",
   "points-expiring",
+  "receipt",
 ] as const;
 export type MessageEvent = (typeof MESSAGE_EVENTS)[number];
 
@@ -33,6 +34,8 @@ export type MessageCtx = {
   trackingNo?: string;
   points?: number;
   expiresOn?: string;
+  /** Where the customer can open the record (the receipt). */
+  link?: string;
 };
 
 const rupees = (n: number | undefined) => {
@@ -56,6 +59,8 @@ function text(event: MessageEvent, c: MessageCtx): string {
       return `We received your return for order ${o}.`;
     case "refund-issued":
       return `Store credit${rupees(c.amount)} was added for your return on order ${o}.`;
+    case "receipt":
+      return `Thanks for shopping at ENZI. Your receipt ${o}${rupees(c.amount)}${c.link ? `: ${c.link}` : "."}`;
     case "points-expiring":
       return `${c.points ?? 0} points expire on ${c.expiresOn ?? "soon"}. Use them on your next order.`;
   }
@@ -64,8 +69,9 @@ function text(event: MessageEvent, c: MessageCtx): string {
 /** Preferred channel for a member, WhatsApp for a guest. Null when that channel is not allowed. */
 export function buildMessage(event: MessageEvent, customer: Customer, ctx: MessageCtx): Message | null {
   const preferred: Channel = customer.member?.preferredChannel ?? "whatsapp";
-  const marketing = event === "points-expiring";
-  // Transactional messages fall back to WhatsApp when there is no email; points-expiring needs consent and a usable channel.
+  // A receipt is sent only to someone who agreed to messages; points reminders likewise.
+  const marketing = event === "points-expiring" || event === "receipt";
+  // Transactional messages fall back to WhatsApp when there is no email; points-expiring and receipts need consent and a usable channel.
   const channel: Channel = preferred === "email" && !customer.email && !marketing ? "whatsapp" : preferred;
   if (marketing && !customer.member?.consent[channel]) return null;
   if (channel === "email" && !customer.email) return null;

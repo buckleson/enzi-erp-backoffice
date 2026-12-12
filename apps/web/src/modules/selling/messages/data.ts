@@ -14,7 +14,7 @@ const MessageRowSchema = z.object({
   at: z.string(),
   customerId: z.string(),
   channel: z.enum(["whatsapp", "email"]),
-  event: z.enum(["order-confirmed", "shipped", "out-for-delivery", "delivered", "return-received", "refund-issued", "points-expiring"]),
+  event: z.enum(["order-confirmed", "shipped", "out-for-delivery", "delivered", "return-received", "refund-issued", "points-expiring", "receipt"]),
   text: z.string(),
   refType: z.string(),
   refId: z.string(),
