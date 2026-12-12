@@ -2,7 +2,7 @@
 
 import { ROLES } from "@enzi/domain/access";
 import { issuedQty, requiredQty } from "@enzi/domain/procurement/work-order";
-import { isJobWork, lineSubtotal, poStatusLabel, poTotals, type PoLine, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import { convertQty, isJobWork, lineSubtotal, poStatusLabel, poTotals, type PoLine, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { Button, EmptyState, formatDate, formatQty, Skeleton } from "@enzi/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -19,6 +19,18 @@ const money2 = (n: number, currency: string) => (currency === "INR" ? `₹${inr2
 
 const roleLabel = (id: string) => ROLES.find((r) => r.id === id)?.label ?? id;
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(", ");
+
+/** "≈ 4 roll · 33.33 kg" for the other units this material converts to; undefined when it converts to none. */
+function otherUnits(material: Parameters<typeof convertQty>[0] | undefined, l: Pick<PoLine, "qty" | "uom">): string | undefined {
+  if (!material) return undefined;
+  const parts = (["m", "kg", "roll"] as const)
+    .filter((u) => u !== l.uom)
+    .flatMap((u) => {
+      const v = convertQty(material, l.qty, l.uom, u);
+      return v === undefined ? [] : [formatQty(v, u)];
+    });
+  return parts.length ? `≈ ${parts.join(" · ")}` : undefined;
+}
 
 /** Kept apart so a discount column can sit beside it later. */
 function LineAmount({ line, currency }: { line: PoLine; currency: string }) {
@@ -138,7 +150,13 @@ export function PurchaseOrderPrint({ id }: { id: string }) {
               <tr key={l.id} className="border-b border-border break-inside-avoid">
                 <td className="px-2 py-1.5">{i + 1}</td>
                 <td className="px-2 py-1.5">{materialLabel(m.material(l.materialId))}</td>
-                <td className="px-2 py-1.5 text-right font-mono">{formatQty(l.qty, l.uom)}</td>
+                {/* The hint is drawn from data-hint below the quantity, so the cell's own text stays the quantity. */}
+                <td
+                  data-hint={otherUnits(m.material(l.materialId), l)}
+                  className="px-2 py-1.5 text-right font-mono after:block after:text-xs after:text-muted-foreground after:content-[attr(data-hint)] print:after:text-black"
+                >
+                  {formatQty(l.qty, l.uom)}
+                </td>
                 <td className="px-2 py-1.5 text-right font-mono">{formatRate(l.rate, po.currency)}</td>
                 {discounted ? <td className="px-2 py-1.5 text-right font-mono">{l.discountPct ? `${l.discountPct}%` : "—"}</td> : null}
                 <LineAmount line={l} currency={po.currency} />

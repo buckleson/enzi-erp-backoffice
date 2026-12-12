@@ -16,6 +16,13 @@ beforeEach(() => localStorage.clear());
 const level = (by?: string) => ({ role: "founder" as const, status: "approved" as const, by, at: "2026-11-02T10:00:00Z" });
 
 describe("PurchaseOrderPrint", () => {
+  it("shows the quantity in the other units the material converts to, and nothing for one that cannot", async () => {
+    renderAs(<PurchaseOrderPrint id="po-in-000213" />); // twill, 500 m at 60 m per roll
+    const cell = (await screen.findByText("500 m")).closest("td")!;
+    expect(cell).toHaveAttribute("data-hint", "≈ 8.33 roll");
+    expect(cell.textContent).toBe("500 m");
+  });
+
   it("shows the number, supplier, deliver-to, totals and the signature lines", async () => {
     renderAs(<PurchaseOrderPrint id={PO_212} />);
     expect(await screen.findByRole("heading", { level: 1, name: "Purchase order" })).toBeInTheDocument();

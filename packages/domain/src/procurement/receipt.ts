@@ -100,6 +100,7 @@ export function receiptProblems(
       problems.push(`The sizes of a garment line must add up to the ${rl.qty} pieces received.`);
     if (garmentIds.has(rl.materialId) && rl.qty > 0 && !(rl.sizes && rl.sizes.length > 0)) problems.push("A garment line needs its sizes.");
     if ((rl.damagedQty ?? 0) < 0 || (rl.shippedQty ?? 0) < 0) problems.push("Shipped and damaged pieces cannot be negative.");
+    if ((rl.damagedQty ?? 0) > rl.qty) problems.push("Damaged can't be more than received.");
   }
   const totals = new Map<string, number>();
   for (const rl of receipt.lines) totals.set(rl.poLineId, (totals.get(rl.poLineId) ?? 0) + Math.max(0, rl.qty));

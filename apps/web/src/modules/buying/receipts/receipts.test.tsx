@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { toast } from "@enzi/ui";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { poRepo } from "../purchase-orders/data";
 import { renderAs } from "../purchase-orders/test-utils";
 import { receiptRepo } from "./data";
@@ -16,6 +16,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search),
 }));
 vi.mock("@enzi/ui", async (orig) => ({ ...(await orig<typeof import("@enzi/ui")>()), toast: vi.fn() }));
+
+beforeAll(() => {
+  // jsdom lacks what Radix Select calls when it opens.
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+});
 
 beforeEach(() => {
   localStorage.clear();
@@ -76,6 +83,103 @@ describe("ReceiptDetail", () => {
 });
 
 describe("ReceiptForm", () => {
+  it("converts what was counted in rolls to the order's metres before posting", async () => {
+    search = "po=po-in-000213"; // twill, 60 m per roll
+    renderAs(<ReceiptForm />);
+    await screen.findByLabelText("Quantity received, line 1");
+    fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+    fireEvent.click(await screen.findByRole("option", { name: "roll" }));
+    fireEvent.change(await screen.findByLabelText("Quantity received, line 1"), { target: { value: "4" } });
+    expect(await screen.findByText("= 240 m")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Post this receipt" }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const posted = (await receiptRepo.list({ pageSize: 500 })).items.find((r) => r.poId === "po-in-000213" && r.status === "posted")!;
+    expect(posted.lines[0].qty).toBe(240);
+    expect((await poRepo.get("po-in-000213"))!.lines[0].receivedQty).toBe(240);
+  });
+
+  it("converts shipped and damaged with the same unit, so 4 rolls against 4 rolls shipped is no shortfall", async () => {
+    search = "po=po-in-000213";
+    renderAs(<ReceiptForm />);
+    await screen.findByLabelText("Quantity received, line 1");
+    fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+    fireEvent.click(await screen.findByRole("option", { name: "roll" }));
+    fireEvent.change(await screen.findByLabelText("Quantity received, line 1"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Shipped per dispatch note, line 1"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Post this receipt" }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const posted = (await receiptRepo.list({ pageSize: 500 })).items.find((r) => r.poId === "po-in-000213" && r.status === "posted")!;
+    expect([posted.lines[0].qty, posted.lines[0].shippedQty]).toEqual([240, 240]);
+  });
+
+  it("carries the typed numbers into the new unit when the unit is switched, so an untouched Shipped is no false shortfall", async () => {
+    search = "po=po-in-000213"; // 500 m prefilled in received and shipped
+    renderAs(<ReceiptForm />);
+    await screen.findByLabelText("Quantity received, line 1");
+    fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+    fireEvent.click(await screen.findByRole("option", { name: "roll" }));
+    expect(screen.getByLabelText("Quantity received, line 1")).toHaveValue("8.33");
+    expect(screen.getByLabelText("Shipped per dispatch note, line 1")).toHaveValue("8.33");
+    expect(screen.getAllByText("= 500 m").length).toBeGreaterThan(0);
+  });
+
+  it("posts exactly 500 m when the unit is switched to rolls and back with nothing typed", async () => {
+    search = "po=po-in-000213";
+    renderAs(<ReceiptForm />);
+    await screen.findByLabelText("Quantity received, line 1");
+    for (const name of ["roll", "m"]) {
+      fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+      fireEvent.click(await screen.findByRole("option", { name }));
+    }
+    fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+    fireEvent.click(await screen.findByRole("option", { name: "roll" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post this receipt" }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const posted = (await receiptRepo.list({ pageSize: 500 })).items.find((r) => r.poId === "po-in-000213" && r.status === "posted")!;
+    expect([posted.lines[0].qty, posted.lines[0].shippedQty]).toEqual([500, 500]);
+  });
+
+  it("keeps the exact prefill on the fields not typed in while a typed one converts from the shown unit", async () => {
+    search = "po=po-in-000213";
+    renderAs(<ReceiptForm />);
+    await screen.findByLabelText("Quantity received, line 1");
+    fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+    fireEvent.click(await screen.findByRole("option", { name: "roll" }));
+    fireEvent.change(screen.getByLabelText("Quantity received, line 1"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Post this receipt" }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const posted = (await receiptRepo.list({ pageSize: 500 })).items.find((r) => r.poId === "po-in-000213" && r.status === "posted")!;
+    expect([posted.lines[0].qty, posted.lines[0].shippedQty]).toEqual([240, 500]);
+  });
+
+  it("refuses damaged above received", async () => {
+    search = "po=po-in-000213";
+    renderAs(<ReceiptForm />);
+    fireEvent.change(await screen.findByLabelText("Quantity received, line 1"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Damaged, line 1"), { target: { value: "11" } });
+    fireEvent.click(screen.getByRole("button", { name: "Post this receipt" }));
+    expect(await screen.findByText("Damaged can't be more than received.")).toBeInTheDocument();
+  });
+
+  it("checks the tolerance on the converted quantity", async () => {
+    search = "po=po-in-000213"; // 500 m ordered, 3% tolerance: at most 515 m; 9 rolls = 540 m
+    renderAs(<ReceiptForm />);
+    await screen.findByLabelText("Quantity received, line 1");
+    fireEvent.click(await screen.findByLabelText("Counted in, line 1"));
+    fireEvent.click(await screen.findByRole("option", { name: "roll" }));
+    fireEvent.change(await screen.findByLabelText("Quantity received, line 1"), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Post this receipt" }));
+    expect(await screen.findByText(/more than the 515 m this line can still take/)).toBeInTheDocument();
+  });
+
+  it("offers only the order's unit for a material that cannot convert", async () => {
+    search = "po=po-in-000217";
+    renderAs(<ReceiptForm />);
+    await screen.findByRole("heading", { name: /Record what arrived from (?!the supplier)/ });
+    await screen.findByLabelText("Quantity received, line 1");
+    expect(screen.queryByLabelText("Counted in, line 1")).not.toBeInTheDocument();
+  });
+
   it("prefills the remaining quantity and posts it", async () => {
     search = "po=po-in-000213";
     renderAs(<ReceiptForm />);

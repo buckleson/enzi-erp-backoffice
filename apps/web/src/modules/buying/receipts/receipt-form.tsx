@@ -29,7 +29,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { localToday } from "@enzi/domain/dates";
 import { ALL_ROWS, poHooks } from "../purchase-orders/data";
-import { canReceive, lineMaxReceivable, withinTolerance, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import { canReceive, convertQty, lineMaxReceivable, withinTolerance, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { materialLabel } from "../purchase-orders/format";
 import { useMasters } from "../masters";
 import { receiptHooks, receiptRepo, usePostReceipt } from "./data";
@@ -37,6 +37,8 @@ import { garmentSizes } from "./garment";
 import { canPostReceipt, receiptLinesFromPo, receiptProblems, ReceiptSchema } from "@enzi/domain/procurement/receipt";
 import { recordHref } from "@/src/shell/links";
 import { ALL as ALL_STYLES, stylesHooks } from "../../stock/styles/data";
+
+type Unit = "m" | "kg" | "roll" | "pcs";
 
 const InputSchema = ReceiptSchema.omit({ id: true, createdAt: true, updatedAt: true });
 
@@ -121,8 +123,17 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
   const { data: styles } = stylesHooks.useList(ALL_STYLES);
   const open = receiptLinesFromPo(po);
   const [qtys, setQtys] = useState<string[]>(() => open.map((l) => String(l.qty)));
+  const [units, setUnits] = useState<Unit[]>(() => open.map((l) => l.uom));
   const [shipped, setShipped] = useState<string[]>(() => open.map((l) => String(l.qty)));
   const [damaged, setDamaged] = useState<string[]>(() => open.map(() => "0"));
+  /** The exact PO-unit number of each field the user has not typed in (the prefill); typing in a field drops it. */
+  const [exact, setExact] = useState<Record<string, number>>(() =>
+    Object.fromEntries(open.flatMap((l, i) => [[`qty-${i}`, l.qty], [`shipped-${i}`, l.qty], [`damaged-${i}`, 0]])),
+  );
+  const typed = (key: string, set: (f: (q: string[]) => string[]) => void, i: number, value: string) => {
+    setExact((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== `${key}-${i}`)));
+    set((q) => q.map((v, j) => (j === i ? value : v)));
+  };
   const [sizeQtys, setSizeQtys] = useState<Record<string, string>>({});
   const [locationId, setLocationId] = useState(po.deliverToId);
   const [receivedOn, setReceivedOn] = useState(localToday());
@@ -136,6 +147,34 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
   const isGarment = (materialId: string) => m.material(materialId)?.kind === "garment";
   /** The sizes a garment can come in, or the reason it cannot go into stock (not linked, or not in the style catalogue). */
   const garment = (materialId: string) => garmentSizes(m.material(materialId), styles?.items);
+  /** The units a line can be counted in: its own, plus the other metre, kilo or roll units this material converts to. */
+  const unitsFor = (materialId: string, uom: Unit): Unit[] => {
+    const mat = m.material(materialId);
+    if (!mat) return [uom];
+    return [uom, ...(["m", "kg", "roll"] as const).filter((u) => u !== uom && convertQty(mat, 1, uom, u) !== undefined)];
+  };
+  /** What was counted (or shipped, or damaged: `text`), in the order line's unit (two decimals); NaN when it is not a number. */
+  const inPoUnit = (i: number, materialId: string, uom: Unit, text = qtys[i], key = "qty") => {
+    const kept = exact[`${key}-${i}`];
+    if (kept !== undefined) return kept;
+    const typed = text.trim() === "" ? NaN : Number(text);
+    const mat = m.material(materialId);
+    return units[i] === uom || !mat ? typed : (convertQty(mat, typed, units[i], uom) ?? NaN);
+  };
+  /** Counting in another unit: show what is already there in the new unit (8.33 roll for 500 m); a field not typed in still posts its exact order-unit value. */
+  const switchUnit = (i: number, materialId: string, to: Unit) => {
+    const mat = m.material(materialId);
+    const from = units[i];
+    const carry = (text: string) => {
+      const n = Number(text);
+      const v = mat && text.trim() !== "" && Number.isFinite(n) ? convertQty(mat, n, from, to) : undefined;
+      return v === undefined ? text : String(v);
+    };
+    setQtys((q) => q.map((v, j) => (j === i ? carry(v) : v)));
+    setShipped((q) => q.map((v, j) => (j === i ? carry(v) : v)));
+    setDamaged((q) => q.map((v, j) => (j === i ? carry(v) : v)));
+    setUnits((u) => u.map((x, j) => (j === i ? to : x)));
+  };
   const sizesOf = (materialId: string) => garment(materialId).sizes;
 
   const busy = useRef(false); // set before any await, so a second click cannot reuse the number the first one is about to take
@@ -150,12 +189,11 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
   };
   const save = async (andPost: boolean) => {
     const now = new Date().toISOString();
-    const num = (v: string) => (v.trim() === "" ? NaN : Number(v));
     const lines = open.map((l, i) => ({
       ...l,
-      qty: num(qtys[i]),
-      shippedQty: num(shipped[i]),
-      damagedQty: num(damaged[i]),
+      qty: inPoUnit(i, l.materialId, l.uom),
+      shippedQty: inPoUnit(i, l.materialId, l.uom, shipped[i], "shipped"),
+      damagedQty: inPoUnit(i, l.materialId, l.uom, damaged[i], "damaged"),
       ...(isGarment(l.materialId)
         ? { sizes: sizesOf(l.materialId).flatMap((z) => (Number(sizeQtys[`${i}-${z}`] || 0) > 0 ? [{ size: z, qty: Number(sizeQtys[`${i}-${z}`]) }] : [])) }
         : {}),
@@ -235,6 +273,11 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
           <CardContent className="flex flex-col gap-4">
             {open.map((l, i) => {
               const pl = poLineOf(l.poLineId);
+              const choices = unitsFor(l.materialId, l.uom);
+              const readout = (text: string, key: string) => {
+                const v = units[i] !== l.uom ? inPoUnit(i, l.materialId, l.uom, text, key) : NaN;
+                return Number.isFinite(v) ? <span className="text-sm text-muted-foreground">= {formatQty(v, l.uom)}</span> : null;
+              };
               return (
                 <div key={l.poLineId} className="grid gap-2 md:grid-cols-[2fr_1fr_1fr_1fr] md:items-start">
                   <div className="flex flex-col">
@@ -253,14 +296,33 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
                       id={`rc-qty-${i}`}
                       inputMode="decimal"
                       value={qtys[i]}
-                      onChange={(e) => setQtys((q) => q.map((v, j) => (j === i ? e.target.value : v)))}
+                      onChange={(e) => typed("qty", setQtys, i, e.target.value)}
                     />
+                    {choices.length > 1 ? (
+                      <div className="mt-1 flex items-center gap-2">
+                        <Select value={units[i]} onValueChange={(v) => switchUnit(i, l.materialId, v as Unit)}>
+                          <SelectTrigger aria-label={`Counted in, line ${i + 1}`} className="w-28">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {choices.map((u) => (
+                              <SelectItem key={u} value={u}>
+                                {u}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {readout(qtys[i], "qty")}
+                      </div>
+                    ) : null}
                   </Field>
                   <Field label={`Shipped per dispatch note, line ${i + 1}`} htmlFor={`rc-shipped-${i}`}>
-                    <Input id={`rc-shipped-${i}`} inputMode="decimal" value={shipped[i]} onChange={(e) => setShipped((q) => q.map((v, j) => (j === i ? e.target.value : v)))} />
+                    <Input id={`rc-shipped-${i}`} inputMode="decimal" value={shipped[i]} onChange={(e) => typed("shipped", setShipped, i, e.target.value)} />
+                    {readout(shipped[i], "shipped")}
                   </Field>
                   <Field label={`Damaged, line ${i + 1}`} htmlFor={`rc-damaged-${i}`}>
-                    <Input id={`rc-damaged-${i}`} inputMode="decimal" value={damaged[i]} onChange={(e) => setDamaged((q) => q.map((v, j) => (j === i ? e.target.value : v)))} />
+                    <Input id={`rc-damaged-${i}`} inputMode="decimal" value={damaged[i]} onChange={(e) => typed("damaged", setDamaged, i, e.target.value)} />
+                    {readout(damaged[i], "damaged")}
                   </Field>
                   {isGarment(l.materialId) && garment(l.materialId).problem ? <FieldError>{garment(l.materialId).problem}</FieldError> : null}
                   {isGarment(l.materialId) && !garment(l.materialId).problem ? (
