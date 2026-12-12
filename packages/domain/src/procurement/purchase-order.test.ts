@@ -13,6 +13,7 @@ import {
   PurchaseOrderSchema,
   poTotals,
   receivedPct,
+  recordLateReason,
   sampleGateBlocks,
   withinTolerance,
   type PoLine,
@@ -188,4 +189,27 @@ describe("schema", () => {
     expect(PurchaseOrderSchema.safeParse(po({ lines: [] })).success).toBe(false);
     expect(PurchaseOrderSchema.safeParse(po()).success).toBe(true);
   });
+});
+
+describe("recordLateReason", () => {
+  const late = () => po({ status: "confirmed" });
+  it("records the reason and a history entry on a late order", () => {
+    const r = recordLateReason(late(), { reason: "transport" }, sourcing, "2026-12-10T09:00:00", "2026-12-10");
+    expect(r.late).toEqual({ reason: "transport", note: undefined, at: "2026-12-10T09:00:00", by: "Aditi Rao" });
+    expect(r.history[0].text).toBe("Late: Transport");
+  });
+  it("refuses an order that is not late, with a sentence", () => {
+    expect(() => recordLateReason(late(), { reason: "transport" }, sourcing, "2026-12-01T09:00:00", "2026-12-01")).toThrow("PO-IN-000212 is not late");
+  });
+  it("uses the local date, not the UTC timestamp: 00:30 IST on the 6th is still the 5th in UTC", () => {
+    const o = po({ status: "confirmed" }); // due 2026-12-05
+    const at = "2026-12-05T19:00:00.000Z"; // 00:30 IST on 2026-12-06
+    expect(recordLateReason(o, { reason: "transport" }, sourcing, at, "2026-12-06").late?.reason).toBe("transport");
+    expect(() => recordLateReason(o, { reason: "transport" }, sourcing, at, "2026-12-05")).toThrow(/not late/);
+  });
+  it("needs a note for Other", () => {
+    expect(() => recordLateReason(late(), { reason: "other", note: " " }, sourcing, "2026-12-10T09:00:00", "2026-12-10")).toThrow(/Other/);
+    expect(recordLateReason(late(), { reason: "other", note: "Strike" }, sourcing, "2026-12-10T09:00:00", "2026-12-10").history[0].text).toBe("Late: Other (Strike)");
+  });
+  it("an order without the field still parses", () => expect(PurchaseOrderSchema.safeParse(po()).success).toBe(true));
 });

@@ -101,6 +101,11 @@ export function availableQty(
   return Math.max(0, r2(base - claimed(others, type, line.id, selfId)));
 }
 
+/** The debit-note line for a late-delivery penalty: one piece at the penalty amount, no tax (demo, until the adviser confirms). */
+export function penaltyLine(amount: number, days: number): ReturnLine {
+  return { description: `Late delivery penalty: ${days} ${days === 1 ? "day" : "days"}`, qty: 1, uom: "pcs", rate: amount, taxPct: 0 };
+}
+
 /** Lines to start from, one per order line that still has something to cover; a shortfall needs some goods in first. */
 export function prefillLines(
   type: ReturnType,

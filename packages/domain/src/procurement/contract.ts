@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { AttentionItem } from "../activity";
+import { isoDayMs } from "../dates";
+import { daysPast, lineSubtotal, round2, type PurchaseOrder } from "./purchase-order";
 
 export const EXPIRING_DAYS = 60;
 
@@ -17,6 +19,10 @@ const fields = z.object({
   /** Agreed value in INR, if the contract has one. */
   valueInr: z.number().nonnegative().optional(),
   terms: z.string().optional(),
+  /** Penalty for each whole week a line arrives after its due date, as a percent of that line's value. */
+  latePenaltyPctPerWeek: z.number().min(0).max(100).optional(),
+  /** The most the penalty on one line can reach, as a percent of that line's value. */
+  latePenaltyCapPct: z.number().min(0).max(100).optional(),
   /** Set when this contract was renewed; points at the next period. */
   renewedToId: z.string().optional(),
   /** Set on the next period; points at the contract it continues. */
@@ -106,4 +112,26 @@ export function contractAttention(c: Contract, supplierName: string, today: stri
     dueAt: c.endDate,
     severity: status === "expired" || left <= 14 ? "critical" : "warning",
   };
+}
+
+/**
+ * The penalty for goods received on `receivedOn`: for each line past its due date, value × pct × whole late weeks,
+ * capped at the cap % of that line's value. `receivedOn` is a local date (YYYY-MM-DD), never a UTC timestamp. 0 without a contract or penalty terms, or when nothing is late.
+ */
+export function latePenalty(
+  po: Pick<PurchaseOrder, "lines">,
+  contract: Pick<Contract, "latePenaltyPctPerWeek" | "latePenaltyCapPct"> | undefined,
+  receivedOn: string,
+): number {
+  isoDayMs(receivedOn);
+  const pct = contract?.latePenaltyPctPerWeek ?? 0;
+  if (pct <= 0) return 0;
+  const total = po.lines.reduce((sum, l) => {
+    const value = lineSubtotal(l);
+    const weeks = Math.floor(daysPast(l.dueDate, receivedOn) / 7);
+    const raw = (value * pct * weeks) / 100;
+    const cap = contract?.latePenaltyCapPct === undefined ? raw : (value * contract.latePenaltyCapPct) / 100;
+    return sum + Math.min(raw, cap);
+  }, 0);
+  return round2(total);
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { can } from "../access";
+import { isoDayMs } from "../dates";
 import type { FxRate, Material, UserRole } from "../masters";
 import { AttachmentSchema } from "./attachment";
 import { ApprovalStateSchema, approve, reject, requiredLevels, returnForChanges, submit, withdraw, type ApprovalAction, type ApprovalRule, type ApprovalState } from "./approvals";
@@ -104,6 +105,17 @@ export const CANCEL_REASON_LABELS: Record<CancelReason, string> = {
 export const CancellationSchema = z.object({ reason: z.enum(CANCEL_REASONS), note: z.string().optional(), by: z.string(), at: z.string() });
 export type Cancellation = z.infer<typeof CancellationSchema>;
 
+export const LATE_REASONS = ["supplier-capacity", "material-delay", "quality-rework", "transport", "other"] as const;
+export const LATE_REASON_LABELS: Record<(typeof LATE_REASONS)[number], string> = {
+  "supplier-capacity": "Supplier capacity",
+  "material-delay": "Material delay",
+  "quality-rework": "Quality rework",
+  transport: "Transport",
+  other: "Other",
+};
+export const LateReasonSchema = z.object({ reason: z.enum(LATE_REASONS), note: z.string().optional(), at: z.string(), by: z.string() });
+export type LateReason = z.infer<typeof LateReasonSchema>;
+
 export const AmendmentSchema = z.object({ version: z.number().int().min(1), at: z.string(), by: z.string(), field: z.string(), from: z.string(), to: z.string() });
 export type Amendment = z.infer<typeof AmendmentSchema>;
 
@@ -143,6 +155,8 @@ export const PurchaseOrderSchema = z.object({
   /** Newest first. */
   amendments: z.array(AmendmentSchema).optional(),
   cancellation: CancellationSchema.optional(),
+  /** Why the order is late, as the buyer recorded it. */
+  late: LateReasonSchema.optional(),
   attachments: z.array(AttachmentSchema).optional(),
 });
 export type PurchaseOrder = z.infer<typeof PurchaseOrderSchema>;
@@ -249,6 +263,20 @@ const LIVE: readonly PoStatus[] = ["sent", "materials-issued", "confirmed", "in-
 /** Late = a line's due date has passed and it is not fully received. `today` is YYYY-MM-DD. */
 export function isLate(po: Pick<PurchaseOrder, "status" | "lines">, today: string): boolean {
   return LIVE.includes(po.status) && po.lines.some((l) => l.dueDate < today && lineRemaining(l) > 0);
+}
+
+/** Whole days a received date is past a due date, 0 when on or before it. Both YYYY-MM-DD. */
+export function daysPast(dueDate: string, on: string): number {
+  return Math.max(0, Math.round((isoDayMs(on) - isoDayMs(dueDate)) / 86_400_000));
+}
+
+/** Records why a late order is late. `today` is the local date (YYYY-MM-DD); `at` is only the timestamp. Throws one sentence when the order is not late or a reason is missing. */
+export function recordLateReason(po: PurchaseOrder, input: { reason: LateReason["reason"]; note?: string }, user: Actor, at: string, today: string): PurchaseOrder {
+  if (!isLate(po, today)) throw new Error(`${po.number} is not late, so there is no reason to record.`);
+  const note = input.note?.trim() || undefined;
+  if (input.reason === "other" && !note) throw new Error("Say what the reason is when you choose Other.");
+  const text = `Late: ${LATE_REASON_LABELS[input.reason]}${note ? ` (${note})` : ""}`;
+  return addHistory({ ...po, late: { reason: input.reason, note, at, by: user.name } }, user.name, text, at);
 }
 
 /** Why the order needs a decision, if it does. */

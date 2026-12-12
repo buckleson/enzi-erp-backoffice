@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContractSchema, contractAttention, contractStatus, daysLeft, renewalDraft, type Contract } from "./contract";
+import { ContractSchema, contractAttention, contractStatus, daysLeft, latePenalty, renewalDraft, type Contract } from "./contract";
 
 const base: Contract = {
   id: "c1", createdAt: "x", updatedAt: "x", title: "Jersey rate agreement", supplierId: "sup-shree",
@@ -56,4 +56,31 @@ describe("ContractSchema", () => {
   it("refuses an end date before the start", () => {
     expect(ContractSchema.safeParse({ ...base, endDate: "2025-12-31" }).success).toBe(false);
   });
+});
+
+describe("latePenalty", () => {
+  const ln = (dueDate: string, qty = 100, rate = 10) => ({ id: "l", materialId: "m", qty, uom: "m" as const, rate, taxPct: 5, tolerancePct: 0, dueDate, receivedQty: 0, invoicedQty: 0 });
+  const terms = { latePenaltyPctPerWeek: 0.5, latePenaltyCapPct: 5 };
+  it("charges the percent per whole late week", () => {
+    expect(latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-12-15")).toBe(10); // 1000 x 0.5% x 2
+    expect(latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-12-14")).toBe(5); // 13 days = 1 week
+  });
+  it("caps at the cap percent of the line value", () => {
+    expect(latePenalty({ lines: [ln("2026-01-01")] }, terms, "2026-12-15")).toBe(50);
+  });
+  it("is 0 when on time, under a week late, or without a contract or terms", () => {
+    expect(latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-12-01")).toBe(0);
+    expect(latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-12-07")).toBe(0);
+    expect(latePenalty({ lines: [ln("2026-12-01")] }, undefined, "2026-12-30")).toBe(0);
+    expect(latePenalty({ lines: [ln("2026-12-01")] }, {}, "2026-12-30")).toBe(0);
+  });
+  it("only counts late lines and rounds to the paisa", () => {
+    expect(latePenalty({ lines: [ln("2026-12-01", 3, 3.33), ln("2027-01-01")] }, { latePenaltyPctPerWeek: 1 }, "2026-12-08")).toBe(0.1);
+  });
+  it("refuses a timestamp instead of a local date", () => {
+    expect(() => latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-12-15T00:30:00+05:30")).toThrow(/YYYY-MM-DD/);
+    expect(() => latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-13-01")).toThrow(/YYYY-MM-DD/);
+    expect(() => latePenalty({ lines: [ln("2026-12-01")] }, terms, "2026-02-30")).toThrow(/YYYY-MM-DD/);
+  });
+  it("an old contract without the fields parses", () => expect(ContractSchema.safeParse(base).success).toBe(true));
 });

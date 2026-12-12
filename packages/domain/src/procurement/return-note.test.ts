@@ -9,6 +9,7 @@ import {
   nextReturnNumber,
   prefillLines,
   returnProblems,
+  penaltyLine,
   returnTotals,
   settleReturn,
   type ReturnLine,
@@ -121,5 +122,12 @@ describe("ReturnNoteSchema", () => {
     expect(ReturnNoteSchema.safeParse({ ...ok, reason: "  " }).success).toBe(false);
     expect(ReturnNoteSchema.safeParse({ ...ok, lines: [] }).success).toBe(false);
     expect(ReturnNoteSchema.safeParse({ ...ok, poId: "" }).success).toBe(false);
+  });
+});
+
+describe("penaltyLine", () => {
+  it("is one piece at the penalty, with no tax", () => {
+    expect(penaltyLine(1, 1).description).toBe("Late delivery penalty: 1 day");
+    expect(penaltyLine(125.5, 16)).toEqual({ description: "Late delivery penalty: 16 days", qty: 1, uom: "pcs", rate: 125.5, taxPct: 0 });
   });
 });
