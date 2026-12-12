@@ -231,3 +231,5 @@ Seven Sonnet researchers produced `docs/benchmark/census/*.md` (672 union rows, 
 - HR and payroll becomes **Phase 7**, after Finance (payroll posts into the Finance ledger).
 - Production does **not** track cutting (markers, lays, bundle tickets): the factory's job. ENZI tracks size ratio, fabric issued and stage quantities.
 - Promotions (answer 7.9) for the demo: **discount codes, buy X get Y, scheduled price drops, member-only offers** (incl. the birthday offer). No manual discount at the till stays (8.3).
+
+The user approved Module 4 Warehouse ("Approve, continue") after the republish (gh-pages 093bbd0, 2026-12-12). Wave G gap closure (ADR-036) starts next.
