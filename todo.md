@@ -19,6 +19,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
   - S0.3.1 Affected-only workflow 235b2fe (GitHub green: code push 7/7 tasks, docs push 0 tasks) [x]
 
 ## Phase 0 — Follow-ups
+- Promotion dates and style launchOn accept impossible dates (format-only check, promotion.ts:10, style.ts); validate real calendar dates [ ]
 - Domain `dispatchTransfer` refusal ("Put every picked piece of <sku>…") still names the raw SKU id; use the item label like other sentences [ ]
 - Bump actions to Node-24 majors (v4 runs forced onto Node 24; deprecation warning) — needs user OK per R7 [ ]
 
@@ -189,13 +190,13 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S4.5.2 Republish GitHub Pages + user approval (gh-pages 093bbd0; approved 2026-12-12) [x]
 
 ## Phase 4b — Wave G gap closure (starts after Warehouse approval)
-- S-G.1 Access + nav pre-registration (dev A) (building) [.]
-- S-G.2 Supplier address, contacts, bank, tax IDs (dev A) [ ]
+- S-G.1 Access + nav pre-registration (dev A) (edge tests) [.]
+- S-G.2 Supplier address, contacts, bank, tax IDs (dev A) (building) [.]
 - S-G.3 Send PO/RFQ + RFQ print (dev A) [ ]
 - S-G.4a Late delivery domain (dev A) [ ]
 - S-G.4b Late delivery screens + penalty debit note (dev A) [ ]
 - S-G.5 Unit conversion on receipts + PO print (dev A) [ ]
-- S-G.6 Promotions, birthday, early access domain (dev B) (building) [.]
+- S-G.6 Promotions, birthday, early access domain (dev B) (committed, gate queued) [.]
 - S-G.7 Promotions screens + seed (dev B) [ ]
 - S-G.8 Promotions + early access at the till (dev B) [ ]
 - S-G.9 Promotions on web orders (dev C) [ ]
@@ -203,10 +204,10 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S-G.11 Similar item when sold out, web (dev C) [ ]
 - S-G.12 Similar item at the till (dev B) [ ]
 - S-G.13 E-receipt by WhatsApp/email (dev B) [ ]
-- S-G.14 UPI/QR tender at the till (dev B) [ ]
+- S-G.14 UPI/QR tender at the till (dev B) (building) [.]
 - S-G.15 Customer service cases (dev C) [ ]
-- S-G.16 Opening stock screen (dev C) (building) [.]
-- S-G.17a Reverse a movement (dev C) [ ]
+- S-G.16 Opening stock screen (dev C) (edge tests) [.]
+- S-G.17a Reverse a movement (dev C) (building) [.]
 - S-G.17b Stock ageing report (dev C) [ ]
 - S-G.18 Five morning numbers on Today (dev B) [ ]
 - S-G.19 Scheduled reports (demo) (dev A) [ ]

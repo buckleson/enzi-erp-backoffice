@@ -233,3 +233,6 @@ Seven Sonnet researchers produced `docs/benchmark/census/*.md` (672 union rows, 
 - Promotions (answer 7.9) for the demo: **discount codes, buy X get Y, scheduled price drops, member-only offers** (incl. the birthday offer). No manual discount at the till stays (8.3).
 
 The user approved Module 4 Warehouse ("Approve, continue") after the republish (gh-pages 093bbd0, 2026-12-12). Wave G gap closure (ADR-036) starts next.
+
+### ADR-037 — Promotions model (2026-12-12)
+Four kinds (ADR-036 addendum 1): code, buy-x-get-y, price-drop, member (incl. birthday month). A promotion lowers the line `unitPrice` (GST-inclusive); lines keep `listPrice` and `promotionId`. One promotion per line — lowest unit price wins, ties go to the first listed. Buy X get Y frees the cheapest qualifying pieces per promotion and spreads the discount by price; per-unit prices are whole paise, so `discount` = list total − Σ unitPrice × qty and can differ from the freed value by a few paise (accepted for the demo). GST and credit notes use the net `unitPrice`. Member `birthday` "MM-DD"; style `launchOn` with members 2 days early (`onSaleFor`). No manual discount at the till (8.3).
