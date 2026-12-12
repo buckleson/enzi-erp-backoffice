@@ -23,6 +23,7 @@ import { useState } from "react";
 import { PageHeader } from "@/src/shell/page-header";
 
 import { comingUp } from "./coming-up";
+import { MorningNumbers } from "./morning-numbers";
 import type { Attention } from "./engine";
 import { useRunAction } from "./run-action";
 import { SEVERITY_TONE } from "./tones";
@@ -127,6 +128,7 @@ export function TodayScreen() {
               : "Nothing needs you right now. Everything is running as planned."
         }
       />
+      <MorningNumbers />
       {total > 0 && (
         <div className="mt-4 flex items-center gap-4">
           <SegmentedProgress
