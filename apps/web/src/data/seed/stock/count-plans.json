@@ -1,0 +1,7 @@
+[
+  { "id": "cpl-seed-1", "locationId": "loc-store-bandra", "scope": ["FLOOR"], "frequency": { "kind": "weekly", "weekday": 1 }, "counterId": "usr-priya", "active": true },
+  { "id": "cpl-seed-2", "locationId": "loc-store-khan", "scope": ["FLOOR"], "frequency": { "kind": "weekly", "weekday": 2 }, "counterId": "usr-rajesh", "active": true },
+  { "id": "cpl-seed-3", "locationId": "loc-store-indira", "scope": ["FLOOR"], "frequency": { "kind": "weekly", "weekday": 3 }, "counterId": "usr-rajesh", "active": true },
+  { "id": "cpl-seed-4", "locationId": "loc-store-jubilee", "scope": ["FLOOR"], "frequency": { "kind": "weekly", "weekday": 4 }, "counterId": "usr-rajesh", "active": true },
+  { "id": "cpl-seed-5", "locationId": "loc-bhiwandi", "scope": "full", "frequency": { "kind": "quarterly" }, "counterId": "usr-rajesh", "active": true }
+]

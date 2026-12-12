@@ -7,13 +7,14 @@ import { useState, type ComponentProps } from "react";
 import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
 import { locationHooks, ALL as PLACES } from "../locations/data";
-import { ALL, countHooks, countHref } from "./data";
+import { ALL, countHooks, countHref, useEnsurePlannedCounts } from "./data";
 import { CountStatusPill } from "./status";
 
 const CHIPS = [{ value: "all", label: "All" }, ...COUNT_STATUSES.map((s) => ({ value: s, label: COUNT_STATUS_LABELS[s] }))];
 
 export function CountsList() {
   const { can, users } = useSession();
+  useEnsurePlannedCounts();
   const { data, isPending } = countHooks.useList(ALL);
   const places = locationHooks.useList(PLACES).data?.items ?? [];
   const [status, setStatus] = useState("all");
@@ -33,6 +34,14 @@ export function CountsList() {
     },
     { id: "type", header: "Type", accessorFn: (c) => COUNT_TYPE_LABELS[c.type] },
     { id: "place", header: "Place", accessorFn: (c) => place(c.locationId) },
+    { id: "source", header: "Source", accessorFn: (c) => (c.planId ? "From plan" : ""),
+      cell: ({ getValue }) =>
+        getValue<string>() ? (
+          <Link href="/stock/counts/plans" className="text-primary-text underline">
+            From plan
+          </Link>
+        ) : null,
+    },
     { id: "due", header: "Due", accessorFn: (c) => c.dueDate, cell: ({ getValue }) => formatDate(getValue<string>()) },
     { id: "counter", header: "Counter", accessorFn: (c) => users.find((u) => u.id === c.counterId)?.name ?? "" },
     {
@@ -51,11 +60,16 @@ export function CountsList() {
         title="Counts"
         subtitle="Section counts each week and a full count each quarter. Differences are posted only when head office approves."
         actions={
-          can("stock.count") && (
-            <Button asChild>
-              <Link href="/stock/counts/new">Plan a count</Link>
+          <div className="flex gap-2">
+            <Button asChild variant="outline">
+              <Link href="/stock/counts/plans">Count plans</Link>
             </Button>
-          )
+            {can("stock.count") && (
+              <Button asChild>
+                <Link href="/stock/counts/new">Plan a count</Link>
+              </Button>
+            )}
+          </div>
         }
       />
       <FilterChips aria-label="Status" options={CHIPS} value={status} onValueChange={setStatus} />

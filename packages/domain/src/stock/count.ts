@@ -55,6 +55,10 @@ export const CountSchema = z.object({
   submittedAt: z.iso.datetime().optional(),
   decidedAt: z.iso.datetime().optional(),
   decidedBy: z.string().optional(),
+  /** The count plan this count was created from. */
+  planId: z.string().optional(),
+  /** Why a planned count differs from its plan, e.g. the counter was changed. */
+  note: z.string().optional(),
   /** A recount counts only the lines the approver sent back. */
   parentId: z.string().optional(),
   recountId: z.string().optional(),

@@ -4,6 +4,7 @@ import { ValidationError } from "@enzi/domain";
 import {
   CountSchema,
   approvalMovements,
+  canCountAt,
   canMoveCount,
   isComplete,
   countLineKey,
@@ -13,11 +14,15 @@ import {
   type Count,
   type CountLine,
 } from "@enzi/domain/stock/count";
+import { CountPlanSchema, countFromPlan, dueNow, type CountPlan } from "@enzi/domain/stock/count-plan";
 import { localToday } from "@enzi/domain/dates";
+import { readUsers } from "@/src/data/users";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { createEntityHooks } from "@/src/data/entity-hooks";
 import { createLocalRepository } from "@/src/data/local-store";
 import seed from "@/src/data/seed/stock/counts.json";
+import planSeed from "@/src/data/seed/stock/count-plans.json";
 import { MOVEMENTS_KEY, ledgerRepo } from "../ledger/data";
 
 export const ALL = { pageSize: 10_000 } as const;
@@ -30,6 +35,15 @@ export const countRepo = createLocalRepository<Count>({
   idPrefix: "cnt",
 });
 export const countHooks = createEntityHooks("stock-counts", countRepo);
+
+export const countPlanRepo = createLocalRepository<CountPlan>({
+  name: "count-plans",
+  schema: CountPlanSchema,
+  seed: planSeed as never,
+  version: 1,
+  idPrefix: "cpl",
+});
+export const countPlanHooks = createEntityHooks("count-plans", countPlanRepo);
 
 export type NewCount = Pick<Count, "type" | "locationId" | "zones" | "bins" | "dueDate" | "counterId" | "createdBy">;
 
@@ -54,6 +68,54 @@ const move = (c: Count, to: Count["status"]) => {
 export async function planCount(input: NewCount): Promise<Count> {
   const existing = (await countRepo.list(ALL)).items;
   return countRepo.create({ ...input, status: "planned", lines: [], number: nextCountNumber(existing.map((c) => c.number)) });
+}
+
+/** Who counts a planned count: the plan's counter, else the first active person who may count there, else the founder. */
+function counterFor(counterId: string, locationId: string): { counterId: string; note?: string } {
+  const users = readUsers();
+  if (users.some((u) => u.id === counterId && u.status === "active")) return { counterId };
+  const other = users.find((u) => u.status === "active" && canCountAt(u, locationId)) ?? users.find((u) => u.status === "active" && u.role === "founder");
+  const was = users.find((u) => u.id === counterId)?.name ?? counterId;
+  return { counterId: other?.id ?? counterId, note: `Counter changed: ${was} is not active` };
+}
+
+/**
+ * Creates the planned count for every active plan whose latest due date has no count yet. The id is fixed per plan and due date, so a
+ * second tab or run cannot make a duplicate: the repository refuses it and it counts as already there. Returns how many were created.
+ */
+export const ensurePlannedCounts = (today: string = localToday()): Promise<number> =>
+  serial(async () => {
+    let made = 0;
+    for (const p of (await countPlanRepo.list(ALL)).items) {
+      const counts = (await countRepo.list(ALL)).items;
+      const last = counts.filter((c) => c.planId === p.id).map((c) => c.dueDate).sort().at(-1);
+      const due = dueNow(p, last, today);
+      if (!due) continue;
+      const draft = { ...countFromPlan(p, due), ...counterFor(p.counterId, p.locationId), status: "planned" as const, lines: [] };
+      const fresh = (await countRepo.list(ALL)).items;
+      let made1: Count;
+      try {
+        made1 = await countRepo.createWithId(`cnt-plan-${p.id}-${due}`, { ...draft, number: nextCountNumber(fresh.map((c) => c.number)) });
+      } catch {
+        continue; // another tab made it first
+      }
+      const all = (await countRepo.list(ALL)).items;
+      if (all.some((c) => c.id !== made1.id && c.number === made1.number && c.id < made1.id)) {
+        await countRepo.update(made1.id, { number: nextCountNumber(all.map((c) => c.number)) });
+      }
+      made++;
+    }
+    return made;
+  });
+
+/** On the counts page: makes any counts that plans have come due for, then refreshes the list. */
+export function useEnsurePlannedCounts() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    void ensurePlannedCounts().then((n) => {
+      if (n > 0) qc.invalidateQueries({ queryKey: ["stock-counts"] });
+    });
+  }, [qc]);
 }
 
 /** Freezes the expected quantities from the ledger at this moment. */

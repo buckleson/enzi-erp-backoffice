@@ -28,6 +28,7 @@ beforeAll(() => {
 beforeEach(() => {
   resetAll();
   localStorage.clear();
+  localStorage.setItem("enzi:v1:count-plans", "[]"); // no count plans, so opening Counts makes no extra counts (S4.6.2)
   push.mockClear();
   toast.success.mockClear();
   toast.error.mockClear();

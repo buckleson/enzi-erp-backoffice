@@ -266,6 +266,7 @@ function Body({ count }: { count: Count }) {
             { label: "Scope", value: count.zones.length + count.bins.length === 0 ? "Whole place" : [...count.zones.map((z) => `Zone ${z}`), ...count.bins.map((b) => `Bin ${b}`)].join(", ") },
             { label: "Due", value: formatDate(count.dueDate) },
             { label: "Counter", value: users.find((u) => u.id === count.counterId)?.name ?? "" },
+            ...(count.note ? [{ label: "Note", value: count.note }] : []),
             { label: "Frozen at", value: count.frozenAt ? formatDateTime(count.frozenAt) : "Not started" },
             ...(count.submittedAt ? [{ label: "Difference", value: `${differencePieces(count.lines)} pieces` }] : []),
             ...(parent ? [{ label: "Recount of", value: <Link href={countHref(parent.id)} className="font-mono text-primary-text underline">{parent.number}</Link> }] : []),
