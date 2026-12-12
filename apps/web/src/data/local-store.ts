@@ -23,6 +23,71 @@ export interface LocalRepositoryOptions<T extends Entity> {
 const PREFIX = "enzi:";
 const SEED_TIMESTAMP = "2026-01-01T00:00:00.000Z";
 
+export const AUDIT_KEY = "enzi:v1:audit";
+const SESSION_ID_KEY = "enzi:v1:session";
+const AUDIT_CAP = 2000;
+/** Stores that are themselves logs: auditing them would only repeat what they already say. */
+const NOT_AUDITED = new Set(["activity", "outbox", "messages"]);
+
+export interface AuditChange {
+  field: string;
+  before?: unknown;
+  after?: unknown;
+}
+export interface AuditRow {
+  id: string;
+  at: string;
+  /** The signed-in user's id, or "system" when nobody is. */
+  by: string;
+  store: string;
+  recordId: string;
+  action: "create" | "update" | "remove";
+  changes: AuditChange[];
+}
+
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The top-level fields that differ; createdAt and updatedAt are bookkeeping, not changes. */
+function diff(before: object | undefined, after: object | undefined): AuditChange[] {
+  const b = (before ?? {}) as Record<string, unknown>;
+  const a = (after ?? {}) as Record<string, unknown>;
+  const fields = new Set([...Object.keys(b), ...Object.keys(a)]);
+  fields.delete("createdAt");
+  fields.delete("updatedAt");
+  return [...fields].filter((f) => !sameValue(b[f], a[f])).map((field) => ({ field, before: b[field], after: a[field] }));
+}
+
+/**
+ * Appends one line to the trail, written straight to storage (not through a repository, so it cannot audit itself).
+ * Lines are newline-separated JSON: an append is a string concatenation, never a parse and rewrite of the older rows.
+ * Past the cap, the oldest line is cut off the front.
+ */
+function audit(store: string, recordId: string, action: AuditRow["action"], before: object | undefined, after: object | undefined): void {
+  const s = storage();
+  if (!s || NOT_AUDITED.has(store)) return;
+  const changes = diff(before, after);
+  if (changes.length === 0) return;
+  const row: AuditRow = {
+    id: globalThis.crypto.randomUUID(),
+    at: new Date().toISOString(),
+    by: s.getItem(SESSION_ID_KEY) ?? "system",
+    store,
+    recordId,
+    action,
+    changes,
+  };
+  let text = s.getItem(AUDIT_KEY);
+  text = text ? `${text}\n${JSON.stringify(row)}` : JSON.stringify(row);
+  let lines = 1;
+  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) lines += 1;
+  if (lines > AUDIT_CAP) text = text.slice(text.indexOf("\n") + 1);
+  try {
+    s.setItem(AUDIT_KEY, text);
+  } catch {
+    // The trail is a convenience: a full disk must never stop a save.
+  }
+}
+
 function storage(): Storage | undefined {
   return typeof window === "undefined" ? undefined : window.localStorage;
 }
@@ -99,6 +164,7 @@ export function createLocalRepository<T extends Entity>({
     const rows = load();
     if (rows.some((r) => r.id === id)) throw new ValidationError({ id: ["A record with this id already exists"] });
     save([...rows, row]);
+    audit(name, id, "create", undefined, row);
     return row;
   };
 
@@ -135,13 +201,18 @@ export function createLocalRepository<T extends Entity>({
       const i = rows.findIndex((r) => r.id === id);
       if (i < 0) throw new Error(`${name}: ${id} not found`);
       const row = validate({ ...rows[i], ...patch, id, createdAt: rows[i].createdAt, updatedAt: new Date().toISOString() });
+      const before = rows[i];
       rows[i] = row;
       save(rows);
+      audit(name, id, "update", before, row);
       return row;
     },
 
     async remove(id) {
-      save(load().filter((r) => r.id !== id));
+      const rows = load();
+      const gone = rows.find((r) => r.id === id);
+      save(rows.filter((r) => r.id !== id));
+      if (gone) audit(name, id, "remove", gone, undefined);
     },
   };
 }
