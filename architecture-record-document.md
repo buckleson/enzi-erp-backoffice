@@ -288,3 +288,6 @@ The user shared Cloudspears-Nik/ENZI-ERP-V1, a separate vendor build for the sam
 
 #### ADR-052 addendum 1 — the user owns ENZI-ERP-V1 (2026-12-13)
 The user said the repo is theirs ("built by me so you can if you want"), so its code, rules and data may be reused. Because the stacks differ (NestJS/Postgres/Drizzle vs our Next.js static export with a local repository port), we port pure business logic (calculations, tables, validation rules) with its tests into `packages/domain` where it fits, rewrite rather than copy framework code, and still confirm client-facing rules that differ from approved modules with the user.
+
+#### ADR-049 addendum 1 — AQL 4.0 small-lot rows corrected (2026-12-13)
+Cross-checked against the user's own ENZI-ERP-V1 `scqc.aql_table` (ISO 2859-1 Table 1 × Table II-A, arrows resolved). General level II, AQL 4.0: code letters A, B, C (lots 2–25) → n 3, Ac 0/Re 1; D, E (lots 26–90) → n 13, Ac 1/Re 2; F 20 2/3 … M 315 21/22; N, P, Q → 315 21/22. The earlier rows (A–D → n 5, 0/1) were wrong.

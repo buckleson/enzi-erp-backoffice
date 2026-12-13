@@ -247,7 +247,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.16 Factory scorecard + weekly report hook (B) [ ]
 - S5.17 Making attention items (A) [ ]
 - S5.18 Search covers Making (B) [ ]
-- S5.21 Colour-specific BOM lines on tech packs + cost sheet per colour (ADR-052) (A) [ ]
+- S5.21 Colour-specific BOM lines on tech packs + cost sheet per colour (ADR-052) (A) (developing) [.]
+- S5.7a AQL 4.0 small-lot rows corrected from ENZI-ERP-V1 table (ADR-049 addendum 1) (B) (developing) [.]
 - S5.19 E2E Making (test writer) [ ]
 - S5.20 Republish Pages + user approval [ ]
 
