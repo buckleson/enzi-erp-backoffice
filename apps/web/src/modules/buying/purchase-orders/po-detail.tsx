@@ -54,7 +54,8 @@ import { ALL_ROWS as RETURN_ROWS, returnHooks, returnRepo } from "../returns/dat
 import { canMatchInvoice, invoiceSubtotal } from "@enzi/domain/procurement/supplier-invoice";
 import { sampleHooks } from "../samples/data";
 import { localToday } from "@enzi/domain/dates";
-import { poHooks, poPrefix, poRepo } from "./data";
+import { issueToFactory, poHooks, poPrefix, poRepo } from "./data";
+import { useQueryClient } from "@tanstack/react-query";
 import { applyTransition, attentionKind, cancelOrder, netRate, CANCEL_REASON_LABELS, lineSubtotal, type CancelInput, decideApproval, submitOrSend, canReceive, canRaise, isCommitted, canTransition, isEditable, daysPast, isLate, LATE_REASONS, LATE_REASON_LABELS, recordLateReason, type LateReason, lineDifference, lineDifferenceValue, lineRemaining, poStatusLabel, approvalDocument, isJobWork, poLifecycle, poTotals, sampleGateBlocks, type PoLine, type PoStatus, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { formatRate, materialLabel, moneyText, poTitle, UNIT_WORD } from "./format";
 import { useMasters, userName } from "../masters";
@@ -65,7 +66,7 @@ import { Attachments } from "../attachments";
 import { SendDialog, SentLog } from "../send-dialog";
 import { CancelOrderDialog } from "./cancel-dialog";
 import { IssueMaterialsDialog, WorkOrderComponents } from "./work-order-panel";
-import { canIssueMaterials, issueMaterials } from "@enzi/domain/procurement/work-order";
+import { canIssueMaterials } from "@enzi/domain/procurement/work-order";
 import { ApprovalPanel } from "../../approvals/approval-panel";
 import { useApprovalRules } from "../../approvals/data";
 
@@ -107,6 +108,8 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   const [lateOpen, setLateOpen] = useState(false);
   const penaltyStarted = useRef(false);
+  const issueStarted = useRef(false);
+  const qc = useQueryClient();
   const { data: contractRows } = contractHooks.useList({ pageSize: 500 });
   const { data: returnRows } = returnHooks.useList(RETURN_ROWS);
   const createReturn = returnHooks.useCreate();
@@ -220,12 +223,17 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
 
   const moveTo = (to: PoStatus, message: string, text?: string) => save(applyTransition(po, to, user, stamp(), text), message);
 
-  const issue = (lines: { materialId: string; qty: number }[], note: string) => {
-    setIssuing(false);
+  // Throws a plain message the dialog shows; nothing is written when it does.
+  const issue = async (lines: { materialId: string; qty: number }[], note: string, fromLocationId: string) => {
+    if (issueStarted.current) return;
+    issueStarted.current = true;
     try {
-      void save(issueMaterials(po, lines, user, stamp(), note), "Materials issued.");
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "That did not save. Try again.");
+      await issueToFactory({ poId: po.id, lines, fromLocationId, factoryLocationId: m.supplier(po.supplierId)?.locationId, user, at: stamp(), note });
+      await qc.invalidateQueries();
+      setIssuing(false);
+      toast("Materials issued.");
+    } finally {
+      issueStarted.current = false;
     }
   };
 
@@ -744,7 +752,7 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
 
       {lateOpen ? <LateReasonDialog onConfirm={(i) => void recordLate(i)} onClose={() => setLateOpen(false)} /> : null}
 
-      {issuing ? <IssueMaterialsDialog po={po} m={m} onConfirm={issue} onClose={() => setIssuing(false)} /> : null}
+      {issuing ? <IssueMaterialsDialog po={po} m={m} factoryLocationId={m.supplier(po.supplierId)?.locationId} onConfirm={issue} onClose={() => setIssuing(false)} /> : null}
 
       {cancelling ? (
         <CancelOrderDialog

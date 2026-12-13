@@ -34,6 +34,13 @@ afterEach(() => {
 });
 
 const setDate = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+/** Narrows the register to opening rows, so the edge row is found whatever other seed rows share its day (it may not be on page 1 otherwise). */
+const onlyOpenings = async () => {
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.scrollIntoView ??= () => {};
+  fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Kind" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(await screen.findByRole("option", { name: "opening" }));
+};
 
 describe("movements register at 00:30 IST", () => {
   it("is listed, and exported, under the local day (2 Dec), not the UTC day (1 Dec)", async () => {
@@ -50,6 +57,7 @@ describe("movements register at 00:30 IST", () => {
 
     renderAs(<StockReportsPage />);
     await screen.findByRole("heading", { name: "Movements register", level: 2 });
+    await onlyOpenings();
 
     setDate("From", "2026-12-01");
     setDate("To", "2026-12-01");

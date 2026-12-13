@@ -1,6 +1,6 @@
 import { ValidationError } from "@enzi/domain";
 import { parseSkuId } from "@enzi/domain/product/style";
-import type { NewMovement } from "@enzi/domain/stock/ledger";
+import { isMaterialSku, type NewMovement } from "@enzi/domain/stock/ledger";
 import { planPutaway, putawayQueue, type PutawayBin, type PutawayRow } from "@enzi/domain/warehouse/putaway";
 import { useRef, useState } from "react";
 import { useSession } from "@/src/data/session";
@@ -24,7 +24,8 @@ export function usePutaway() {
     const zone = place?.zones?.find((z) => z.code === b.zone);
     return zone ? [{ code: b.code, locationId: place!.id, zoneKind: zone.kind, maxPieces: b.maxPieces, oneStyleColour: b.oneStyleColour }] : [];
   });
-  const ledger = movements ?? [];
+  // Put-away and bin views are garment-only: fabric, trim and packaging (mat- ids) are not binned here.
+  const ledger = (movements ?? []).filter((x) => !isMaterialSku(x.skuId));
   return {
     loading: m.loading || isPending,
     place,

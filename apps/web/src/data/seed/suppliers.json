@@ -171,7 +171,8 @@
       "ifsc": "ICIC0004321"
     },
     "status": "active",
-    "rating": 5
+    "rating": 5,
+    "locationId": "loc-kavya"
   },
   {
     "id": "sup-lanka",
@@ -193,7 +194,8 @@
       "country": "Sri Lanka"
     },
     "status": "active",
-    "rating": 4
+    "rating": 4,
+    "locationId": "loc-lanka"
   },
   {
     "id": "sup-saigon",
@@ -215,7 +217,8 @@
       "country": "Vietnam"
     },
     "status": "active",
-    "rating": 3
+    "rating": 3,
+    "locationId": "loc-saigon"
   },
   {
     "id": "sup-padma",
@@ -238,7 +241,8 @@
     },
     "status": "on-hold",
     "rating": 4,
-    "holdReason": "Two late deliveries in a row. Released once the next order ships on time."
+    "holdReason": "Two late deliveries in a row. Released once the next order ships on time.",
+    "locationId": "loc-padma"
   },
   {
     "id": "sup-metro",

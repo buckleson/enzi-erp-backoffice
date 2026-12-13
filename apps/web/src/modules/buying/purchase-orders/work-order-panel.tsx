@@ -3,7 +3,8 @@
 import { Button, Card, DataTable, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Field, FieldError, Input, formatDateTime, formatQty } from "@enzi/ui";
 import type { PurchaseOrder, WorkOrderComponent } from "@enzi/domain/procurement/purchase-order";
 import { issuedQty, maxIssuable, requiredQty, toIssueQty } from "@enzi/domain/procurement/work-order";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useBalances } from "../../stock/ledger/data";
 import { materialLabel } from "./format";
 import type { useMasters } from "../masters";
 import type { Columns } from "./ui";
@@ -45,18 +46,32 @@ export function WorkOrderComponents({ po, m, onIssue }: { po: PurchaseOrder; m: 
 }
 
 /** Asks how much of each material is handed over now; blank means none. */
-export function IssueMaterialsDialog({ po, m, onConfirm, onClose }: { po: PurchaseOrder; m: Masters; onConfirm: (lines: { materialId: string; qty: number }[], note: string) => void; onClose: () => void }) {
+export function IssueMaterialsDialog({ po, m, factoryLocationId, onConfirm, onClose }: { po: PurchaseOrder; m: Masters; factoryLocationId: string | undefined; onConfirm: (lines: { materialId: string; qty: number }[], note: string, fromLocationId: string) => Promise<void>; onClose: () => void }) {
   const components = po.components ?? [];
+  const { data: ready } = useBalances({ state: "ready" });
+  // Places that hold ready stock of one of these materials, other than the factory itself.
+  const places = [...new Set((ready ?? []).filter((r) => r.qty > 0 && r.locationId !== factoryLocationId && components.some((c) => c.materialId === r.skuId)).map((r) => r.locationId))];
+  const [chosen, setChosen] = useState("");
+  const from = chosen || places[0] || "";
+  const busy = useRef(false);
   const [qty, setQty] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const submit = () => {
+  const submit = async () => {
+    if (busy.current) return;
     const lines = components.map((c) => ({ materialId: c.materialId, qty: Number(qty[c.materialId] ?? "") })).filter((l) => Number.isFinite(l.qty) && l.qty > 0);
     if (lines.length === 0) return setError("Enter a quantity to issue");
     const over = lines.find((l) => issuedQty(po, l.materialId) + l.qty > maxIssuable(po, components.find((c) => c.materialId === l.materialId)!) + 1e-9);
     if (over) return setError(`${materialLabel(m.material(over.materialId))}: that is more than the 5% allowed over what the work order needs`);
-    onConfirm(lines, note);
+    busy.current = true;
+    try {
+      await onConfirm(lines, note, from);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That did not save. Try again.");
+    } finally {
+      busy.current = false;
+    }
   };
 
   return (
@@ -69,6 +84,16 @@ export function IssueMaterialsDialog({ po, m, onConfirm, onClose }: { po: Purcha
             <Input id={`issue-${c.materialId}`} inputMode="decimal" value={qty[c.materialId] ?? ""} onChange={(e) => { setQty((s) => ({ ...s, [c.materialId]: e.target.value })); setError(null); }} />
           </Field>
         ))}
+        <Field label="From" htmlFor="issue-from">
+          <select id="issue-from" className="h-9 rounded-md border bg-background px-2 text-sm" value={from} onChange={(e) => { setChosen(e.target.value); setError(null); }}>
+            {places.length === 0 ? <option value="">No place has these materials in stock</option> : null}
+            {places.map((id) => (
+              <option key={id} value={id}>
+                {m.location(id)?.name ?? id}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label="Note" htmlFor="issue-note">
           <Input id="issue-note" value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>

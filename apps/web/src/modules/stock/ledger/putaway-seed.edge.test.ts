@@ -7,6 +7,7 @@ import posSeed from "@/src/data/seed/selling/pos-movements.json";
 import returnSeed from "@/src/data/seed/selling/return-movements.json";
 import openingSeed from "@/src/data/seed/stock/movements.json";
 import historySeed from "@/src/data/seed/stock/sales-history-movements.json";
+import materialSeed from "@/src/data/seed/stock/material-movements.json";
 import receiptSeed from "@/src/data/seed/stock/receipt-movements.json";
 import transferSeed from "@/src/data/seed/stock/transfer-movements.json";
 import putawaySeed from "@/src/data/seed/warehouse/putaway-movements.json";
@@ -15,7 +16,7 @@ import { ledgerRepo } from "./data";
 // S4.1.3 AC4: the putaway seed is registered (ADR-035 #10) and the seed ledger still validates.
 // S4.2.1: the seed is now filled with paired bin-moves at Bhiwandi; place-level balances stay the same, only bins differ.
 const AT = "2026-12-11T09:00:00.000Z";
-const others = [...openingSeed, ...transferSeed, ...receiptSeed, ...orderSeed, ...shippedSeed, ...posSeed, ...returnSeed, ...historySeed] as never[];
+const others = [...openingSeed, ...transferSeed, ...receiptSeed, ...orderSeed, ...shippedSeed, ...posSeed, ...returnSeed, ...historySeed, ...materialSeed] as never[]; // S5.10: material seed (ADR-047)
 const everything = async () => (await ledgerRepo.list({ pageSize: 1_000_000 })).items;
 /** Balances summed over bins: per SKU × place × state × owner × lot, zero rows dropped. */
 const placeLevel = (rows: { skuId: string; locationId: string; state: string; ownerId: string; lotId?: string; qty: number }[]) => {
@@ -47,7 +48,7 @@ describe("putaway seed in the ledger", () => {
     }
   });
 
-  it("the repo holds exactly the other seeds plus the putaway seed", async () => {
+  it("the repo holds exactly the other seeds (material seed included) plus the putaway seed", async () => {
     expect((await ledgerRepo.list({ pageSize: 1_000_000 })).total).toBe(others.length + putawaySeed.length);
   });
 
@@ -57,7 +58,7 @@ describe("putaway seed in the ledger", () => {
     expect(balances(all).filter((r) => r.negative)).toEqual([]);
   });
 
-  it("place-level balances of the repo equal those of the other seeds alone (only bins differ)", async () => {
+  it("place-level balances of the repo equal those of the other seeds (material seed included) alone (only bins differ)", async () => {
     const stamped = others.map((m: Record<string, unknown>) => ({ ...m, createdAt: AT, updatedAt: AT }));
     expect(placeLevel(balances(await everything()))).toEqual(placeLevel(balances(stamped as never)));
   });

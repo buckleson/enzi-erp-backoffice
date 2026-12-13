@@ -13,6 +13,7 @@ import orderSeed from "@/src/data/seed/selling/order-movements.json";
 import shippedSeed from "@/src/data/seed/selling/shipped-movements.json";
 import posSeed from "@/src/data/seed/selling/pos-movements.json";
 import returnSeed from "@/src/data/seed/selling/return-movements.json";
+import materialSeed from "@/src/data/seed/stock/material-movements.json";
 import openingSeed from "@/src/data/seed/stock/movements.json";
 import historySeed from "@/src/data/seed/stock/sales-history-movements.json";
 import receiptSeed from "@/src/data/seed/stock/receipt-movements.json";
@@ -30,7 +31,7 @@ export interface LedgerRepository {
 const store = createLocalRepository<Movement>({
   name: "stock-movements",
   schema: MovementSchema,
-  seed: [...openingSeed, ...transferSeed, ...receiptSeed, ...orderSeed, ...shippedSeed, ...posSeed, ...returnSeed, ...putawaySeed, ...historySeed] as never,
+  seed: [...openingSeed, ...transferSeed, ...receiptSeed, ...orderSeed, ...shippedSeed, ...posSeed, ...returnSeed, ...putawaySeed, ...historySeed, ...materialSeed] as never,
   version: 1,
   idPrefix: "mv",
 });
