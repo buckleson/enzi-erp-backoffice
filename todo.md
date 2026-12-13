@@ -237,7 +237,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.6 Production order domain (C) 5894f79 [x]
 - S5.7 Inspection domain with AQL (B) fb47a9a [x]
 - S5.8 Tech pack screens (A) 3a551d6 [x]
-- S5.9 Cost sheet tab and style link (A) (developing) [.]
+- S5.9 Cost sheet tab and style link (A) d0e5f60 [x]
 - S5.10 Issue materials through the ledger (C) 9230001 [x]
 - S5.11 Production orders: data, list, create (C) (developing) [.]
 - S5.12 Production order detail: stages, T&A, late (C) [ ]
