@@ -7,12 +7,15 @@ import { useSession } from "@/src/data/session";
 import { ledgerRepo, MOVEMENTS_KEY } from "../../stock/ledger/data";
 import { styleRepo } from "../../stock/styles/data";
 import { skusOf } from "@enzi/domain/product/style";
+import { productionOrderRepo } from "../../making/production-orders/data";
+import { inspectionRepo } from "../../making/inspections/data";
 import { materialRepo } from "../materials/data";
 import { poRepo } from "../purchase-orders/data";
 import { nextNumber } from "@enzi/domain";
 import { localToday } from "@enzi/domain/dates";
 import { canReceive, type Actor, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import { postReceipt, receiptLinesFromPo, receiptProblems, setClaim, ReceiptSchema, type ClaimStatus, type Receipt, type SizeQty } from "@enzi/domain/procurement/receipt";
+import { receiptGate } from "@enzi/domain/production/gate";
 import { receiptMovements } from "@enzi/domain/stock/receipt-stock";
 
 export const receiptRepo = createLocalRepository<Receipt>({
@@ -30,6 +33,19 @@ const firstProblem = (e: unknown) => {
 
 let posting: Promise<unknown> = Promise.resolve(); // one post at a time: a second post of the same draft sees it already posted
 
+/** Reads what the gate needs and throws its refusal; used before any write. */
+async function gateOrThrow(po: PurchaseOrder, lines: readonly { poLineId: string; qty: number }[], garmentIds: ReadonlySet<string>) {
+  const refusal = receiptGate({
+    po,
+    lines,
+    productionOrders: (await productionOrderRepo.list({ pageSize: 10_000 })).items,
+    inspections: (await inspectionRepo.list({ pageSize: 10_000 })).items,
+    receipts: (await receiptRepo.list({ pageSize: 10_000 })).items,
+    garmentIds,
+  });
+  if (refusal) throw new Error(refusal);
+}
+
 /**
  * Posts a draft receipt: the receipt and its purchase order are updated together, each with a history entry. The garment
  * pieces go into the ledger first, in one batch; when the ledger refuses it nothing else is written and the receipt stays a draft.
@@ -41,7 +57,9 @@ async function postNow(receiptId: string, user: Actor): Promise<{ receipt: Recei
   if (!receipt || !po) throw new Error("That receipt or its purchase order no longer exists.");
   const at = new Date().toISOString();
   const materials = (await materialRepo.list({ pageSize: 10_000 })).items;
-  const out = postReceipt(receipt, po, user, at, new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id)));
+  const garmentIds = new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id));
+  await gateOrThrow(po, receipt.lines, garmentIds);
+  const out = postReceipt(receipt, po, user, at, garmentIds);
   const catalogue = new Set((await styleRepo.list({ pageSize: 10_000 })).items.flatMap(skusOf).map((s) => s.id));
   const movements = receiptMovements(receipt, po.companyId, materials, user.name, at, (id) => catalogue.has(id));
   if (movements.length > 0) {
@@ -121,8 +139,10 @@ export function useReceiveGoods() {
           history: [{ at: now, by: user.name, text: `Started against ${po.number}` }],
         };
         const materials = (await materialRepo.list({ pageSize: 10_000 })).items;
-        const problems = receiptProblems(draft, po, user, new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id)));
+        const garmentIds = new Set(materials.filter((m) => m.kind === "garment").map((m) => m.id));
+        const problems = receiptProblems(draft, po, user, garmentIds);
         if (problems.length > 0) throw new Error(problems[0]);
+        await gateOrThrow(po, lines, garmentIds);
         const created = await receiptRepo.create(draft);
         return postNow(created.id, user);
       }),

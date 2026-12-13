@@ -33,6 +33,9 @@ import { canReceive, convertQty, lineMaxReceivable, withinTolerance, type Purcha
 import { materialLabel } from "../purchase-orders/format";
 import { useMasters } from "../masters";
 import { receiptHooks, receiptRepo, usePostReceipt } from "./data";
+import { receiptGate } from "@enzi/domain/production/gate";
+import { productionOrderHooks, } from "../../making/production-orders/data";
+import { inspectionHooks } from "../../making/inspections/data";
 import { garmentSizes } from "./garment";
 import { canPostReceipt, receiptLinesFromPo, receiptProblems, ReceiptSchema } from "@enzi/domain/procurement/receipt";
 import { recordHref } from "@/src/shell/links";
@@ -122,6 +125,9 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
 
   const { data: styles } = stylesHooks.useList(ALL_STYLES);
   const open = receiptLinesFromPo(po);
+  const { data: prodOrders } = productionOrderHooks.useList(ALL_ROWS);
+  const { data: inspections } = inspectionHooks.useList(ALL_ROWS);
+  const { data: receipts } = receiptHooks.useList(ALL_ROWS);
   const [qtys, setQtys] = useState<string[]>(() => open.map((l) => String(l.qty)));
   const [units, setUnits] = useState<Unit[]>(() => open.map((l) => l.uom));
   const [shipped, setShipped] = useState<string[]>(() => open.map((l) => String(l.qty)));
@@ -176,6 +182,18 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
     setUnits((u) => u.map((x, j) => (j === i ? to : x)));
   };
   const sizesOf = (materialId: string) => garment(materialId).sizes;
+
+  const gateMessage =
+    prodOrders && inspections && receipts
+      ? receiptGate({
+          po,
+          lines: open.map((l, i) => ({ poLineId: l.poLineId, qty: inPoUnit(i, l.materialId, l.uom) })).map((l) => ({ ...l, qty: Number.isFinite(l.qty) ? l.qty : 0 })),
+          productionOrders: prodOrders.items,
+          inspections: inspections.items,
+          receipts: receipts.items,
+          garmentIds: new Set(m.materials.filter((x) => x.kind === "garment").map((x) => x.id)),
+        })
+      : null;
 
   const busy = useRef(false); // set before any await, so a second click cannot reuse the number the first one is about to take
   const submit = async (andPost: boolean) => {
@@ -372,7 +390,8 @@ function FormBody({ po, arrivalId }: { po: PurchaseOrder; arrivalId?: string }) 
             </CardContent>
           </Card>
           <div className="flex flex-col gap-2">
-            <Button loading={saving} onClick={() => void submit(true)}>
+            {gateMessage ? <FieldHint>{gateMessage}</FieldHint> : null}
+            <Button loading={saving} disabled={!!gateMessage} onClick={() => void submit(true)}>
               Post this receipt
             </Button>
             <Button variant="outline" loading={saving} onClick={() => void submit(false)}>
