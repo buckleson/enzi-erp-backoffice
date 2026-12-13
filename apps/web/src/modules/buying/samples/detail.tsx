@@ -22,7 +22,7 @@ import { can as canDo } from "@/src/data/permissions";
 import { PageHeader } from "@/src/shell/page-header";
 
 import { useActor } from "../requisitions/ctx";
-import { approveSample, awaitingSlot, canActOnSlot, markSampleReceived, newSampleRound, rejectSample, SAMPLE_SLOTS, type Sample, type SamplePatch, type SampleSlot } from "@enzi/domain/procurement/sample";
+import { approveSample, awaitingSlot, canActOnSlot, markSampleReceived, newSampleRound, rejectSample, SAMPLE_SLOTS, SAMPLE_STAGE_LABELS, type Sample, type SamplePatch, type SampleSlot } from "@enzi/domain/procurement/sample";
 import { roleName, useMasters } from "../masters";
 import { ReasonDialog, StateLine, timelineEntries } from "../requisitions/shared";
 import { sampleHooks, sampleRepo, sampleState } from "./data";
@@ -188,6 +188,8 @@ export function SampleDetail({ id }: { id: string }) {
             { label: "Material", value: materialLabel(s.materialId) },
             { label: "Supplier", value: supplierName(s.supplierId) },
             { label: "Round", value: s.round },
+            ...(s.stage ? [{ label: "Stage", value: SAMPLE_STAGE_LABELS[s.stage] }] : []),
+            ...(s.techPackVersion ? [{ label: "Tech-pack version", value: `v${s.techPackVersion}` }] : []),
             { label: "Asked for", value: formatDate(s.requestedAt) },
             ...(nextRound
               ? [{ label: "Next round", value: <Link href={recordHref("samples", nextRound.id)} className="font-mono text-primary-text underline">{nextRound.number}</Link> }]

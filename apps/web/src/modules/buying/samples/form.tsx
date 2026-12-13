@@ -24,6 +24,7 @@ import { can as canDo } from "@/src/data/permissions";
 import { useActor } from "../requisitions/ctx";
 import { ViewOnly } from "../requisitions/shared";
 import { historyEntry } from "@enzi/domain/procurement/requisition";
+import { SAMPLE_STAGES, SAMPLE_STAGE_LABELS, type SampleStage } from "@enzi/domain/procurement/sample";
 import { useMasters } from "../masters";
 import { sampleHooks, sampleRepo } from "./data";
 import { recordHref } from "@/src/shell/links";
@@ -31,6 +32,7 @@ import { recordHref } from "@/src/shell/links";
 const Ask = z.object({
   materialId: z.string().min(1, "Choose the material"),
   supplierId: z.string().min(1, "Choose the supplier"),
+  techPackVersion: z.number().int("Use a whole number").min(1, "Version starts at 1").optional(),
 });
 
 function SampleFormBody() {
@@ -40,11 +42,13 @@ function SampleFormBody() {
   const create = sampleHooks.useCreate();
   const [materialId, setMaterialId] = useState("");
   const [supplierId, setSupplierId] = useState("");
+  const [stage, setStage] = useState<SampleStage | "">("");
+  const [version, setVersion] = useState("");
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const save = async () => {
-    const check = Ask.safeParse({ materialId, supplierId });
+    const check = Ask.safeParse({ materialId, supplierId, techPackVersion: version.trim() ? Number(version) : undefined });
     if (!check.success) {
       setErrors(Object.fromEntries(check.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
@@ -53,7 +57,10 @@ function SampleFormBody() {
     const c = ctx();
     const made = await create.mutateAsync({
       number: nextNumber("SMP", existing),
-      ...check.data,
+      materialId: check.data.materialId,
+      supplierId: check.data.supplierId,
+      ...(stage ? { stage } : {}),
+      ...(check.data.techPackVersion ? { techPackVersion: check.data.techPackVersion } : {}),
       round: 1,
       requestedAt: c.at,
       status: "requested",
@@ -102,6 +109,23 @@ function SampleFormBody() {
                 ))}
               </SelectContent>
             </Select>
+          </Field>
+          <Field label="Stage (optional)" htmlFor="smp-stage">
+            <Select value={stage} onValueChange={(v) => setStage(v as SampleStage)}>
+              <SelectTrigger id="smp-stage">
+                <SelectValue placeholder="Choose a stage" />
+              </SelectTrigger>
+              <SelectContent>
+                {SAMPLE_STAGES.map((x) => (
+                  <SelectItem key={x} value={x}>
+                    {SAMPLE_STAGE_LABELS[x]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="Tech-pack version (optional)" htmlFor="smp-version" error={errors.techPackVersion}>
+            <Input id="smp-version" inputMode="numeric" value={version} onChange={(e) => setVersion(e.target.value)} placeholder="1" />
           </Field>
           <Field label="Anything the mill should know?" htmlFor="smp-note">
             <Input id="smp-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="2 m cut, hand-loom finish" />

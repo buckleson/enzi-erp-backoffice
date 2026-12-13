@@ -18,6 +18,11 @@ export type SampleStatus = (typeof SAMPLE_STATUSES)[number];
 export const SAMPLE_SLOTS = ["designer", "founder"] as const;
 export type SampleSlot = (typeof SAMPLE_SLOTS)[number];
 
+/** Development stage a sample belongs to; "pp" (pre-production) is the one that opens bulk. */
+export const SAMPLE_STAGES = ["proto", "fit", "size-set", "pp", "top"] as const;
+export type SampleStage = (typeof SAMPLE_STAGES)[number];
+export const SAMPLE_STAGE_LABELS: Record<SampleStage, string> = { proto: "Proto", fit: "Fit", "size-set": "Size set", pp: "PP", top: "TOP" };
+
 const ApprovalSchema = z.object({ by: z.string(), at: z.string(), note: z.string().optional() });
 
 export const SampleSchema = z.object({
@@ -29,6 +34,9 @@ export const SampleSchema = z.object({
   round: z.number().int().min(1),
   previousSampleId: z.string().optional(),
   note: z.string().optional(),
+  stage: z.enum(SAMPLE_STAGES).optional(),
+  /** The tech-pack version the sample was made to. */
+  techPackVersion: z.number().int().min(1).optional(),
   requestedAt: z.string(),
   status: z.enum(SAMPLE_STATUSES),
   approvals: z.object({ designer: ApprovalSchema.optional(), founder: ApprovalSchema.optional() }),
@@ -122,10 +130,23 @@ export function newSampleRound(
       supplierId: sample.supplierId,
       round: sample.round + 1,
       previousSampleId: sample.id,
+      ...(sample.stage ? { stage: sample.stage } : {}),
+      ...(sample.techPackVersion ? { techPackVersion: sample.techPackVersion } : {}),
       requestedAt: ctx.at,
       status: "requested",
       approvals: {},
       history: [historyEntry(ctx, `${ctx.user.name} asked for round ${sample.round + 1} after round ${sample.round} was rejected.`)],
     },
   };
+}
+
+/** The bulk gate (ADR-046): an approved PP sample made to this tech-pack version exists for the garment. */
+export function bulkSampleApproved(
+  samples: readonly Pick<Sample, "materialId" | "stage" | "techPackVersion" | "status">[],
+  garmentMaterialId: string,
+  version: number,
+): boolean {
+  return samples.some(
+    (x) => x.materialId === garmentMaterialId && x.stage === "pp" && x.techPackVersion === version && x.status === "approved",
+  );
 }

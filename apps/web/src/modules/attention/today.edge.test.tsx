@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 
 import { AppProviders, useResetDemoData } from "@/src/data/providers";
 import { SESSION_KEY, useSession } from "@/src/data/session";
+import sampleSeed from "@/src/data/seed/buying/samples.json";
 import { requisitionRepo } from "@/src/modules/buying/requisitions/data";
 import { Sidebar } from "@/src/shell/sidebar";
 
@@ -43,6 +44,13 @@ const noInvoiceOrNoteItems = () => {
   for (const name of ["supplier-invoices", "returns", "purchase-orders", "receipts", "till-sessions"]) localStorage.setItem(`enzi:v${name === "purchase-orders" ? 2 : 1}:${name}`, "[]");
 };
 
+/** S5.5 seeds smp-009 (a fit sample waiting on the designer); without it Kabir has exactly one item, the smp-002 approval. */
+const kabirHasOneThing = () =>
+  localStorage.setItem(
+    "enzi:v1:samples",
+    JSON.stringify(sampleSeed.filter((s) => s.id !== "smp-009").map((s) => ({ ...s, createdAt: "2026-11-01T00:00:00.000Z", updatedAt: "2026-11-01T00:00:00.000Z" }))),
+  );
+
 const progress = () => {
   const text = screen.getByText(/^\d+ done · \d+ for later · \d+ to go$/).textContent!;
   const [done, later, toGo] = text.match(/\d+/g)!.map(Number);
@@ -83,6 +91,7 @@ describe("greeting by time of day", () => {
 
 describe("how many things need you", () => {
   it("one thing reads singular", async () => {
+    kabirHasOneThing();
     as("usr-kabir");
     expect(await screen.findByText("1 thing needs you today. Everything else is running as planned.")).toBeInTheDocument();
     expect(progress()).toMatchObject({ done: 0, later: 0, toGo: 1 });
@@ -157,6 +166,7 @@ describe("done today and later today persist per user and per day", () => {
 
 describe("the queue follows the user", () => {
   it("switching user changes the greeting, the count and the card", async () => {
+    kabirHasOneThing();
     as("usr-aditi", true);
     await screen.findByRole("heading", { level: 1, name: "Good afternoon, Aditi" });
     const aditiFirst = within(card()).getByRole("heading", { level: 2 }).textContent;
@@ -177,6 +187,7 @@ describe("the queue follows the user", () => {
   });
 
   it("putting off the only thing does not claim nothing needs you", async () => {
+    kabirHasOneThing();
     as("usr-kabir");
     await later();
     await screen.findByText("Only what you put off for later is left.");
@@ -248,6 +259,7 @@ describe("the sidebar badge", () => {
   });
 
   it("follows a user switch", async () => {
+    kabirHasOneThing();
     as("usr-aditi", true);
     await screen.findByLabelText("Needs you now");
     fireEvent.click(screen.getByRole("button", { name: "be Kabir" }));

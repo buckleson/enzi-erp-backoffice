@@ -27,7 +27,7 @@ beforeEach(() => {
 describe("SampleList", () => {
   it("says who samples are waiting for and filters by it", async () => {
     render(<SampleList />, { wrapper: AppProviders });
-    expect(await screen.findByRole("heading", { level: 1, name: "1 waiting for the designer, 1 for the founder" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "2 waiting for the designer, 1 for the founder" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Awaiting founder" }));
     await waitFor(() => expect(screen.queryByRole("link", { name: "SMP-000002" })).toBeNull());
     expect(screen.getByRole("link", { name: "SMP-000003" })).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("SampleDetail: two approval slots", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ask for round 2" }));
     await waitFor(() => expect(push).toHaveBeenCalled());
     const all = (await sampleRepo.list({ pageSize: 50 })).items;
-    expect(all.find((x) => x.number === "SMP-000007")).toMatchObject({ round: 2, previousSampleId: "smp-003" });
+    expect(all.find((x) => x.number === "SMP-000010")).toMatchObject({ round: 2, previousSampleId: "smp-003" });
   });
 
   it("shows photo placeholders and a missing sample", async () => {
@@ -106,6 +106,6 @@ describe("SampleForm", () => {
     const form = await screen.findByText("Choose the material");
     expect(within(form.closest("div")!).getByText("Choose the material")).toBeInTheDocument();
     expect(screen.getByText("Choose the supplier")).toBeInTheDocument();
-    expect((await sampleRepo.list()).total).toBe(6);
+    expect((await sampleRepo.list()).total).toBe(9);
   });
 });

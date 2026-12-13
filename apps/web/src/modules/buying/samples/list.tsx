@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { PageHeader } from "@/src/shell/page-header";
 
+import { SAMPLE_STAGE_LABELS } from "@enzi/domain/procurement/sample";
 import { useMasters } from "../masters";
 import { sampleHooks, sampleState } from "./data";
 import { recordHref } from "@/src/shell/links";
@@ -80,6 +81,7 @@ export function SampleList() {
               },
               { id: "material", header: "Material", accessorFn: (s) => materialLabel(s.materialId) },
               { id: "supplier", header: "Supplier", accessorFn: (s) => supplierName(s.supplierId) },
+              { id: "stage", header: "Stage", accessorFn: (s) => (s.stage ? SAMPLE_STAGE_LABELS[s.stage] : "") },
               { accessorKey: "round", header: "Round", meta: { numeric: true } },
               { id: "requested", header: "Asked for", accessorFn: (s) => s.requestedAt, cell: ({ row }) => formatDate(row.original.requestedAt) },
               {

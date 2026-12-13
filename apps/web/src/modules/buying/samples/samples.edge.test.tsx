@@ -29,9 +29,9 @@ describe("SampleList filters (awaiting designer / awaiting founder / approved / 
   const numbers = () => screen.queryAllByRole("link", { name: /^SMP-/ }).map((a) => a.textContent).sort();
 
   it.each([
-    ["Awaiting designer", ["SMP-000002"]],
+    ["Awaiting designer", ["SMP-000002", "SMP-000009"]],
     ["Awaiting founder", ["SMP-000003"]],
-    ["Approved", ["SMP-000004"]],
+    ["Approved", ["SMP-000004", "SMP-000007", "SMP-000008"]],
     ["Rejected", ["SMP-000005"]],
     ["Not here yet", ["SMP-000001", "SMP-000006"]],
   ])("%s shows only its samples", async (chip, expected) => {
@@ -42,10 +42,11 @@ describe("SampleList filters (awaiting designer / awaiting founder / approved / 
   });
 
   it("an empty group says so", async () => {
-    await sampleRepo.update("smp-004", { status: "rejected", rejection: { slot: "founder", by: "Sujith", at: "2026-12-01T00:00:00.000Z", reason: "x" } });
+    // The seed has one sample waiting for the founder (SMP-000003); once it is approved that group is empty.
+    await sampleRepo.update("smp-003", { status: "approved", approvals: { designer: { by: "Kabir Menon", at: "2026-12-01T00:00:00.000Z" }, founder: { by: "Sujith", at: "2026-12-01T00:00:00.000Z" } } });
     render(<SampleList />, { wrapper: AppProviders });
     await screen.findByRole("link", { name: "SMP-000001" });
-    fireEvent.click(screen.getByRole("radio", { name: "Approved" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Awaiting founder" }));
     expect(await screen.findByText("No sample matches.")).toBeInTheDocument();
   });
 });
@@ -171,8 +172,8 @@ describe("SampleDetail: new round", () => {
     });
     as("usr-aditi", <SampleDetail id="smp-006" />);
     fireEvent.click(await screen.findByRole("button", { name: "Ask for round 3" }));
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("SMP-000007 is asked for as round 3."));
-    const made = (await sampleRepo.list({ pageSize: 50 })).items.find((s) => s.number === "SMP-000007");
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("SMP-000010 is asked for as round 3."));
+    const made = (await sampleRepo.list({ pageSize: 50 })).items.find((s) => s.number === "SMP-000010");
     expect(made).toMatchObject({ round: 3, previousSampleId: "smp-006", status: "requested", approvals: {} });
     expect(push).toHaveBeenCalledWith(`/buying/samples/view?id=${made!.id}`);
   });
