@@ -105,4 +105,10 @@ describe("closeOut", () => {
     const factoryPlan = consumptionPlan({ order: order(), techPack, receivedGood: 95, issuedByMaterial: {}, fabricBy: "factory", fabricIds: ["fab"] });
     expect(error(input({ plan: factoryPlan, rows: [{ materialId: "fab", consumed: 1 }] }))).toMatch(/bought by the factory/);
   });
+
+  it("names the material in a refusal when given a name lookup", () => {
+    const rows = [{ materialId: "fab", consumed: 999 }];
+    expect(error(input({ rows, materialName: () => "Single jersey" }))).toMatch(/^Single jersey: 999/);
+    expect(error(input({ rows }))).toMatch(/^fab: 999/);
+  });
 });

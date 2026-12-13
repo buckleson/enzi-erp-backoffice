@@ -35,6 +35,7 @@ import { useActor } from "../../buying/requisitions/ctx";
 import { timelineEntries } from "../../buying/requisitions/shared";
 import { useBalances } from "../../stock/ledger/data";
 import { stylesHooks } from "../../stock/styles/data";
+import { InspectionsForOrder } from "../inspections/for-order";
 import { techPackHooks, versionLabel } from "../tech-packs/data";
 import {
   FABRIC_LABELS,
@@ -45,6 +46,7 @@ import {
   productionOrderHooks,
   reportStage,
 } from "./data";
+import { CloseOutSection } from "./close-out";
 import { STAGE_LABELS, StageLateDialog, StageReportDialog } from "./stage-report-dialog";
 
 const link = "font-mono text-primary-text underline";
@@ -259,6 +261,10 @@ export function ProductionOrderDetail({ id }: { id: string }) {
           <DataTable caption="Materials supplied by ENZI" data={components} columns={materialColumns} />
         )}
       </section>
+
+      <CloseOutSection order={order} />
+
+      <InspectionsForOrder orderId={order.id} />
 
       <HistoryTimeline className="max-w-3xl" title="History" entries={timelineEntries(order.history)} />
 

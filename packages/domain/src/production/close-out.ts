@@ -63,6 +63,8 @@ export type CloseOutInput = {
   factoryLocationId: string;
   ownerId: string;
   ctx: Ctx;
+  /** Name shown in refusal messages; defaults to the material id. */
+  materialName?: (id: string) => string;
 };
 
 export type CloseOutPatch = {
@@ -78,17 +80,18 @@ export function closeOut(i: CloseOutInput): Result<CloseOutPatch> {
   if (order.status !== "in-production") return { ok: false, error: `Production has not started on ${order.number}.` };
   if (!(i.finalPassedQty > 0)) return { ok: false, error: "No garments have passed final inspection yet, so the order cannot be closed." };
   if (!(i.receivedGood > 0)) return { ok: false, error: "No good garments have been received yet, so the order cannot be closed." };
+  const name = i.materialName ?? ((id: string) => id);
   const seen = new Set<string>();
   for (const r of i.rows) {
     if (!Number.isFinite(r.consumed) || r.consumed < 0) return { ok: false, error: "Consumed quantities must be numbers, zero or more." };
     const planRow = i.plan.find((p) => p.materialId === r.materialId);
-    if (!planRow) return { ok: false, error: `${r.materialId} is not a material of this order's plan.` };
-    if (planRow.supplier === "factory") return { ok: false, error: `${r.materialId} is bought by the factory, so it is not consumed from ENZI stock.` };
+    if (!planRow) return { ok: false, error: `${name(r.materialId)} is not a material of this order's plan.` };
+    if (planRow.supplier === "factory") return { ok: false, error: `${name(r.materialId)} is bought by the factory, so it is not consumed from ENZI stock.` };
     const onHand = i.onHandAtFactory[r.materialId] ?? 0;
-    if (seen.has(r.materialId)) return { ok: false, error: `${r.materialId} appears twice.` };
+    if (seen.has(r.materialId)) return { ok: false, error: `${name(r.materialId)} appears twice.` };
     seen.add(r.materialId);
     if (round3(r.consumed) > round3(onHand)) {
-      return { ok: false, error: `${r.materialId}: ${round3(r.consumed)} consumed is more than the ${round3(onHand)} at the factory.` };
+      return { ok: false, error: `${name(r.materialId)}: ${round3(r.consumed)} consumed is more than the ${round3(onHand)} at the factory.` };
     }
   }
   if (i.plan.some((p) => p.supplier === "enzi" && !seen.has(p.materialId))) return { ok: false, error: "Enter what was used for every material." };
