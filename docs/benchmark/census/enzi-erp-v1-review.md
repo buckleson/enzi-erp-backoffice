@@ -48,3 +48,8 @@ Their apps/web is a Vite + react-router SPA, a thin client over the NestJS/Postg
 | S5.16 factory scorecard | pages/procurement/ScorecardPage + its server calculation (spec) |
 | Phase 6 finance | pages/finance/*, packages/finance, inventory-logistics ledger/cost-revaluation.ts — read at Phase 6 planning |
 Nothing to port for tech packs (S5.8/S5.9): in their app a tech pack is only an attachment. A local shallow clone for developers: C:\Users\vijay\AppData\Local\Temp\claude\s\629899816019\scratchpad\enzi-erp-v1 (read only; never run).
+
+## Running it locally (2026-12-13)
+Ran under Kiri 0.3.2 (Docker Desktop's engine would not start: stale socket files in its run folder). Clone in the session scratchpad; Postgres + S3 containers (`enzi2-*`) left running under Kiri; API and web stopped. Seeded with their simulator (`launch-small` + parts of B1/B2/B3). 32 screenshots at 1440 px in `sources/benchmark/enzi-erp-v1-screens/` (gitignored) with `index.md`. Real data on: styles, style detail, inspections list + detail, purchase orders list + detail. Layout only (empty states/forms): production orders list + new, scorecard, rework, corrective actions, QC masters, finance (books, journals, payment runs, periods, supplier invoices, schedules, commitments), stock, reports, Today.
+Inspection detail order (layout spec for S5.13): facts (state, check, place, material, sampling plan, lot, sample, scheduled/started/submitted, by) → primary action → what is inspected → results (a correction is a new line; superseded kept) → evidence → suggested result → release and rejection → corrective actions → history (who, what, field changes).
+Restart steps and login are in the session scratchpad (`env.sh`, `shots.cjs`, `routes.json`).
