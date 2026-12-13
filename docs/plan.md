@@ -743,6 +743,10 @@ Verify: `cd apps/web && npx vitest run src/modules/attention` + std
 AC: 1. Style code/name finds tech packs; PRD-… production orders; INS-… inspections. 2. Respects canSee(making). 3. Empty query → nothing.
 Verify: `cd apps/web && npx vitest run src/modules/search` + std
 
+**S5.21 Colour-specific BOM lines (A, M).** Deps S5.2, S5.3 (merged); before S5.8. Source: ENZI-ERP-V1 DEC-189 (ADR-052). Files: production/tech-pack.ts, production/costing.ts (+ own tests).
+AC: 1. BomLine gets optional `colourCode`; a line without it applies to every colour. 2. For one material, lines are either all uncoloured or all coloured (no mix); duplicate (material, colour) refused. 3. `bomFor(techPack, colourCode)` returns the lines that apply to a colour. 4. `costSheet` takes an optional `colourCode` and costs only that colour's lines; without it, uncoloured lines only and a flag when coloured lines exist. 5. Old stored tech packs load unchanged.
+Verify: `cd packages/domain && npx vitest run src/production` + dstd
+
 **S5.19 E2E Making (test writer).** Deps all. Flows: designer edits Pace Tee v2 → founder approves; cost sheet total; fit → PP at v2 approved; plan production on PO-IN-000222 (1:2:2:1, mixed); issue fabric Bhiwandi → Kavya; stage reports, late reason + notify; qc final fails → rework → founder can't re-inspect, qc passes; receipt refused before pass, accepted after; close-out consumption; scorecard, attention, search, audit row. Verify: `cd apps/web && pnpm e2e`
 
 **S5.20 Republish Pages + user approval (orchestrator).** Deps S5.19.

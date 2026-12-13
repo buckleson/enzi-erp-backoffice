@@ -282,3 +282,6 @@ A job-work garment receipt (desktop and handheld) is refused unless its producti
 
 ### ADR-051 — Cost sheet and factory scorecard are computed, not stored (2026-12-13)
 Cost sheet: BOM qty × rate (preferred supplier's agreed rate, else newest price-list entry, else flagged), CMT converted to INR at latest FX, gap to target and Style.cost, % of MRP. Scorecard per factory: orders, on-time ex-factory %, first-pass final %, defect rate, rework rate, stage rejection %, average days late. Landed cost and standard vs actual go to Phase 6.
+
+### ADR-052 — ENZI-ERP-V1 as an idea source only (2026-12-13)
+The user shared Cloudspears-Nik/ENZI-ERP-V1, a separate vendor build for the same client. It has no license and another stack, so no code or data is copied. Its rules are used as a checklist for Phase 5–7 planning (docs/benchmark/census/enzi-erp-v1-review.md). Client-facing rules that differ from our approved modules (offline POS, refund default, invoice number format, no hand SKU entry) are raised with the user, not adopted silently. First adoption: optional colourway on tech-pack BOM lines (their DEC-189; ENZI answer "BOM changes with colour") → S5.21.

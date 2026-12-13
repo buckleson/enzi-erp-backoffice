@@ -1,0 +1,39 @@
+# Review: Cloudspears-Nik/ENZI-ERP-V1 (2026-12-13)
+
+Read-only review (gh api; no code run). It is a separate vendor build ("ENZI-2") for the same client, from the same sources (requirements v2.0, intro deck, discovery answers).
+- Stack: NestJS/Fastify, Postgres 16 + RLS, Drizzle, pg-boss, React/Vite console, Expo mobile. Not our stack.
+- No license file → no right to copy code. We take ideas and rules only, and confirm client-facing rules with the user (ADR-052).
+- Mature (≈9,900 commits, last 2026-12-13). Release 1 there = procurement, QC, production, logistics, finance; selling later.
+
+## Useful (taken as ideas)
+| Item | Their source | Us | Action |
+|---|---|---|---|
+| Colour-specific BOM lines (optional colourway per line) | docs/decisions/enzi-decisions.md DEC-189 | Missing (tech pack BOM is per style) | Phase 5: S5.21 |
+| Production rules BR-B3-01..15 | docs/requirements/B3-manufacturing/brd.md | Mostly covered by ADR-045..050 | Checklist (below) |
+| Finance rules BR-E1-01..20 + design notes (payment runs/bank files, landed cost, match/GRNI, cost revaluation) | docs/requirements/E1-finance-subledger/brd.md, docs/design/fin-*.md, fn*.md | Phase 6 not started | Phase 6 planning input |
+| Workforce rules BR-E2-01..14 | docs/requirements/E2-workforce/brd.md | Phase 7 not started | Phase 7 planning input |
+
+### B3 checklist against our Phase 5
+- Stage never exceeds the stage before (BR-B3-05) — have (ADR-048).
+- Progress records who and the source (BR-B3-06) — have who; "source" (factory report) implied by ADR-048.
+- Packing/dispatch ≤ released (BR-B3-10) — have, as the final-inspection receipt gate (ADR-050).
+- No subcontracting; only contracted sites (BR-B3-11) — matches 4.4.
+- Leftover fabric stays ENZI-owned at the factory (BR-B3-14) — have (ADR-047).
+- Unreleased rolls cannot be allocated (BR-B3-03) — our issue moves only `ready` stock (ADR-047).
+- Batch-to-roll trace (BR-B3-08) — out of scope (P3), unchanged.
+
+### Phase 6 rules to carry into planning
+Supplier bank change needs a second person + alert (BR-E1-06); bank file generated once, generate ≠ execute permission (BR-E1-05); hold invoices that don't match PO/receipt (BR-E1-03); advance/balance per PO payment schedule (BR-E1-04); landed cost freight by weight, duty by value, recoverable IGST excluded (BR-E1-07); estimated COGS flagged until the invoice (BR-E1-08); realised vs unrealised FX separate lines (BR-E1-11); no reopening a period once a later one closed (BR-E1-15); store day-close variance, gateway payout reconciliation, store credit and points as liabilities (BR-E1-12/13/18); 8-year retention; tax/transfer-pricing values stay labelled placeholders until advisers confirm (BR-E1-10).
+
+### Phase 7 rules to carry into planning
+Field allowance per trip with a hard cap, founder-only top-up (BR-E2-06); a missing punch keeps both times with an owner and due date (BR-E2-03); a paid payroll period is locked, corrections are linked adjustments later (BR-E2-09); salary visible to founder and HR only, finance sees totals without names (BR-E2-10); punching for someone else impossible (BR-E2-12); payroll bank file generated once; contract end, visa and probation reminders.
+
+## Their decisions that touch approved modules (need the user's call; not changed)
+- Offline POS: answer 8.4 says nothing offline; their C-1/DEC-22 makes offline billing a per-store policy. We follow 8.4.
+- Refund for prepaid web orders: their DEC-23 default store credit, original tender available. Ours: refund to store credit (ADR-034).
+- Invoice number format `M1A/27-28/000001` (terminal code + FY) — DEC-88(a1).
+- No hand entry of SKU at the till; a store sells only in its entity's currency; admin grants need four-eyes; invites valid 24 h — DEC-88.
+- Integration assumptions (not client answers): Razorpay + MSG91, Tally/Zoho (IN) and Xero (SG), Shiprocket.
+
+## Not useful
+Their code (no license, other stack), synthetic seed data, multi-tenant RLS, simulation, agent process, UI (we have our own design system).
