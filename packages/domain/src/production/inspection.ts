@@ -124,6 +124,57 @@ export type InspectionResultInput = {
   outcome?: Inspection["outcome"];
 };
 
+export type DefectCounts = { critical: number; major: number; minor: number };
+type JudgementInput = Pick<InspectionResultInput, "defects" | "measurements">;
+
+/** Defect units per class; every out-of-tolerance measurement adds 1 to major. Measurements of unknown POMs are ignored. */
+export function defectCounts(
+  defects: readonly Defect[],
+  measurements: readonly Measurement[],
+  poms: readonly Pom[],
+): DefectCounts {
+  const sum = (c: Defect["class"]) => defects.filter((d) => d.class === c).reduce((s, d) => s + d.qty, 0);
+  let outOfTolerance = 0;
+  for (const m of measurements) {
+    const pom = poms.find((p) => p.code === m.pomCode);
+    if (pom && !measurementOk(pom, m.size, m.measured)) outOfTolerance += 1;
+  }
+  return { critical: sum("critical"), major: sum("major") + outOfTolerance, minor: sum("minor") };
+}
+
+/** The result the AQL plan gives for what is entered so far. A lot size with no plan is suggested as failed. */
+export function suggestResult(
+  insp: Pick<Inspection, "lotSize">,
+  input: JudgementInput,
+  poms: readonly Pom[],
+): "passed" | "failed" {
+  const plan = aqlPlan(insp.lotSize);
+  if (!plan) return "failed";
+  const c = defectCounts(input.defects, input.measurements, poms);
+  return c.critical > 0 || c.major > plan.accept || c.minor > plan.accept ? "failed" : "passed";
+}
+
+/** Plain sentences for what still blocks recording the result. Empty = ready. */
+export function missingForRecord(
+  insp: Pick<Inspection, "lotSize">,
+  input: JudgementInput & Pick<InspectionResultInput, "evidence" | "outcome">,
+  poms: readonly Pom[],
+): string[] {
+  const out: string[] = [];
+  if (input.evidence.length < 1) out.push("Attach at least one photo or document as evidence.");
+  const bare = input.defects.filter((d) => d.class !== "minor" && !d.photo).length;
+  if (bare > 0) out.push(`${bare === 1 ? "A major or critical defect needs" : `${bare} major or critical defects need`} a photo.`);
+  for (const pom of poms) {
+    if (!input.measurements.some((m) => m.pomCode === pom.code)) out.push(`Measure ${pom.name} (${pom.code}).`);
+  }
+  const failed = suggestResult(insp, input, poms) === "failed";
+  if (failed && !input.outcome) out.push("Pick an outcome for the failed inspection: rework or send back.");
+  if (!failed && input.outcome) out.push("A passed inspection takes no outcome; clear it.");
+  const unknown = [...new Set(input.measurements.map((m) => m.pomCode))].filter((c) => !poms.some((p) => p.code === c));
+  for (const code of unknown) out.push(`Measurement ${code} is not on the tech pack.`);
+  return out;
+}
+
 export function recordResult(
   insp: Inspection,
   input: InspectionResultInput,
@@ -140,14 +191,10 @@ export function recordResult(
   if (input.evidence.length < 1) return { ok: false, error: "Attach at least one photo or document as evidence." };
   if (input.defects.some((d) => d.class !== "minor" && !d.photo)) return { ok: false, error: "Every major or critical defect needs a photo." };
 
-  let outOfTolerance = 0;
   for (const m of input.measurements) {
-    const pom = poms.find((p) => p.code === m.pomCode);
-    if (!pom) return { ok: false, error: `Measurement ${m.pomCode} is not on the tech pack.` };
-    if (!measurementOk(pom, m.size, m.measured)) outOfTolerance += 1;
+    if (!poms.some((p) => p.code === m.pomCode)) return { ok: false, error: `Measurement ${m.pomCode} is not on the tech pack.` };
   }
-  const sum = (c: Defect["class"]) => input.defects.filter((d) => d.class === c).reduce((s, d) => s + d.qty, 0);
-  const failed = sum("critical") > 0 || sum("major") + outOfTolerance > plan.accept || sum("minor") > plan.accept;
+  const failed = suggestResult(insp, input, poms) === "failed";
 
   if (failed && !input.outcome) return { ok: false, error: "A failed inspection needs an outcome: rework or send back." };
   if (!failed && input.outcome) return { ok: false, error: "A passed inspection has no outcome." };
