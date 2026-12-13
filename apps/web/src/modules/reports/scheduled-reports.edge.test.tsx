@@ -198,13 +198,15 @@ describe("empty data", () => {
     expect(row.link).toBe("/buying/reports");
   });
 
-  it("with the seed, every supplier line reads '<name>: N% on time' or '<name>: no data'", async () => {
+  it("with the seed, every supplier line reads '<name>: N% on time', '<name>: no data' or a factory quality line", async () => {
     as("usr-sujith");
     await run("Weekly supplier performance");
     await waitFor(async () => expect(await rowsFor("weekly-supplier-performance")).toHaveLength(1));
     const [first, ...lines] = (await rowsFor("weekly-supplier-performance"))[0].text.split("\n");
     expect(first).toMatch(/^Late orders: \d+$/);
-    for (const l of lines) expect(l).toMatch(/^[^:]+: (\d+(\.\d+)?% on time|no data)$/);
+    const pct = String.raw`(\d+\.\d%|—)`;
+    for (const l of lines) expect(l).toMatch(new RegExp(String.raw`^[^:]+: (\d+(\.\d+)?% on time|no data|first pass ${pct}, defect rate ${pct})$`));
+    for (const l of lines) expect(l).not.toMatch(/undefined|NaN/);
     for (const l of lines) expect(l).not.toMatch(/^sup-/); // a supplier id instead of its name means the master lookup failed
   });
 });

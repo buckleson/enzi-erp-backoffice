@@ -11,6 +11,7 @@ import { AccessDenied } from "@/src/shell/access-denied";
 import { PageHeader } from "@/src/shell/page-header";
 import { buyingOverview } from "@/src/modules/attention/buying-numbers";
 import { useMasters } from "@/src/modules/buying/masters";
+import { fmtPct, useScorecard } from "@/src/modules/making/factories/scorecard";
 import { ALL_ROWS, poHooks } from "@/src/modules/buying/purchase-orders/data";
 import { receiptHooks } from "@/src/modules/buying/receipts/data";
 import { supplierRows } from "@/src/modules/buying/reports/aggregate";
@@ -50,8 +51,9 @@ function Schedules() {
   const movements = useMovements();
   const levels = levelHooks.useList(ALL_LEVELS);
   const styles = stylesHooks.useList(ALL_STYLES);
+  const scorecard = useScorecard();
 
-  const loading = selling.loading || pos.isPending || receipts.isPending || movements.isPending || levels.isPending || styles.isPending || m.loading;
+  const loading = selling.loading || pos.isPending || receipts.isPending || movements.isPending || levels.isPending || styles.isPending || m.loading || scorecard.loading;
 
   const headline = (id: string): { subject: string; text: string } => {
     const today = localToday();
@@ -78,7 +80,8 @@ function Schedules() {
     const perf = supplierRows(pos.data?.items ?? [], receipts.data?.items ?? [], today).map(
       (r) => `${m.supplier(r.supplierId)?.name ?? r.supplierId}: ${r.onTimePct === null ? "no data" : `${r.onTimePct}% on time`}`,
     );
-    return { subject: `Supplier performance for ${today}`, text: [`Late orders: ${late}`, ...perf].join("\n") };
+    const quality = scorecard.rows.map((r) => `${m.supplierName(r.supplierId)}: first pass ${fmtPct(r.firstPassPct)}, defect rate ${fmtPct(r.defectRate)}`);
+    return { subject: `Supplier performance for ${today}`, text: [`Late orders: ${late}`, ...perf, ...quality].join("\n") };
   };
 
   return (
