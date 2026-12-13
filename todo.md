@@ -229,10 +229,10 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Phase 5 — Production and Quality (after wave G; plan from docs/benchmark/census/production.md)
 - Plan Phase 5 tasks (planner; census top-up blocked — pages only) [x]
-- S5.1 Making access, nav, links, attention kinds, domain export (A) [ ]
+- S5.1 Making access, nav, links, attention kinds, domain export (A) 331b5a1 [x]
 - S5.2 Tech pack domain (A) [ ]
 - S5.3 Cost sheet domain (A) [ ]
-- S5.4 Materials in the ledger (B) [ ]
+- S5.4 Materials in the ledger (B) (developing) [.]
 - S5.5 Sample stage and tech-pack version (A) [ ]
 - S5.6 Production order domain (C) [ ]
 - S5.7 Inspection domain with AQL (B) [ ]

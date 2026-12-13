@@ -19,3 +19,6 @@ next-env.d.ts
 sources/
 .firecrawl/
 /apps/web/out/
+
+# vitest json reporter output
+.vitest/
