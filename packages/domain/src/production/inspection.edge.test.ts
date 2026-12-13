@@ -29,7 +29,12 @@ const insp = (over: Partial<Inspection> = {}): Inspection => ({
   productionOrderId: "prd1", plannedOn: "2026-12-11", lotSize: 150, round: 1, status: "planned",
   defects: [], measurements: [], evidence: [], history: [], ...over,
 });
-const input: InspectionResultInput = { defects: [], measurements: [], evidence: [att] };
+/** One in-tolerance measurement per POM: the tech pack is fully measured. */
+const okMeas = [
+  { pomCode: "CH", size: "M", measured: 50 },
+  { pomCode: "LN", size: "M", measured: 70 },
+];
+const input: InspectionResultInput = { defects: [], measurements: okMeas, evidence: [att] };
 type SamplePlan = { sampleSize: number; accept: number; reject: number };
 const d = (cls: Defect["class"], qty: number, photo = true): Defect =>
   ({ class: cls, description: "x", qty, ...(photo ? { photo: att } : {}) });
@@ -152,9 +157,9 @@ describe("planInspection edges", () => {
 describe("recordResult edges", () => {
   // lot 150 -> F, Ac 2 / Re 3
   const rec = (defects: Defect[], extra: Partial<InspectionResultInput> = {}, i = insp()) =>
-    recordResult(i, { ...input, defects, ...extra }, poms, ctx("qc"));
+    recordResult(i, { ...input, defects, ...extra, measurements: [...okMeas, ...(extra.measurements ?? [])] }, poms, ctx("qc"));
 
-  it("empty defects and measurements pass with no outcome", () => {
+  it("empty defects with every POM in tolerance pass with no outcome", () => {
     const r = rec([]);
     expect(r).toMatchObject({ ok: true, patch: { status: "passed" } });
     expect(r.ok && r.patch.outcome).toBeUndefined();
@@ -222,6 +227,31 @@ describe("recordResult edges", () => {
       .toMatchObject({ patch: { status: "passed" } });
     expect(recordResult(insp({ lotSize: 40 }), { ...input, defects: [d("major", 2)], outcome: "rework" }, poms, ctx("qc")))
       .toMatchObject({ patch: { status: "failed" } });
+  });
+  it("one POM unmeasured is refused with the Measure sentence", () => {
+    const r = recordResult(insp(), { ...input, measurements: [okMeas[0]!] }, poms, ctx("qc"));
+    expect(r).toEqual({ ok: false, error: "Measure Length (LN)." });
+    expect(recordResult(insp(), { ...input, measurements: [] }, poms, ctx("qc"))).toEqual({ ok: false, error: "Measure Chest (CH)." });
+  });
+  it("a POM measured only on a size it lacks still counts as measured", () => {
+    const ms = [{ pomCode: "CH", size: "XL", measured: 50 }, okMeas[1]!];
+    expect(recordResult(insp(), { ...input, measurements: ms }, poms, ctx("qc"))).toMatchObject({ ok: true, patch: { status: "passed" } });
+  });
+  it("all POMs measured is accepted", () => {
+    expect(recordResult(insp(), input, poms, ctx("qc"))).toMatchObject({ ok: true, patch: { status: "passed" } });
+  });
+  it("poms [] (mill/incoming) with no measurements is accepted", () => {
+    expect(recordResult(insp({ kind: "mill" }), { ...input, measurements: [] }, [], ctx("qc"))).toMatchObject({ ok: true, patch: { status: "passed" } });
+    expect(recordResult(insp({ kind: "incoming" }), { ...input, measurements: [], defects: [d("major", 3)], outcome: "send-back" }, [], ctx("qc")))
+      .toMatchObject({ ok: true, patch: { status: "failed" } });
+  });
+  it("missing-measurement check sits after evidence and photo checks", () => {
+    expect(recordResult(insp(), { ...input, measurements: [], evidence: [] }, poms, ctx("qc"))).toMatchObject({ error: expect.stringMatching(/evidence/) });
+    expect(recordResult(insp(), { ...input, measurements: [], defects: [d("major", 1, false)] }, poms, ctx("qc"))).toMatchObject({ error: expect.stringMatching(/photo/) });
+  });
+  it("missing-measurement check sits before the unknown-POM check", () => {
+    expect(recordResult(insp(), { ...input, measurements: [{ pomCode: "ZZ", size: "M", measured: 1 }] }, poms, ctx("qc")))
+      .toEqual({ ok: false, error: "Measure Chest (CH)." });
   });
   it("outcome on a pass is refused for both values", () => {
     expect(rec([], { outcome: "rework" }).ok).toBe(false);

@@ -190,7 +190,9 @@ export function recordResult(
   if (input.measurements.some((m) => !Number.isFinite(m.measured))) return { ok: false, error: "Every measurement needs a number." };
   if (input.evidence.length < 1) return { ok: false, error: "Attach at least one photo or document as evidence." };
   if (input.defects.some((d) => d.class !== "minor" && !d.photo)) return { ok: false, error: "Every major or critical defect needs a photo." };
-
+  for (const pom of poms) {
+    if (!input.measurements.some((m) => m.pomCode === pom.code)) return { ok: false, error: `Measure ${pom.name} (${pom.code}).` };
+  }
   for (const m of input.measurements) {
     if (!poms.some((p) => p.code === m.pomCode)) return { ok: false, error: `Measurement ${m.pomCode} is not on the tech pack.` };
   }

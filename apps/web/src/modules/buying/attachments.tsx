@@ -14,6 +14,21 @@ const readAsDataUrl = (file: File) =>
 
 const sizeText = (bytes: number) => (bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
+/** The stored entry for a picked file; `kept` is false when only its details fit the demo. */
+export async function fileToAttachment(file: File, by: string): Promise<{ entry: Attachment; kept: boolean }> {
+  const kept = keepsFile({ sizeBytes: file.size, type: file.type });
+  const entry: Attachment = {
+    id: crypto.randomUUID(),
+    name: file.name,
+    sizeBytes: file.size,
+    type: file.type,
+    ...(kept ? { dataUrl: await readAsDataUrl(file) } : {}),
+    addedBy: by,
+    addedAt: new Date().toISOString(),
+  };
+  return { entry, kept };
+}
+
 /** Files on a record. `canEdit` lets the user add and remove; otherwise the list is read-only. */
 export function Attachments({ items, canEdit, by, onChange }: { items: readonly Attachment[] | undefined; canEdit: boolean; by: string; onChange: (next: Attachment[]) => void | Promise<void> }) {
   const inputId = useId();
@@ -22,17 +37,8 @@ export function Attachments({ items, canEdit, by, onChange }: { items: readonly 
 
   const add = async (file: File | undefined) => {
     if (!file) return;
-    const keep = keepsFile({ sizeBytes: file.size, type: file.type });
-    setNote(keep ? "" : "Only the file details are kept in this demo");
-    const entry: Attachment = {
-      id: crypto.randomUUID(),
-      name: file.name,
-      sizeBytes: file.size,
-      type: file.type,
-      ...(keep ? { dataUrl: await readAsDataUrl(file) } : {}),
-      addedBy: by,
-      addedAt: new Date().toISOString(),
-    };
+    const { entry, kept } = await fileToAttachment(file, by);
+    setNote(kept ? "" : "Only the file details are kept in this demo");
     await save([...list, entry]);
   };
 

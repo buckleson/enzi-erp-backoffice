@@ -19,7 +19,8 @@ const insp = (over: Partial<Inspection> = {}): Inspection => ({
   productionOrderId: "po1", plannedOn: "2026-12-11", lotSize: 150, round: 1, status: "planned",
   defects: [], measurements: [], evidence: [], history: [], ...over,
 });
-const input = { defects: [], measurements: [], evidence: [att] };
+const okMeas = [{ pomCode: "CH", size: "M", measured: 50 }];
+const input = { defects: [], measurements: okMeas, evidence: [att] };
 
 describe("aqlPlan", () => {
   it("matches the pinned plans", () => {
@@ -65,7 +66,7 @@ describe("recordResult", () => {
     const bad = [m(53), m(53), m(53)];
     expect(recordResult(insp(), { ...input, measurements: bad, outcome: "send-back" }, poms, ctx("qc"))).toMatchObject({ ok: true, patch: { status: "failed" } });
     expect(recordResult(insp(), { ...input, measurements: [m(50.5)] }, poms, ctx("qc"))).toMatchObject({ ok: true, patch: { status: "passed" } });
-    expect(recordResult(insp(), { ...input, measurements: [{ pomCode: "ZZ", size: "M", measured: 1 }] }, poms, ctx("qc")).ok).toBe(false);
+    expect(recordResult(insp(), { ...input, measurements: [...okMeas, { pomCode: "ZZ", size: "M", measured: 1 }] }, poms, ctx("qc")).ok).toBe(false);
   });
   it("fails on any critical and wants a photo for major/critical", () => {
     const crit = { class: "critical" as const, description: "x", qty: 1, photo: att };

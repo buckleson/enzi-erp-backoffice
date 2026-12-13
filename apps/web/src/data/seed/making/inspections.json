@@ -1,0 +1,412 @@
+[
+  {
+    "id": "ins-000001",
+    "number": "INS-000001",
+    "kind": "final",
+    "locationId": "loc-kavya",
+    "productionOrderId": "prd-000002",
+    "plannedOn": "2026-12-10",
+    "lotSize": 800,
+    "round": 1,
+    "status": "passed",
+    "defects": [
+      {
+        "class": "minor",
+        "description": "Loose thread at hem",
+        "qty": 3
+      },
+      {
+        "class": "major",
+        "description": "Shade difference on one panel",
+        "qty": 1,
+        "photo": {
+          "id": "att-ins1-p1",
+          "name": "shade-panel.jpg",
+          "sizeBytes": 84000,
+          "type": "image/jpeg",
+          "addedBy": "Meera Iyer",
+          "addedAt": "2026-12-10T11:20:00.000Z"
+        }
+      }
+    ],
+    "measurements": [
+      {
+        "pomCode": "WST",
+        "size": "M",
+        "measured": 38.4
+      },
+      {
+        "pomCode": "HIP",
+        "size": "M",
+        "measured": 52
+      },
+      {
+        "pomCode": "RISE",
+        "size": "M",
+        "measured": 28.2
+      },
+      {
+        "pomCode": "INS",
+        "size": "M",
+        "measured": 74
+      },
+      {
+        "pomCode": "LO",
+        "size": "M",
+        "measured": 16
+      }
+    ],
+    "evidence": [
+      {
+        "id": "att-ins1-e1",
+        "name": "final-lot-800.jpg",
+        "sizeBytes": 84000,
+        "type": "image/jpeg",
+        "addedBy": "Meera Iyer",
+        "addedAt": "2026-12-10T11:25:00.000Z"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-12-05T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned the inspection."
+      },
+      {
+        "at": "2026-12-10T11:30:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer recorded the result: passed."
+      }
+    ]
+  },
+  {
+    "id": "ins-000002",
+    "number": "INS-000002",
+    "kind": "final",
+    "locationId": "loc-kavya",
+    "productionOrderId": "prd-000003",
+    "plannedOn": "2026-12-02",
+    "lotSize": 600,
+    "round": 1,
+    "status": "failed",
+    "outcome": "rework",
+    "defects": [
+      {
+        "class": "major",
+        "description": "Waistband stitching skipped",
+        "qty": 8,
+        "photo": {
+          "id": "att-ins2-p1",
+          "name": "waistband.jpg",
+          "sizeBytes": 84000,
+          "type": "image/jpeg",
+          "addedBy": "Meera Iyer",
+          "addedAt": "2026-12-02T12:05:00.000Z"
+        }
+      }
+    ],
+    "measurements": [
+      {
+        "pomCode": "WST",
+        "size": "M",
+        "measured": 38.4
+      },
+      {
+        "pomCode": "HIP",
+        "size": "M",
+        "measured": 52
+      },
+      {
+        "pomCode": "RISE",
+        "size": "M",
+        "measured": 28.2
+      },
+      {
+        "pomCode": "INS",
+        "size": "M",
+        "measured": 74
+      },
+      {
+        "pomCode": "LO",
+        "size": "M",
+        "measured": 16
+      }
+    ],
+    "evidence": [
+      {
+        "id": "att-ins2-e1",
+        "name": "final-lot-600-report.pdf",
+        "sizeBytes": 84000,
+        "type": "application/pdf",
+        "addedBy": "Meera Iyer",
+        "addedAt": "2026-12-02T12:10:00.000Z"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-11-28T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned the inspection."
+      },
+      {
+        "at": "2026-12-02T12:15:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer recorded the result: failed, rework."
+      }
+    ]
+  },
+  {
+    "id": "ins-000003",
+    "number": "INS-000003",
+    "kind": "final",
+    "locationId": "loc-kavya",
+    "productionOrderId": "prd-000003",
+    "plannedOn": "2026-12-09",
+    "lotSize": 600,
+    "round": 2,
+    "previousId": "ins-000002",
+    "status": "passed",
+    "defects": [
+      {
+        "class": "minor",
+        "description": "Loose thread at pocket",
+        "qty": 2
+      }
+    ],
+    "measurements": [
+      {
+        "pomCode": "WST",
+        "size": "M",
+        "measured": 38.4
+      },
+      {
+        "pomCode": "HIP",
+        "size": "M",
+        "measured": 52
+      },
+      {
+        "pomCode": "RISE",
+        "size": "M",
+        "measured": 28.2
+      },
+      {
+        "pomCode": "INS",
+        "size": "M",
+        "measured": 74
+      },
+      {
+        "pomCode": "LO",
+        "size": "M",
+        "measured": 16
+      }
+    ],
+    "evidence": [
+      {
+        "id": "att-ins3-e1",
+        "name": "reworked-lot.jpg",
+        "sizeBytes": 84000,
+        "type": "image/jpeg",
+        "addedBy": "Meera Iyer",
+        "addedAt": "2026-12-09T10:40:00.000Z"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-12-03T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned round 2."
+      },
+      {
+        "at": "2026-12-09T10:45:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer recorded the result: passed."
+      }
+    ]
+  },
+  {
+    "id": "ins-000004",
+    "number": "INS-000004",
+    "kind": "inline",
+    "locationId": "loc-kavya",
+    "productionOrderId": "prd-000001",
+    "plannedOn": "2026-12-11",
+    "lotSize": 300,
+    "round": 1,
+    "status": "failed",
+    "outcome": "rework",
+    "defects": [
+      {
+        "class": "critical",
+        "description": "Broken needle fragment found in a garment",
+        "qty": 1,
+        "photo": {
+          "id": "att-ins4-p1",
+          "name": "needle.jpg",
+          "sizeBytes": 84000,
+          "type": "image/jpeg",
+          "addedBy": "Meera Iyer",
+          "addedAt": "2026-12-11T13:05:00.000Z"
+        }
+      }
+    ],
+    "measurements": [
+      {
+        "pomCode": "CH",
+        "size": "M",
+        "measured": 52.3
+      },
+      {
+        "pomCode": "LEN",
+        "size": "M",
+        "measured": 70
+      },
+      {
+        "pomCode": "SLV",
+        "size": "M",
+        "measured": 21
+      },
+      {
+        "pomCode": "SH",
+        "size": "M",
+        "measured": 44
+      },
+      {
+        "pomCode": "NK",
+        "size": "M",
+        "measured": 18
+      }
+    ],
+    "evidence": [
+      {
+        "id": "att-ins4-e1",
+        "name": "inline-check.jpg",
+        "sizeBytes": 84000,
+        "type": "image/jpeg",
+        "addedBy": "Meera Iyer",
+        "addedAt": "2026-12-11T13:10:00.000Z"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-12-09T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned the inspection."
+      },
+      {
+        "at": "2026-12-11T13:15:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer recorded the result: failed, rework."
+      }
+    ]
+  },
+  {
+    "id": "ins-000005",
+    "number": "INS-000005",
+    "kind": "inline",
+    "locationId": "loc-kavya",
+    "productionOrderId": "prd-000001",
+    "plannedOn": "2026-12-15",
+    "lotSize": 300,
+    "round": 2,
+    "previousId": "ins-000004",
+    "status": "planned",
+    "defects": [],
+    "measurements": [],
+    "evidence": [],
+    "history": [
+      {
+        "at": "2026-12-12T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned round 2."
+      }
+    ]
+  },
+  {
+    "id": "ins-000006",
+    "number": "INS-000006",
+    "kind": "final",
+    "locationId": "loc-lanka",
+    "productionOrderId": "prd-000004",
+    "plannedOn": "2026-11-09",
+    "lotSize": 400,
+    "round": 1,
+    "status": "passed",
+    "defects": [
+      {
+        "class": "minor",
+        "description": "Uneven hem",
+        "qty": 2
+      }
+    ],
+    "measurements": [
+      {
+        "pomCode": "CH",
+        "size": "M",
+        "measured": 52.3
+      },
+      {
+        "pomCode": "LEN",
+        "size": "M",
+        "measured": 70
+      },
+      {
+        "pomCode": "SLV",
+        "size": "M",
+        "measured": 21
+      },
+      {
+        "pomCode": "SH",
+        "size": "M",
+        "measured": 44
+      },
+      {
+        "pomCode": "NK",
+        "size": "M",
+        "measured": 18
+      }
+    ],
+    "evidence": [
+      {
+        "id": "att-ins6-e1",
+        "name": "final-lot-400.jpg",
+        "sizeBytes": 84000,
+        "type": "image/jpeg",
+        "addedBy": "Meera Iyer",
+        "addedAt": "2026-11-09T11:00:00.000Z"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-11-04T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned the inspection."
+      },
+      {
+        "at": "2026-11-09T11:05:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer recorded the result: passed."
+      }
+    ]
+  },
+  {
+    "id": "ins-000007",
+    "number": "INS-000007",
+    "kind": "mill",
+    "locationId": "loc-shree",
+    "poId": "po-in-000214",
+    "plannedOn": "2026-12-11",
+    "lotSize": 1500,
+    "round": 1,
+    "status": "planned",
+    "defects": [],
+    "measurements": [],
+    "evidence": [],
+    "history": [
+      {
+        "at": "2026-12-08T09:00:00.000Z",
+        "by": "Meera Iyer",
+        "text": "Meera Iyer planned the inspection."
+      }
+    ]
+  }
+]
