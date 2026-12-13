@@ -17,7 +17,7 @@ Raw text: `G:\enzi-erp-backoffice\sources\benchmark\census-raw\production\` (URL
 
 ## 1. Per product: module -> sub-modules (names as the product uses them)
 
-Video transcripts: none reached (see section 5). No video timestamps are available; every claim below comes from a page.
+Video transcripts: none reached after a second attempt on 2026-12-13 (see section 5). No video timestamps are available; every claim below comes from a page, so no row is marked (V).
 
 ### 1. Ginesys One (GIN) - page, plus earlier research
 Sources: [G1] `sources/ginesys/features.md` section 5; [G2] https://ginesysone.atlassian.net/wiki/spaces/PUB/pages/28842227/Production (index only); [G3] https://www.ginesys.in/blog/tracking-the-stages-in-your-production-is-now-at-your-fingertips; [G4] https://www.ginesys.in/ home page.
@@ -284,7 +284,9 @@ Techpacker: https://techpacker.com/features (read, too thin to use)
 Earlier pages reused (see `docs/benchmark/production.md` section 6): O1-O7, S1-S2, N1, D1-D5, A1-A5, G.
 
 ### Not reached or blocked
-- All YouTube transcripts. `agent-reach youtube subtitle` returned RATE_LIMITED (about 55 minute wait, same error for search). Direct caption download returned empty. Result: 0 of 6-10 videos read. Candidate video list with IDs is in `census-raw\production\youtube-candidates.md` (21 videos: WFX x3, Centric x1, BlueCherry x2, SAP x2, ERPNext x1, D365 x2, Odoo x4, garment ERP demos x4). To finish: rerun transcripts after the rate limit clears.
+- All YouTube transcripts, second attempt 2026-12-13: 0 of 21 videos read. `youtube-transcript-api` 1.2.4 was already installed (nothing new installed). Results: IpBlocked for 16 videos (YouTube blocks this IP); TranscriptsDisabled for 2 (NZQAZE37jdY BlueCherry CGS, ZcTrW8jMmFE C-edge); NoTranscriptFound in English for 2 (dB1MWloO7_g WFX ERP training, O2DBcberucw ERPNext Work Order). `agent-reach youtube subtitle` returned RATE_LIMITED (HTTP 429) again; per its hint no other backend was tried to get around it. `r.jina.ai` on a watch page returns only the YouTube page shell (401). `yt-dlp` is not installed, so no replacement-video search was done. No video claims, timestamps or (V) marks were added; the union list and gaps in sections 2 to 4 are unchanged.
+- To finish the video pass: run from a different network or after the rate limit clears, or the user supplies transcripts. Candidate list with IDs: `census-raw\production\youtube-candidates.md` (21 videos: WFX x3, Centric x1, BlueCherry x2, SAP x2, ERPNext x1, D365 x2, Odoo x4, garment ERP demos x4, others). Value expected is low: the pages already name the sub-modules; videos would mostly confirm screens.
+- Centric and SAP "thin" docs, retried 2026-12-13: guessed Centric product URLs (/product-design-development, /centric-plm-for-fashion) and a guessed SAP Help Portal URL all return Page Not Found. Both stay thin; ask the user for a Centric or SAP demo or deck if tech pack, POM, grading and SAP production-order detail matter.
 - Firecrawl keyless: refused (VPN/proxy IP needs API key). Used plain `curl` and `r.jina.ai` instead.
 - `agent-reach web` search and read: RATE_LIMITED.
 - Ginesys help (Atlassian Confluence): login wall, only earlier saved index read. Ginesys production page `/products/production-management`: 404.
