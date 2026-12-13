@@ -31,6 +31,7 @@ import { formatDate, formatINR, formatMoney, formatQty } from "@enzi/ui";
 import { recordHref, compareHref } from "@/src/shell/links";
 import { sellingItems, type SellingData } from "./selling-items";
 import { warehouseItems, type WarehouseData } from "./warehouse-items";
+import { makingItems, type MakingData } from "./making-items";
 
 /** The mutations the Today card can run in place; anything else is a link to the record. */
 export type ActionId = "accept-short" | "approve-requisition" | "approve-sample";
@@ -81,7 +82,7 @@ export interface Person {
   status?: "active" | "inactive";
 }
 
-export interface AttentionData extends SellingData, WarehouseData {
+export interface AttentionData extends SellingData, WarehouseData, MakingData {
   pos: PurchaseOrder[];
   rfqs: Rfq[];
   samples: Sample[];
@@ -655,6 +656,7 @@ export function buildAttention(d: AttentionData, user: Person, today: string = l
     ...receiptClaimItems(d, today),
     ...sellingItems(d, today),
     ...warehouseItems(d, today),
+    ...makingItems(d, today),
     ...(d.invoiceItems ?? []),
   ].sort((a, b) => a.dueAt.localeCompare(b.dueAt) || SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || a.id.localeCompare(b.id));
 }

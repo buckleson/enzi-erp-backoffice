@@ -54,6 +54,8 @@ describe("TodayScreen", () => {
   });
 
   it("someone with nothing waiting is told so", async () => {
+    // Meera (QC) owns the seeded re-inspection; with no inspections she has nothing.
+    localStorage.setItem("enzi:v1:inspections", "[]");
     as("usr-meera");
     expect(await screen.findByRole("heading", { level: 1, name: "Good afternoon, Meera" })).toBeInTheDocument();
     expect(screen.getAllByText(/Nothing needs you right now/).length).toBeGreaterThan(0);

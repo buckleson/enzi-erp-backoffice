@@ -21,6 +21,9 @@ import { shipmentHooks } from "@/src/modules/selling/shipments/repo";
 import { sessionHooks } from "@/src/modules/selling/till/data";
 import { arrivalHooks } from "@/src/modules/warehouse/arrivals/data";
 import { pickShortHooks } from "@/src/modules/warehouse/pick-shorts/data";
+import { techPackHooks } from "@/src/modules/making/tech-packs/data";
+import { productionOrderHooks } from "@/src/modules/making/production-orders/data";
+import { inspectionHooks } from "@/src/modules/making/inspections/data";
 import { skuLabel } from "@/src/modules/stock/styles/data";
 import { useSession } from "@/src/data/session";
 import { useMemo } from "react";
@@ -49,11 +52,14 @@ export function useAttention(): { loading: boolean; all: Attention[]; mine: Atte
   const sessions = sessionHooks.useList(ALL_ROWS);
   const arrivals = arrivalHooks.useList(ALL_ROWS);
   const pickShorts = pickShortHooks.useList(ALL_ROWS);
+  const techPacks = techPackHooks.useList(ALL_ROWS);
+  const productionOrders = productionOrderHooks.useList(ALL_ROWS);
+  const inspections = inspectionHooks.useList(ALL_ROWS);
   const contractItems = useContractAttention();
   const m = useMasters();
   const warehouse = m.locations.find((l) => l.kind === "warehouse" && (l.bins?.length ?? 0) > 0);
 
-  const loading = [pos, rfqs, samples, requisitions, returns, invoices, counts, transfers, movements, styles, receipts, orders, shipments, reviews, customers, sessions, arrivals, pickShorts].some((q) => q.isPending) || m.loading;
+  const loading = [pos, rfqs, samples, requisitions, returns, invoices, counts, transfers, movements, styles, receipts, orders, shipments, reviews, customers, sessions, arrivals, pickShorts, techPacks, productionOrders, inspections].some((q) => q.isPending) || m.loading;
   const all = useMemo(
     () =>
       buildAttention(
@@ -85,6 +91,9 @@ export function useAttention(): { loading: boolean; all: Attention[]; mine: Atte
           warehouse: warehouse && { id: warehouse.id, name: warehouse.name },
           binZone: (locationId, binId) => m.location(locationId)?.bins?.find((b) => b.code === binId)?.zone,
           skuName: (id) => skuLabel(id, styles.data?.items ?? []),
+          techPacks: techPacks.data?.items ?? [],
+          productionOrders: productionOrders.data?.items ?? [],
+          inspections: inspections.data?.items ?? [],
           contractItems,
           users,
           supplierName: (id) => m.supplier(id)?.name ?? "the supplier",
@@ -97,7 +106,7 @@ export function useAttention(): { loading: boolean; all: Attention[]; mine: Atte
       ),
     // m is rebuilt each render; its lists change identity only when data does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pos.data, rfqs.data, samples.data, requisitions.data, returns.data, invoices.data, counts.data, transfers.data, movements.data, styles.data, levels.data, receipts.data, orders.data, shipments.data, reviews.data, customers.data, sessions.data, arrivals.data, pickShorts.data, contractItems, users, user, m.suppliers, m.materials, m.locations],
+    [pos.data, rfqs.data, samples.data, requisitions.data, returns.data, invoices.data, counts.data, transfers.data, movements.data, styles.data, levels.data, receipts.data, orders.data, shipments.data, reviews.data, customers.data, sessions.data, arrivals.data, pickShorts.data, techPacks.data, productionOrders.data, inspections.data, contractItems, users, user, m.suppliers, m.materials, m.locations],
   );
   const mine = useMemo(() => itemsFor(all, user), [all, user]);
   return { loading, all, mine, user, users };

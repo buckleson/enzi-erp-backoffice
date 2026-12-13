@@ -107,6 +107,8 @@ describe("Sidebar", () => {
   });
 
   it("the Today badge follows the user: someone with nothing waiting has none", async () => {
+    // Meera (QC) owns the seeded re-inspection; with no inspections she has nothing.
+    localStorage.setItem("enzi:v1:inspections", "[]");
     localStorage.setItem("enzi:v1:session", "usr-meera");
     at("/stock");
     await new Promise((r) => setTimeout(r, 300));
