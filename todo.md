@@ -231,7 +231,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - Plan Phase 5 tasks (planner; census top-up blocked — pages only) [x]
 - S5.1 Making access, nav, links, attention kinds, domain export (A) 331b5a1 [x]
 - S5.2 Tech pack domain (A) b9d0fed [x]
-- S5.3 Cost sheet domain (A) (developing) [.]
+- S5.3 Cost sheet domain (A) bc07062 [x]
 - S5.4 Materials in the ledger (B) fcf0954 [x]
 - S5.5 Sample stage and tech-pack version (A) (testing) [.]
 - S5.6 Production order domain (C) 5894f79 [x]
