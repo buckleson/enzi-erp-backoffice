@@ -97,9 +97,10 @@ describe("Warehouse in the menu, by role (AC 1)", () => {
     expect(menu().querySelector('a[href^="/warehouse/"]')).toBeNull();
   });
 
-  it("the auditor sees Warehouse between Stock and Selling, and still not Making", () => {
+  // S5.1 (ADR-044): the auditor now also reads Making, which sits between Warehouse and Selling.
+  it("the auditor sees Warehouse between Stock and Making, then Selling", () => {
     sidebarAs("auditor");
-    expect(topLinks()).toEqual(["Today", "Needs attention", "Buying", "Stock", "Warehouse", "Selling", "Money", "Reports", "Settings"]);
+    expect(topLinks()).toEqual(["Today", "Needs attention", "Buying", "Stock", "Warehouse", "Making", "Selling", "Money", "Reports", "Settings"]);
   });
 
   it.each(["qc", "warehouse"] as const)("%s keeps the Operations group with Warehouse in it", (role) => {

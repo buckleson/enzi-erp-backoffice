@@ -10,6 +10,7 @@
     "./sales/*": "./src/sales/*.ts",
     "./warehouse/*": "./src/warehouse/*.ts",
     "./stock/*": "./src/stock/*.ts",
+    "./production/*": "./src/production/*.ts",
     "./activity": "./src/activity.ts",
     "./dates": "./src/dates.ts",
     "./access": "./src/access.ts"

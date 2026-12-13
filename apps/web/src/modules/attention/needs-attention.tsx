@@ -43,6 +43,10 @@ const KIND_LABEL: Record<(typeof ATTENTION_KINDS)[number], string> = {
   "pick-short": "Pick shorts to count",
   "putaway-waiting": "Waiting for a bin",
   "arrival-documents-missing": "Arrival documents missing",
+  "techpack-awaiting": "Tech packs to approve",
+  "production-late": "Production running late",
+  "inspection-due": "Inspections due",
+  "reinspection-needed": "Re-inspections needed",
 };
 const SEVERITY_LABEL = { critical: "Urgent", warning: "Soon", info: "Routine" } as const;
 

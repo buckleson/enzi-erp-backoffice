@@ -56,11 +56,12 @@ describe("the auditor is read-only in Warehouse (AC 1: no new actions)", () => {
     expect(ACTIONS.filter((a) => can(as("auditor"), a.key)).map((a) => a.key).sort()).toEqual(["attention.seeAll", "audit.view"]);
   });
 
-  it("the auditor's areas are the old ones plus warehouse, still not making", () => {
+  // S5.1 (ADR-044): the auditor now reads Making too, read-only.
+  it("the auditor's areas are the old ones plus warehouse and (since S5.1) making", () => {
     expect(AREAS.filter((a) => canSee(as("auditor"), a.id)).map((a) => a.id).sort()).toEqual(
-      ["attention", "buying", "money", "reports", "selling", "settings", "stock", "today", "warehouse"],
+      ["attention", "buying", "making", "money", "reports", "selling", "settings", "stock", "today", "warehouse"],
     );
-    expect(canSee(as("auditor"), "making")).toBe(false);
+    expect(canSee(as("auditor"), "making")).toBe(true);
   });
 });
 

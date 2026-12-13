@@ -49,7 +49,6 @@ describe("AreaGuard", () => {
     ["usr-rajesh", "/making", "Making"],
     ["usr-rajesh", "/reports", "Reports"],
     ["usr-kabir", "/selling", "Selling"],
-    ["usr-anil", "/making", "Making"],
     ["usr-farah", "/warehouse", "Warehouse"],
     ["usr-meera", "/money", "Money"],
   ])("%s opening %s sees the access page for %s, with a link to Today", (id, path, label) => {

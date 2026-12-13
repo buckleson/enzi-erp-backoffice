@@ -104,7 +104,19 @@ export const nav: NavItem[] = [
       { label: "Reports", href: "/warehouse/reports" },
     ],
   },
-  { label: "Making", href: "/making", area: "making", icon: Shirt, group: "operations" },
+  {
+    label: "Making",
+    href: "/making",
+    area: "making",
+    icon: Shirt,
+    group: "operations",
+    children: [
+      { label: "Production", href: "/making" },
+      { label: "Tech packs", href: "/making/tech-packs" },
+      { label: "Inspections", href: "/making/inspections" },
+      { label: "Factory scorecard", href: "/making/factories" },
+    ],
+  },
   {
     label: "Selling",
     href: "/selling",

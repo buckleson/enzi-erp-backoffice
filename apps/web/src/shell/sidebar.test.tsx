@@ -49,12 +49,11 @@ describe("Sidebar", () => {
     await waitFor(() => expect(localStorage.getItem(SESSION_KEY)).toBeNull());
   });
 
-  it("an auditor sees Today, Needs attention, Buying, Stock, Warehouse, Selling, Money, Reports and Settings only", () => {
+  it("an auditor sees Today, Needs attention, Buying, Stock, Warehouse, Making, Selling, Money, Reports and Settings only", () => {
     localStorage.setItem(SESSION_KEY, "usr-anil");
     at("/today");
     const names = screen.getAllByRole("link").map((a) => a.textContent?.replace(/\d+$/, ""));
-    expect(names).toEqual(["Today", "Needs attention", "Buying", "Stock", "Warehouse", "Selling", "Money", "Reports", "Settings"]);
-    expect(screen.queryByText("Making")).toBeNull();
+    expect(names).toEqual(["Today", "Needs attention", "Buying", "Stock", "Warehouse", "Making", "Selling", "Money", "Reports", "Settings"]);
   });
 
   it("a designer does not see Money or Reports; the group label goes with its last item", () => {
@@ -124,11 +123,11 @@ describe("Sidebar", () => {
     },
   );
 
-  it("marks the item for a child path under it (/making/123)", () => {
-    at("/making/123");
+  it("marks the child for a page under Making (/making/tech-packs)", () => {
+    at("/making/tech-packs");
     const cur = current();
     expect(cur).toHaveLength(1);
-    expect(cur[0]).toHaveAttribute("href", "/making");
+    expect(cur[0]).toHaveAttribute("href", "/making/tech-packs");
   });
 
   it("marks the Stock child for its own page (/stock/styles)", () => {
