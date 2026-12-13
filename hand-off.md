@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-13 — Wave G approved; Phase 5 Production and Quality planned (ADR-044..051), wave 1 starting
+**Updated:** 2026-12-13 — Phase 5 in progress (S5.1–S5.11 merged, S5.12 + S5.13 developing)
 
 ## State
 - Modules done and approved on main: **Buying** (v1, v2) and **Inventory/Stock** (approved 2026-12-11). Demo: https://vjk7989.github.io/enzi-erp-backoffice/
@@ -9,7 +9,10 @@
 - Last green gate (search, 2026-12-11): web 6,025 · domain 5,173 · ui 372 unit tests; 75 e2e; 2 pages.
 
 ## In flight
-- Wave G approved 2026-12-13 (gh-pages f22fb77). Phase 5 plan in docs/plan.md "Phase 5 — Production and Quality" (S5.1–S5.20, waves for 3 devs, shared-file owners). Wave 1: S5.1 (A) and S5.4 (B) in flight; S5.6 (C) after S5.1 merges.
+- Wave G approved 2026-12-13 (gh-pages f22fb77). Phase 5 plan in docs/plan.md "Phase 5 — Production and Quality".
+- Merged on main: S5.1–S5.11, S5.7a (AQL rows fixed from ENZI-ERP-V1 table), S5.7b (inspection judgement ported), S5.21 (colour-specific BOM), domain parts of S5.15 close-out and S5.16 scorecard. Developing: S5.12 (production order detail, worktree p5-12-po-detail) and S5.13 (inspection screens, p5-13-inspections). Then S5.14 gate, S5.15/S5.16 screens, S5.17 attention, S5.18 search, S5.19 e2e, S5.20 publish.
+- ENZI-ERP-V1 (user's own repo, ADR-052 + addenda): review in docs/benchmark/census/enzi-erp-v1-review.md; logic may be ported; ran locally under Kiri (Docker Desktop engine broken by stale socket files); 32 screenshots in sources/benchmark/enzi-erp-v1-screens/ (gitignored). Its Postgres+S3 containers still run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri, Kiri bin at %LOCALAPPDATA%\Kiri\bin). Clone + restart scripts in the session scratchpad.
+- User decisions today: keep typing a SKU at the till; till/invoice rules unchanged (ADR-052 addendum 2).
 - Production census video top-up blocked (YouTube IP block + agent-reach 429); plan relies on pages (census §5).
 - Last green gate (g21-e2e): web 9,364 · domain 6,534 · ui 411 unit (4 load timeouts pass in isolation); 117 e2e; 2 pages.
 
