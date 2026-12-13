@@ -1,5 +1,8 @@
 import type { Location, Material, Supplier, UserRole } from "@enzi/domain";
 import { canSee } from "@enzi/domain/access";
+import type { Inspection } from "@enzi/domain/production/inspection";
+import type { ProductionOrder } from "@enzi/domain/production/order";
+import type { TechPack } from "@enzi/domain/production/tech-pack";
 import type { PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
 import type { Rfq } from "@enzi/domain/procurement/quote-request";
 import type { Requisition } from "@enzi/domain/procurement/requisition";
@@ -35,6 +38,9 @@ export interface SearchData {
   manifests?: Manifest[];
   locations?: Location[];
   movements?: Movement[];
+  techPacks?: TechPack[];
+  productionOrders?: ProductionOrder[];
+  inspections?: Inspection[];
 }
 
 export interface SearchResult {
@@ -62,7 +68,8 @@ export function searchAll(d: SearchData, query: string, user: { role: UserRole; 
   const stock = canSee(user, "stock");
   const selling = canSee(user, "selling");
   const warehouse = canSee(user, "warehouse");
-  if (!buying && !stock && !selling && !warehouse) return [];
+  const making = canSee(user, "making");
+  if (!buying && !stock && !selling && !warehouse && !making) return [];
   const supplier = (id: string) => d.suppliers.find((s) => s.id === id)?.name ?? "";
   const material = (id: string) => materialText(d.materials.find((m) => m.id === id));
 
@@ -150,6 +157,20 @@ export function searchAll(d: SearchData, query: string, user: { role: UserRole; 
       .slice(0, PER_GROUP)
       .map(({ l, b }) => ({ id: `bin-${l.id}-${b.code}`, group: "Bins", label: b.code, sub: `${l.name} · ${binContents(l.id, b.code)}`, href: recordHref("locations", l.id) })),
   ];
-  const groups = [...(buying ? buyingGroups : []), ...(stock ? stockGroups : []), ...(selling ? sellingGroups : []), ...(warehouse ? warehouseGroups : [])];
+  const style = (id: string) => styles.find((st) => st.id === id);
+  const sentence = (s: string) => { const t = s.replace(/-/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const placeName = (id: string) => d.locations?.find((l) => l.id === id)?.name ?? "Unknown place";
+  const makingGroups: SearchResult[][] = [
+    (d.techPacks ?? [])
+      .filter((t) => matches(needle, t.number, style(t.styleId)?.name, style(t.styleId)?.code))
+      .sort((a, b) => b.number.localeCompare(a.number))
+      .map((t) => ({ id: `tp-${t.id}`, group: "Tech packs", label: t.number, sub: [style(t.styleId)?.name, `v${t.version}`].filter(Boolean).join(" ") + ` · ${sentence(t.status)}`, href: recordHref("tech-packs", t.id) })),
+    (d.productionOrders ?? [])
+      .filter((o) => matches(needle, o.number, style(o.styleId)?.name, style(o.styleId)?.code))
+      .sort((a, b) => b.number.localeCompare(a.number))
+      .map((o) => ({ id: `prd-${o.id}`, group: "Production orders", label: o.number, sub: `${style(o.styleId)?.name ?? ""} · ${sentence(o.status)}`, href: recordHref("production-orders", o.id) })),
+    byNumber(d.inspections).map((i) => ({ id: `ins-${i.id}`, group: "Inspections", label: i.number, sub: `${sentence(i.kind)} · ${placeName(i.locationId)}`, href: recordHref("inspections", i.id) })),
+  ];
+  const groups = [...(buying ? buyingGroups : []), ...(stock ? stockGroups : []), ...(selling ? sellingGroups : []), ...(warehouse ? warehouseGroups : []), ...(making ? makingGroups : [])];
   return groups.flatMap((g) => g.slice(0, PER_GROUP));
 }

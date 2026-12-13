@@ -25,6 +25,10 @@ import { ALL as ALL_ORDERS, orderHooks } from "@/src/modules/selling/orders/data
 import { ALL as ALL_SALES, saleHooks } from "@/src/modules/selling/till/data";
 import { useCreditNotes, useTaxInvoices } from "@/src/modules/selling/tax-invoices/data";
 
+import { inspectionHooks } from "@/src/modules/making/inspections/data";
+import { productionOrderHooks } from "@/src/modules/making/production-orders/data";
+import { techPackHooks } from "@/src/modules/making/tech-packs/data";
+
 import { searchAll } from "./search";
 
 const DEBOUNCE_MS = 200;
@@ -58,6 +62,9 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
   const batches = transferBatchHooks.useList(ALL_ROWS);
   const manifests = manifestHooks.useList(ALL_ROWS);
   const movements = useMovements();
+  const techPacks = techPackHooks.useList(ALL_STYLES);
+  const productionOrders = productionOrderHooks.useList(ALL_STYLES);
+  const inspections = inspectionHooks.useList(ALL_STYLES);
   const m = useMasters();
 
   useEffect(() => {
@@ -93,6 +100,9 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
     manifests: manifests.data?.items ?? [],
     locations: m.locations,
     movements: movements.data ?? [],
+    techPacks: techPacks.data?.items ?? [],
+    productionOrders: productionOrders.data?.items ?? [],
+    inspections: inspections.data?.items ?? [],
   };
   const results = searchAll(searchData, query, user ?? null);
   const showing = open && text.trim() !== "";
