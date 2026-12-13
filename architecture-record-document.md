@@ -291,3 +291,6 @@ The user said the repo is theirs ("built by me so you can if you want"), so its 
 
 #### ADR-049 addendum 1 — AQL 4.0 small-lot rows corrected (2026-12-13)
 Cross-checked against the user's own ENZI-ERP-V1 `scqc.aql_table` (ISO 2859-1 Table 1 × Table II-A, arrows resolved). General level II, AQL 4.0: code letters A, B, C (lots 2–25) → n 3, Ac 0/Re 1; D, E (lots 26–90) → n 13, Ac 1/Re 2; F 20 2/3 … M 315 21/22; N, P, Q → 315 21/22. The earlier rows (A–D → n 5, 0/1) were wrong.
+
+#### ADR-052 addendum 2 — till and invoice rules reviewed against ENZI-ERP-V1 (2026-12-13)
+Kept as approved: no offline billing (answer 8.4), refunds as store credit only (9.6), our invoice number format `<state>-<series>-<FY>-<seq>` (16 characters, per GSTIN × FY × series; adviser confirms, 8.6). The user chose to keep typing a SKU code at the till allowed (scan or type + Enter), not ENZI-ERP-V1's scan-only rule.
