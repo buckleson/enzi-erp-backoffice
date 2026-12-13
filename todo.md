@@ -234,7 +234,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.3 Cost sheet domain (A) [ ]
 - S5.4 Materials in the ledger (B) fcf0954 [x]
 - S5.5 Sample stage and tech-pack version (A) (developing) [.]
-- S5.6 Production order domain (C) (developing) [.]
+- S5.6 Production order domain (C) 5894f79 [x]
 - S5.7 Inspection domain with AQL (B) (developing) [.]
 - S5.8 Tech pack screens (A) [ ]
 - S5.9 Cost sheet tab and style link (A) [ ]
