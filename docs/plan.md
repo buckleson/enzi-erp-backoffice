@@ -647,3 +647,121 @@ morning numbers founder + auditor; scheduled reports fixed; audit top-level fiel
 
 ### Out of scope (YAGNI)
 Real WhatsApp/email/UPI gateways; editable schedules; promotion stacking; a case attention kind; nested audit diffs; supplier portal; supplier reminders; landed cost, TDS, GST on penalties (Phase 6).
+
+## Phase 5 — Production and Quality ("Making")
+Planned 2026-12-13 (lean-planner) from docs/benchmark/census/production.md P1 gaps; user decisions ADR-036 addendum 1 (no cutting). ADR-044..051.
+Done = every P1 flow works on seed data; cutting is not tracked; nothing from a factory enters stock without a passed final inspection (4.6); edge tests + e2e green; Pages republished; user approves.
+"+ std" = `pnpm --filter web lint && pnpm turbo run typecheck --concurrency=1`. "+ dstd" = `pnpm --filter @enzi/domain lint && pnpm turbo run typecheck --concurrency=1`. Thin route files under `app/` and the developer's own `*.test.*` files do not count toward the 5-file limit. Developers never edit `*.edge.test.*`.
+
+### Principles
+- **Build on Buying.** The work order stays a job-work PO (ADR-033): money, approvals, components, material issue, receipts, late reason, penalty (ADR-041). The new **production order** is a companion record for one job-work PO line: size ratio, fabric supplier, T&A dates, stage reports, close-out.
+- **Development lives in Making; samples stay in Buying.** Tech pack versioned per style. Sample gets `stage` + `techPackVersion`; style reached via the sample's garment material (`Material.styleCode/colourCode`).
+- **Materials join the stock ledger** (closes the "fabric/trim not in ledger" follow-up). skuId = material id (`mat-…`); garment views build SKU lists from styles, so material rows never show there.
+- **ENZI staff key factory reports (4.5).** No shop floor, no cutting detail, no capacity planning.
+- **One gate:** a job-work garment receipt (desktop + handheld via `receipts/data.ts` `postNow`) needs a passed final inspection.
+- **Audit is automatic** (ADR-043) for every new `createLocalRepository` store.
+
+### Domain model (`packages/domain/src/production/`, exported `@enzi/domain/production/*`)
+- **TechPack** (one record per version, `TP-`): styleId, version, status draft → in-review → approved → superseded, constructionNotes, changeNote, poms `[{code,name,tolerance ±cm, values{size→cm}}]`, bom `[{materialId, qtyPerGarment, uom}]`, cmtRate + currency, targetCost?, attachments, history. One draft per style; approved is frozen; approving supersedes the previous. Designer edits/submits, founder approves or returns with a comment. `gradePom`, `measurementOk`.
+- **Cost sheet** computed: BOM qty × rate (preferred supplier's agreed rate, else newest price-list entry, else flagged), CMT → INR at latest FX; totals, gap to target and Style.cost, % of MRP.
+- **Sample** + `stage?: proto|fit|size-set|pp|top`, `techPackVersion?`. Bulk gate = approved `pp` sample at the pinned version.
+- **ProductionOrder** (`PRD-`): poId, poLineId, styleId, colourCode, techPackId+version, fabricBy enzi|factory|mixed, sizeRatio, plan {cut,stitch,finish,pack,final,exFactory}, reports (append-only `{stage,on,in,good,rejected,done?,note,by,at}`), stage late reasons, status planned → in-production → closed, closeOut?. Rules: good+rejected ≤ in; stage in ≤ previous stage good; cut in ≤ PO line qty × (1+tolerance); late = past due and not done; first report moves PO to in-production.
+- **Inspection** (`INS-`): kind mill|incoming|inline|final|warehouse, locationId, productionOrderId?/poId?, plannedOn, lotSize, round, previousId?, status planned → passed|failed, outcome rework|send-back, defects `[{class, description, qty, photo?}]`, measurements, evidence, by/at. ISO 2859-1 GII normal single; any critical fails; major and minor each vs AQL 4.0 Ac; out-of-tolerance measurement = 1 major. Re-inspection qc only (3.8).
+- **Ledger** + kind `consumption`. Issue = transfer-out/in pair (refType `work-order`) into the factory's location (`Supplier.locationId`), `ready`, owner = PO company. Fabric/trim receipts post `ready`. Close-out posts `consumption`; leftover stays at the factory.
+- **Scorecard per factory:** orders, on-time ex-factory % (reuse `supplierPerformance`), first-pass final %, defect rate (defects ÷ sampled), rework rate, stage rejection % (rejected ÷ cut in), average days late.
+
+### Sub-tasks (sonnet developers; test writer Opus; runner Haiku)
+**S5.1 Making access, nav, links, attention kinds, domain export (A, S).** Deps none. Files: packages/domain/src/access.ts, activity.ts, apps/web/src/shell/nav.ts, shell/links.ts, packages/domain/package.json.
+AC: 1. ADR-044 actions in the matrix; designer/qc descriptions mention tech packs/inspections; auditor joins `making` read-only. 2. Making nav: Production `/making`, Tech packs `/making/tech-packs`, Inspections `/making/inspections`, Factory scorecard `/making/factories` (placeholder until built). 3. `recordHref("tech-packs"|"production-orders"|"inspections", id)` → `/making/<kind>/view?id=`. 4. ATTENTION_KINDS + `techpack-awaiting`, `production-late`, `inspection-due`, `reinspection-needed`. 5. `@enzi/domain/production/*` resolves.
+Verify: `cd packages/domain && npx vitest run src/access src/activity && cd ../../apps/web && npx vitest run src/shell src/data/domain-subpaths "app/(console)/[...slug]" src/modules/settings` + std + dstd
+
+**S5.2 Tech pack domain (A, L).** Deps S5.1. File: new production/tech-pack.ts.
+AC: 1. Schema per model; version unique per style. 2. `submit` (techpack.edit), `approve` (founder; supersedes previous approved), `returnToDraft` (comment required); history line each. 3. `newVersion` copies latest approved (v+1, draft); refused while a draft/in-review exists. 4. `gradePom` fills sizes XS…XXL from base + increment; `measurementOk` |measured − spec| ≤ tolerance inclusive; unknown size fails. 5. Editing approved/superseded refused; BOM qty > 0; tolerance ≥ 0.
+Verify: `cd packages/domain && npx vitest run src/production/tech-pack` + dstd
+
+**S5.3 Cost sheet domain (A, M).** Deps S5.2. File: new production/costing.ts (reads price-list.ts, purchase-order.ts latestRateToInr).
+AC: 1. Per BOM line qty × rate: preferred supplier's agreed rate on the date, else newest entry, else "no rate" (excluded, flagged). 2. CMT → INR at latest FX; missing FX flagged. 3. Totals: materials, CMT, per garment, gap to target and Style.cost, % of MRP; paise rounding. 4. Empty BOM → CMT only.
+Verify: `cd packages/domain && npx vitest run src/production/costing` + dstd
+
+**S5.4 Materials in the ledger (B, M).** Deps none. Files: stock/ledger.ts, masters.ts, stock/receipt-stock.ts, procurement/work-order.ts, procurement/purchase-order.ts (comment).
+AC: 1. Kind `consumption` + `consumptionOut()` (negative, ready, refType production-order). 2. `SupplierSchema.locationId?`. 3. `receiptMovements` posts fabric/trim/packaging as `ready`, skuId = materialId, owner = PO company; garments unchanged; damaged never posts. 4. `issueMovements(po, lines, fromLocationId, factoryLocationId, by, at)` → transfer-out/in pairs refType work-order refId po.id; refuses missing factory location, same place, qty ≤ 0. 5. `validateMovementBatch` refuses issue > ready stock.
+Verify: `cd packages/domain && npx vitest run src/stock src/masters src/procurement/work-order` + dstd. Gotcha: list changed receipt-movement count tests for the test writer; don't edit them.
+
+**S5.5 Sample stage and tech-pack version (A, S).** Deps S5.1. Files: procurement/sample.ts, buying/samples/form.tsx, detail.tsx, list.tsx, seed/buying/samples.json.
+AC: 1. `stage`, `techPackVersion` optional; old records load. 2. New round keeps both. 3. `bulkSampleApproved(samples, garmentMaterialId, version)` true only for approved `pp` at that version. 4. Form/detail/list show stage. 5. Seed: approved PP v1 for mat-gar-pace-tee and mat-gar-drift-jogger; one `fit` waiting on the designer.
+Verify: `cd packages/domain && npx vitest run src/procurement/sample && cd ../../apps/web && npx vitest run src/modules/buying/samples src/data` + std + dstd
+
+**S5.6 Production order domain (C, L).** Deps S5.1 (takes plain `{id,version,status}` + `bulkSampleApproved: boolean`). File: new production/order.ts.
+AC: 1. `createProductionOrder` refuses with plain messages: non-job-work PO; draft/pending/cancelled/received/closed PO; line material not a style-linked garment; tech pack not approved; no bulk sample; second order for the same line. 2. `piecesFromRatio(parts,total)` largest remainder, exact sum, zero parts allowed; size outside style sizes refused. 3. `defaultPlan(exFactory)` ADR-048 offsets; `planProblems` refuses unreal/out-of-order dates. 4. `addStageReport` enforces stage rules; refused after stage done or order closed; returns `movePoToInProduction` hint on first report. 5. fabricBy enzi/mixed needs ≥1 PO component; factory none. 6. `lateStages(today)`, `recordStageLateReason` (late only, LATE_REASONS), `wipByStage`.
+Verify: `cd packages/domain && npx vitest run src/production/order` + dstd
+
+**S5.7 Inspection domain with AQL (B, L).** Deps S5.2. File: new production/inspection.ts.
+AC: 1. `aqlPlan(lotSize)` → code letter, n, AQL 4.0 Ac/Re; pinned: 150 → 20, 2/3; 500 → 50, 5/6; 1,000 → 80, 7/8; 2,000 → 125, 10/11; lot < n → 100 %; lot ≤ 0 refused. 2. `recordResult`: any critical fails; major > Ac fails; minor > Ac fails; out-of-tolerance = major. 3. Refused without ≥1 evidence, a major/critical without photo, or without `inspection.record`. 4. `newReinspection` only after failed + rework; round+1 recorded only by `inspection.reinspect` (founder refused). 5. `finalPassedQty(prdId, inspections)` = Σ lot sizes of passed finals, latest round per chain.
+Verify: `cd packages/domain && npx vitest run src/production/inspection` + dstd
+
+**S5.8 Tech pack screens (A, L).** Deps S5.2, S5.5. Files: new making/tech-packs/{data.ts,list.tsx,detail.tsx,form.tsx}, seed/making/tech-packs.json, routes.
+AC: 1. List grouped by style with status chips; detail tabs Spec/POM, BOM, Versions/history. 2. POM grid "Auto-grade"; BOM materials from Buying. 3. Submit/approve/return/new version only for the right action; approved read-only. 4. Detail lists the style's samples linked to /buying/samples. 5. Seed tp-pace-tee-v1 approved, -v2 draft, tp-flex-jogger-v1 approved, tp-shift-hoodie-v1 in-review.
+Verify: `cd apps/web && npx vitest run src/modules/making/tech-packs src/data` + std
+
+**S5.9 Cost sheet tab and style link (A, M).** Deps S5.3, S5.8. Files: new making/tech-packs/cost-sheet.tsx, tech-packs/detail.tsx, stock/styles/style-detail.tsx.
+AC: 1. Tab: BOM lines with rate source, CMT, total, gap to target/style cost, % MRP. 2. Missing rate → warning row, excluded. 3. Style detail links to latest tech pack or "No tech pack yet".
+Verify: `cd apps/web && npx vitest run src/modules/making/tech-packs src/modules/stock/styles` + std
+
+**S5.10 Issue materials through the ledger (C, M).** Deps S5.4. Files: buying/purchase-orders/data.ts (`issueToFactory`, serial queue), po-detail.tsx (From = places with ready stock), seed/suppliers.json (locationId kavya, lanka, saigon, padma), new seed/stock/material-movements.json, stock/ledger/data.ts.
+AC: 1. Ledger first, then PO; ledger refusal writes nothing; double click writes once. 2. Supplier without locationId refused with a message. 3. Seed fabric/trim opening at Bhiwandi + transfer-in at loc-kavya matching issues on PO-IN-000223/224/225. 4. Stock overview, ready-to-sell, replenishment, ageing unchanged by material rows (test).
+Verify: `cd apps/web && npx vitest run src/modules/buying/purchase-orders src/modules/stock/ledger src/modules/stock/overview src/modules/stock/reports src/data` + std
+
+**S5.11 Production orders: data, list, create (C, L).** Deps S5.6, S5.8, S5.5. Files: new making/production-orders/{data.ts,list.tsx,form.tsx}, seed/making/production-orders.json, seed/buying/purchase-orders.json (one received+closed Lanka job-work PO), routes.
+AC: 1. /making shows WIP by stage per order; filters factory, late. 2. "Plan production" from a job-work PO line: size-ratio editor, fabricBy, T&A prefilled from ex-factory, pinned approved version, every refusal message. 3. `production.manage` only. 4. Seed prd-000001 (PO-IN-000224, cut done, stitch late), -2 (223, all done), -3 (225, all done), -4 (Lanka, closed); PO-IN-000222 unplanned.
+Verify: `cd apps/web && npx vitest run src/modules/making/production-orders src/data src/modules/buying/purchase-orders` + std
+
+**S5.12 Production order detail: stages, T&A, late (C, L).** Deps S5.11. Files: new production-orders/detail.tsx, stage-report-dialog.tsx, production-orders/data.ts, seed/buying/contracts.json (Kavya CMT 0.5 %/week cap 5 %).
+AC: 1. Stage table in/good/rejected/done/due with late flags. 2. Dialog enforces domain rules; first report moves PO to in-production (PO history). 3. "Record late reason" on a late stage; "Notify sourcing lead (demo)" one outbox row per day to the PO owner. 4. Late ex-factory links to the PO's late reason + penalty debit note. 5. Materials panel: required, issued, to issue; stock at the factory.
+Verify: `cd apps/web && npx vitest run src/modules/making/production-orders src/data/outbox src/modules/buying/contracts` + std
+
+**S5.13 Inspection screens (B, L).** Deps S5.7, S5.11. Files: new making/inspections/{data.ts,list.tsx,form.tsx,detail.tsx}, seed/making/inspections.json, routes.
+AC: 1. Plan: kind, place, order or PO, date, lot size; from a production order default inline + final at the factory. 2. Record form shows AQL n and Ac/Re live; defects by class with photo; measurements from pinned POMs; result computed. 3. Fail asks for outcome; rework → "Plan re-inspection"; only qc records round 2. 4. List groups: Planned (today/overdue first), Failed awaiting re-inspection, Passed. 5. Seed: prd-2 final passed (800); prd-3 final r1 failed rework, r2 passed (600); prd-1 inline failed rework, re-inspection planned; prd-4 final passed; one mill inspection planned at loc-shree.
+Verify: `cd apps/web && npx vitest run src/modules/making/inspections src/data` + std
+
+**S5.14 Final inspection gate on receipts (B, M).** Deps S5.13. Files: new production/gate.ts, buying/receipts/data.ts, receipts/receipt-form.tsx.
+AC: 1. Job-work garment line with no production order or no passed final refused before the ledger write ("Final inspection has not passed for PRD-…"). 2. Qty > passed − received refused. 3. Goods POs unaffected; handheld gets the same refusal (same postNow). 4. Form shows the reason before Post. 5. Existing receipt tests green without edits (seed covers 223/225); tests posting on 222 listed for the test writer.
+Verify: `cd packages/domain && npx vitest run src/production/gate && cd ../../apps/web && npx vitest run src/modules/buying/receipts src/modules/handheld/receive-goods src/modules/warehouse/arrivals` + std + dstd
+
+**S5.15 Close-out (C, M).** Deps S5.10, S5.12, S5.13. Files: new production/close-out.ts, new production-orders/close-out.tsx, production-orders/data.ts, detail.tsx, new making/inspections/for-order.tsx.
+AC: 1. Row per material: planned (BOM × received good), issued (ledger), consumed (entered), leftover, variance %; factory-supplied shows "factory". 2. "Close out" needs passed final + received > 0; writes consumption movements, closes once; consumed > on hand at factory refused. 3. Detail shows the order's inspections.
+Verify: `cd packages/domain && npx vitest run src/production/close-out && cd ../../apps/web && npx vitest run src/modules/making src/modules/stock/ledger` + std + dstd
+
+**S5.16 Factory scorecard + weekly report hook (B, M).** Deps S5.13, S5.11. Files: new production/scorecard.ts, new making/factories/scorecard.tsx + route, reports/scheduled-reports.tsx.
+AC: 1. Per factory: ADR-051 metrics; no data → "—". 2. Worst first-pass first; links to orders. 3. "Weekly supplier performance — Run now" adds first-pass % and defect rate per factory.
+Verify: `cd packages/domain && npx vitest run src/production/scorecard && cd ../../apps/web && npx vitest run src/modules/making/factories src/modules/reports` + std + dstd
+
+**S5.17 Making attention items (A, M).** Deps S5.8, S5.12, S5.13. Files: new attention/making-items.ts, attention/engine.ts, attention/use-attention.ts.
+AC: 1. techpack-awaiting → founder. 2. production-late → sourcing lead; warning, critical once ex-factory passed; shows late reason. 3. inspection-due (planned ≤ today) → active qc. 4. reinspection-needed → qc, critical. 5. Founder/auditor see all; seed produces one of each.
+Verify: `cd apps/web && npx vitest run src/modules/attention` + std
+
+**S5.18 Search covers Making (B, S).** Deps S5.8, S5.11, S5.13. Files: search/search.ts, search/global-search.tsx.
+AC: 1. Style code/name finds tech packs; PRD-… production orders; INS-… inspections. 2. Respects canSee(making). 3. Empty query → nothing.
+Verify: `cd apps/web && npx vitest run src/modules/search` + std
+
+**S5.19 E2E Making (test writer).** Deps all. Flows: designer edits Pace Tee v2 → founder approves; cost sheet total; fit → PP at v2 approved; plan production on PO-IN-000222 (1:2:2:1, mixed); issue fabric Bhiwandi → Kavya; stage reports, late reason + notify; qc final fails → rework → founder can't re-inspect, qc passes; receipt refused before pass, accepted after; close-out consumption; scorecard, attention, search, audit row. Verify: `cd apps/web && pnpm e2e`
+
+**S5.20 Republish Pages + user approval (orchestrator).** Deps S5.19.
+
+### Waves (3 developers)
+| Wave | Dev A | Dev B | Dev C |
+|---|---|---|---|
+| 1 | S5.1 → S5.2 | S5.4 | S5.6 (after S5.1 merges) |
+| 2 | S5.5, S5.3 | S5.7 (after S5.2) | S5.10 (after S5.4) |
+| 3 | S5.8 | (S5.7 tail) | S5.11 (after S5.8) |
+| 4 | S5.9 | S5.13 (after S5.11) | S5.12 |
+| 5 | S5.17 | S5.14, S5.16 | S5.15 |
+| 6 | — | S5.18 | — |
+Shared-file owners: **A** access.ts, activity.ts, nav.ts, links.ts, domain package.json, sample.ts, buying/samples/*, seed samples.json, making/tech-packs/*, style-detail.tsx, attention engine/use-attention. **B** stock/ledger.ts, masters.ts, receipt-stock.ts, work-order.ts, making/inspections/* (not for-order.tsx), production/gate.ts, scorecard.ts, receipts/data.ts, receipt-form.tsx, scheduled-reports.tsx, search. **C** purchase-orders/data.ts, po-detail.tsx, seed suppliers/purchase-orders/contracts/material-movements, stock/ledger/data.ts, making/production-orders/*, inspections/for-order.tsx, production/order.ts, close-out.ts.
+Merge order: S5.1 first; rebase + re-gate after every seed-changing merge (S5.5, S5.10, S5.11, S5.12, S5.13); S5.14 after the S5.13 seed is on main.
+Spec changes for the test writer: S5.1 access matrix (auditor in making); S5.4 fabric receipts write movements; S5.14 gates job-work receipts (e2e work-orders, stock-levels-receipts, warehouse-inbound; unit receipts/garment-receipts*, warehouse/arrivals/arrival-form.edge).
+
+### Demo defaults (open client questions)
+1 Sourcing lead = PO owner, else first active sourcing user, else founder. 2 Critical 0; major/minor AQL 4.0 GII normal single. 3 ≥1 photo per inspection, photo per major/critical, measurements when POMs exist. 4 No concession (3.9). 5 BOM qty as typed, no waste %. 6 Leftover stays at factory. 7 Bulk gate = approved PP at pinned version. 8 Designer submits, founder approves tech packs. 9 Stages cut/stitch/finish/pack; T&A −21/−10/−7/−3, final −2 from ex-factory. 10 Penalty per ADR-041; Kavya 0.5 %/week cap 5 %. 11 Gate at goods receipt until shipping exists. 12 qc only re-inspects. 13 POM in cm ± tolerance. 14 Cost sheet in INR.
+
+### Out of scope (YAGNI)
+Cut plans/markers/lays/bundles (ADR-036 add. 1); routing, work centres, OEE, shop floor, SAH, piece-rate (external factories, 4.5); factory subcontracting (4.4); ECO diff/BOM compare; fit comments with photos (P2); raise purchase from WO requirement (P2); factory load / what-if; split/merge orders; consumption adjustment on receipt, CMT per style (P2); leftover return and waste %/yield (4.2/4.3 undecided); separate WIP reports; quality alerts/CAPA/heat maps; QMS/compliance audits; landed cost, standard vs actual, WIP valuation (Phase 6); roll-to-garment trace, factory portal, line plan, design library, AI helpers, multi-level BOM, sample-making issue (P3); ledger writes from mill/incoming/warehouse inspections (stock inspection release stays the path); receipt size split from the ratio.

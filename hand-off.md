@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-13 — Wave G gap closure complete and published; awaiting user approval
+**Updated:** 2026-12-13 — Wave G approved; Phase 5 Production and Quality planned (ADR-044..051), wave 1 starting
 
 ## State
 - Modules done and approved on main: **Buying** (v1, v2) and **Inventory/Stock** (approved 2026-12-11). Demo: https://vjk7989.github.io/enzi-erp-backoffice/
@@ -9,11 +9,12 @@
 - Last green gate (search, 2026-12-11): web 6,025 · domain 5,173 · ui 372 unit tests; 75 e2e; 2 pages.
 
 ## In flight
-- Nothing building. Warehouse approved 2026-12-12. Wave G (Phase 4b, 20 sub-tasks, ADR-036..043) merged and published: gh-pages f22fb77 (main cf63d43).
+- Wave G approved 2026-12-13 (gh-pages f22fb77). Phase 5 plan in docs/plan.md "Phase 5 — Production and Quality" (S5.1–S5.20, waves for 3 devs, shared-file owners). Wave 1: S5.1 (A) and S5.4 (B) in flight; S5.6 (C) after S5.1 merges.
+- Production census video top-up blocked (YouTube IP block + agent-reach 429); plan relies on pages (census §5).
 - Last green gate (g21-e2e): web 9,364 · domain 6,534 · ui 411 unit (4 load timeouts pass in isolation); 117 e2e; 2 pages.
 
 ## Next step
-1. User approves wave G → record approval in the ADR log → plan Phase 5 Production + Quality (lean-planner, from docs/benchmark/census/production.md; no cutting — ADR-036 addendum 1) → refresh the production census (YouTube top-up) per ADR-036 rule 5.
+1. Run Phase 5 waves per docs/plan.md (S5.1 merges first; rebase + re-gate after each seed-changing merge). Then e2e S5.19, republish, ask for approval.
 2. Then Phase 6 Finance (census/finance.md), Phase 7 HR and payroll.
 3. Follow-ups in todo "Phase 0 — Follow-ups" (vitest timeout under load; dispatchTransfer raw SKU id; Orders-not-shipped tile range).
 Known follow-ups: template approval still uses its own approveTemplate(); edge tests hard-code `enzi:vN:` storage keys; fabric/trim stock not in the ledger.

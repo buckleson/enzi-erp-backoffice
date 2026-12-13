@@ -258,3 +258,27 @@ Every create, update and remove through the local store appends one line to `enz
 Wave G also adds: UPI tender (ADR-038), promotions (ADR-037), member birthday + style launch date with 2-day member early access, receipt unit conversion with exact PO-unit values until the user types, e-receipt for consenting members, similar item when sold out (same category, gender, size; nearest MRP; max 3; never stock already in the basket), five morning numbers on Today, stock ageing (FIFO by arrival at the place), scheduled reports (fixed; P&L pack waits for Phase 6).
 
 The user approved wave G gap closure ("Approve, continue") after publishing (gh-pages f22fb77, 2026-12-13). Phase 5 Production and Quality planning starts next.
+
+### ADR-044 — Making access and placement (2026-12-13)
+New actions: `techpack.edit` (designer, founder), `techpack.approve` (founder), `production.manage` (sourcing, founder), `inspection.manage` plan (qc, sourcing, founder), `inspection.record` (qc, founder; 3.6), `inspection.reinspect` (qc only; 3.8). The auditor joins the `making` area read-only. Routes live under `/making`; samples stay at `/buying/samples`.
+
+### ADR-045 — Production order is a companion of a job-work PO line (2026-12-13)
+One production order (`PRD-`) per job-work PO line. The PO keeps money, approvals, components, material issue, receipts, late reason and penalty (ADR-033, ADR-041). The production order holds size ratio, fabric supplied by (ENZI / factory / mixed), time-and-action dates, stage reports and close-out.
+
+### ADR-046 — Tech pack versions and the bulk gate (2026-12-13)
+A tech pack is one record per version: draft → in-review → approved → superseded; approved is frozen; BOM and POM chart (cm, ± tolerance, graded per size) live in the version. Designer submits, founder approves. A production order pins an approved version and needs an approved PP sample of that garment at that version (2.6: designer and founder).
+
+### ADR-047 — Raw materials in the stock ledger (2026-12-13)
+Fabric, trim and packaging get ledger rows with skuId = material id. Receipts post `ready`. Issue to a factory = transfer-out/in pair into `Supplier.locationId` (no on-the-way leg; owner unchanged). New movement kind `consumption`, posted at close-out; leftover stays at the factory (4.3 undecided). Garment views ignore `mat-` ids. Closes the "fabric/trim stock not in the ledger" follow-up.
+
+### ADR-048 — Stage tracking without cutting detail (2026-12-13)
+Fixed stages cut, stitch, finish, pack, keyed by ENZI staff from factory reports (4.5); reports append-only; good + rejected ≤ in; a stage takes in at most the previous stage's good. T&A back-scheduled from ex-factory (−21/−10/−7/−3 days, final inspection −2), editable. Late = past due and not done; reasons reuse `LATE_REASONS`. Sourcing lead = PO owner, else first active sourcing user, else founder; notify = attention item + demo outbox row (ADR-039). Penalty stays on the PO (ADR-041).
+
+### ADR-049 — Inspections and AQL (2026-12-13)
+ISO 2859-1 general level II, normal single sampling. Demo limits: critical 0; major and minor each at AQL 4.0. An out-of-tolerance measurement counts as one major defect. Evidence: ≥1 photo per inspection, a photo per major/critical defect. Failed → rework (qc re-inspection, round + 1) or send back. No concession (3.9).
+
+### ADR-050 — Final inspection gate at goods receipt (2026-12-13)
+A job-work garment receipt (desktop and handheld) is refused unless its production order has a passed final inspection, and received qty ≤ Σ passed final lot sizes − already received. Moves to shipment creation when international logistics exists.
+
+### ADR-051 — Cost sheet and factory scorecard are computed, not stored (2026-12-13)
+Cost sheet: BOM qty × rate (preferred supplier's agreed rate, else newest price-list entry, else flagged), CMT converted to INR at latest FX, gap to target and Style.cost, % of MRP. Scorecard per factory: orders, on-time ex-factory %, first-pass final %, defect rate, rework rate, stage rejection %, average days late. Landed cost and standard vs actual go to Phase 6.

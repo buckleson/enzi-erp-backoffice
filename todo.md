@@ -228,7 +228,27 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - R.8 Gap plan: P1 gaps in phases 1–4 → fix tasks; Phase 5 plan from R.5 (orchestrator; docs/benchmark/census/README.md) [x]
 
 ## Phase 5 — Production and Quality (after wave G; plan from docs/benchmark/census/production.md)
-- Plan Phase 5 tasks (planner; census top-up first) [.]
+- Plan Phase 5 tasks (planner; census top-up blocked — pages only) [x]
+- S5.1 Making access, nav, links, attention kinds, domain export (A) [ ]
+- S5.2 Tech pack domain (A) [ ]
+- S5.3 Cost sheet domain (A) [ ]
+- S5.4 Materials in the ledger (B) [ ]
+- S5.5 Sample stage and tech-pack version (A) [ ]
+- S5.6 Production order domain (C) [ ]
+- S5.7 Inspection domain with AQL (B) [ ]
+- S5.8 Tech pack screens (A) [ ]
+- S5.9 Cost sheet tab and style link (A) [ ]
+- S5.10 Issue materials through the ledger (C) [ ]
+- S5.11 Production orders: data, list, create (C) [ ]
+- S5.12 Production order detail: stages, T&A, late (C) [ ]
+- S5.13 Inspection screens (B) [ ]
+- S5.14 Final inspection gate on receipts (B) [ ]
+- S5.15 Close-out: consumption vs plan (C) [ ]
+- S5.16 Factory scorecard + weekly report hook (B) [ ]
+- S5.17 Making attention items (A) [ ]
+- S5.18 Search covers Making (B) [ ]
+- S5.19 E2E Making (test writer) [ ]
+- S5.20 Republish Pages + user approval [ ]
 
 ## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
 - Plan Phase 6 tasks [ ]
