@@ -5,10 +5,11 @@ import { Button, DataTable, EmptyState, FactCell, FactRow, StatusPill, Swatch, f
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { useSession } from "@/src/data/session";
-import { editHref } from "@/src/shell/links";
+import { editHref, recordHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
+import { techPackHooks } from "../../making/tech-packs/data";
 import { canManageStyles } from "./access";
-import { launchText, stylesHooks } from "./data";
+import { ALL, launchText, stylesHooks } from "./data";
 
 export function StyleDetail({ id }: { id: string }) {
   const { user } = useSession();
@@ -23,6 +24,10 @@ export function StyleDetail({ id }: { id: string }) {
 type Row = { colour: Style["colours"][number]; codes: Record<string, string> };
 
 function Body({ style, manage }: { style: Style; manage: boolean }) {
+  const packs = techPackHooks.useList(ALL);
+  const mine = (packs.data?.items ?? []).filter((t) => t.styleId === style.id);
+  const newestFirst = (a: { version: number }, b: { version: number }) => b.version - a.version;
+  const latest = mine.filter((t) => t.status === "approved").sort(newestFirst)[0] ?? [...mine].sort(newestFirst)[0];
   const skus = skusOf(style);
   const sizes = [...new Set(skus.map((s) => s.size))];
   const rows: Row[] = style.colours.map((colour) => ({
@@ -78,6 +83,22 @@ function Body({ style, manage }: { style: Style; manage: boolean }) {
         <FactCell label="Cost" value={formatINR(style.cost)} />
         <FactCell label="HSN" value={style.hsn} />
         <FactCell label="SKUs" value={skus.length} />
+      </FactRow>
+      <FactRow>
+        <FactCell
+          label="Tech pack and cost"
+          value={
+            latest ? (
+              <Link href={recordHref("tech-packs", latest.id)} className="text-primary-text underline">
+                {latest.number} v{latest.version}
+              </Link>
+            ) : packs.isPending ? (
+              "…"
+            ) : (
+              "No tech pack yet"
+            )
+          }
+        />
       </FactRow>
       <DataTable data={rows} columns={columns} caption={`${style.colours.length} colours × ${sizes.length} sizes`} emptyText="This style has no colours." />
     </div>

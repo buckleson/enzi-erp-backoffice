@@ -31,11 +31,13 @@ import { useMasters } from "../../buying/masters";
 import { useActor } from "../../buying/requisitions/ctx";
 import { ReasonDialog, timelineEntries } from "../../buying/requisitions/shared";
 import { ALL, stylesHooks } from "../../stock/styles/data";
+import { CostSheet } from "./cost-sheet";
 import { PACK_STATUS_LABELS, PACK_STATUS_TONES, techPackHooks, techPackRepo, versionLabel } from "./data";
 
 const TABS = [
   { value: "spec", label: "Spec & measurements" },
   { value: "bom", label: "BOM" },
+  { value: "cost", label: "Cost sheet" },
   { value: "versions", label: "Versions & history" },
   { value: "samples", label: "Samples" },
 ];
@@ -204,6 +206,7 @@ export function TechPackDetail({ id }: { id: string }) {
               ]}
             />
           )}
+          {tab === "cost" && <CostSheet pack={pack} style={style.data ?? undefined} />}
           {tab === "versions" && (
             <div className="flex flex-col gap-6">
               <DataTable
