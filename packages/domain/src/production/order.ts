@@ -63,6 +63,10 @@ export const ProductionOrderSchema = z.object({
   reports: z.array(StageReportSchema),
   lateReasons: z.record(z.string(), StageLateReasonSchema),
   status: z.enum(PRODUCTION_STATUSES),
+  /** Set once, when the order is closed. */
+  closeOut: z
+    .object({ rows: z.array(z.object({ materialId: z.string().min(1), consumed: z.number().min(0) })), closedBy: z.string(), closedAt: z.string() })
+    .optional(),
   history: z.array(HistoryEntrySchema),
 });
 export type ProductionOrder = z.infer<typeof ProductionOrderSchema>;
