@@ -43,3 +43,12 @@ describe("supplier address, tax and contacts", () => {
   });
   it("a stored supplier with a name-only contact still loads", () => expect(ok({}, [{ name: "A" }])).toBe(true));
 });
+
+describe("supplier locationId", () => {
+  const base = { ...stamp, name: "Shree", kind: "factory", country: "India", currency: "INR", paymentTerms: "Net 30", status: "active", rating: 4, contacts: [{ name: "Ravi", email: "r@example.com" }] };
+  it("is optional and accepted by the stored and input schemas", () => {
+    expect(SupplierSchema.safeParse(base).success).toBe(true);
+    expect(SupplierSchema.parse({ ...base, locationId: "loc-fact" }).locationId).toBe("loc-fact");
+    expect(SupplierInputSchema.safeParse({ ...base, locationId: "loc-fact" }).success).toBe(true);
+  });
+});

@@ -80,7 +80,7 @@ export const WorkOrderComponentSchema = z.object({
 });
 export type WorkOrderComponent = z.infer<typeof WorkOrderComponentSchema>;
 
-/** One recorded hand-over of materials to the job worker. No stock ledger write: fabric and trims are not in the ledger yet. */
+/** One recorded hand-over of materials to the job worker. The stock ledger write is `issueMovements` (work-order.ts). */
 export const MaterialIssueSchema = z.object({
   id: z.string().min(1),
   lines: z.array(z.object({ materialId: z.string().min(1), qty: z.number().positive() })).min(1),

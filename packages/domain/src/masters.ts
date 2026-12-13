@@ -113,6 +113,8 @@ export const SupplierSchema = z.object({
   /** Why the supplier is on hold; shown beside the amber pill. */
   holdReason: z.string().optional(),
   rating: z.number().min(1).max(5),
+  /** A job worker's place in the ledger: where issued materials go. */
+  locationId: z.string().min(1).optional(),
 });
 export type Supplier = z.infer<typeof SupplierSchema>;
 /** What the supplier form submits. */

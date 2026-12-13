@@ -1,4 +1,5 @@
 import { can } from "../access";
+import { round3, transferIn, transferOut, type NewMovement } from "../stock/ledger";
 import { addHistory, isJobWork, orderedQty, round2, type Actor, type MaterialIssue, type PoStatus, type PurchaseOrder, type WorkOrderComponent } from "./purchase-order";
 
 /** Over-issue beyond required + this percent is refused. */
@@ -15,6 +16,33 @@ export const toIssueQty = (po: Pick<PurchaseOrder, "lines" | "issues">, c: WorkO
 
 /** The most that may be issued in all: required + 5%, floored to 2 decimals. */
 export const maxIssuable = (po: Pick<PurchaseOrder, "lines">, c: WorkOrderComponent) => Math.floor(requiredQty(po, c) * (1 + OVER_ISSUE_PCT / 100) * 100 + 1e-6) / 100;
+
+/**
+ * The ledger movements of one hand-over: per material a transfer-out of ready stock at `fromLocationId` and a transfer-in as ready
+ * at the factory's place (no on-the-way leg), owned by the order's company. Throws when the factory has no place, the places match,
+ * or a quantity is not above zero. The ledger guard refuses a batch larger than the ready stock.
+ */
+export function issueMovements(
+  po: Pick<PurchaseOrder, "id" | "companyId">,
+  lines: readonly { materialId: string; qty: number }[],
+  fromLocationId: string,
+  factoryLocationId: string | undefined,
+  by: string,
+  at: string,
+): NewMovement[] {
+  if (!factoryLocationId?.trim()) throw new Error("The factory has no stock place, so materials cannot be issued to it");
+  if (!fromLocationId?.trim()) throw new Error("Choose the place the materials are issued from");
+  if (fromLocationId === factoryLocationId) throw new Error("Issue from a place other than the factory's own");
+  if (lines.length === 0 || lines.some((l) => !(round3(l.qty) > 0) || !Number.isFinite(l.qty))) throw new Error("Enter a quantity to issue");
+  const common = { at, ownerId: po.companyId, refType: "work-order", refId: po.id, by };
+  return lines.flatMap((l) => {
+    const qty = round3(l.qty);
+    return [
+      transferOut({ ...common, skuId: l.materialId, locationId: fromLocationId, qty }),
+      { ...transferIn({ ...common, skuId: l.materialId, locationId: factoryLocationId, qty }), state: "ready" as const },
+    ];
+  });
+}
 
 const ISSUABLE: readonly PoStatus[] = ["sent", "materials-issued", "in-production", "partly-received"];
 

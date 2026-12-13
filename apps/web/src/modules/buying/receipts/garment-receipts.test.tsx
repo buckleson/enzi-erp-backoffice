@@ -91,12 +91,18 @@ describe("posting a garment receipt", () => {
     expect((await ledgerRepo.list(ALL)).items.length).toBe(before);
   });
 
-  it("does not touch the ledger for a receipt of fabric", async () => {
-    const before = (await ledgerRepo.list(ALL)).items.length;
+  // S5.4 / ADR-047: fabric now enters the ledger as ready stock under the material id; no garment SKU rows.
+  it("writes a ready movement for the material and no garment SKU rows for a receipt of fabric", async () => {
     const fabric = (await receiptRepo.list(ALL)).items.find((r) => r.status === "draft" && r.lines[0].materialId.startsWith("mat-") && !r.lines[0].sizes)!;
     await post(fabric.id, FOUNDER);
     await waitFor(async () => expect((await receiptRepo.get(fabric.id))!.status).toBe("posted"));
-    expect((await ledgerRepo.list(ALL)).items.length).toBe(before);
+    const moves = (await ledgerRepo.list(ALL)).items.filter((m) => m.refType === "receipt" && m.refId === fabric.id);
+    const goodLines = fabric.lines.filter((l) => l.qty > 0);
+    expect(moves.length).toBeGreaterThan(0);
+    expect(moves.every((m) => m.kind === "receipt" && m.state === "ready" && m.qty > 0 && m.skuId.startsWith("mat-"))).toBe(true);
+    expect(moves.some((m) => m.skuId.startsWith("sku-"))).toBe(false);
+    expect(new Set(moves.map((m) => m.skuId))).toEqual(new Set(goodLines.map((l) => l.materialId)));
+    expect(moves.reduce((s, m) => s + m.qty, 0)).toBeCloseTo(goodLines.reduce((s, l) => s + l.qty, 0), 3);
     expect(screen.queryByRole("button", { name: /^Pass / })).not.toBeInTheDocument();
   });
 });

@@ -28,6 +28,7 @@ export const MOVEMENT_KINDS = [
   "bin-move",
   "sale",
   "sale-return",
+  "consumption",
 ] as const;
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 
@@ -146,6 +147,9 @@ export function stockFlag(qty: number, min: number): "out" | "low" | "ok" {
   return qty <= min ? "low" : "ok";
 }
 
+/** Fabric, trim and packaging sit in the ledger under their material id (`mat-...`); garment views ignore them. */
+export const isMaterialSku = (skuId: string): boolean => skuId.startsWith("mat-");
+
 function wholePieces(qty: number): number {
   if (!Number.isInteger(qty) || qty <= 0) throw new Error("Quantity must be a whole number of pieces above zero.");
   return qty;
@@ -231,6 +235,11 @@ export function transferIn(i: Common & { qty: number }): NewMovement {
 /** Pieces sold leave the place: out of ready (till) or out of reserved (shipped order). */
 export function saleOut(i: Common & { qty: number; state?: "ready" | "reserved" }): NewMovement {
   return { ...base(i, "sale"), state: i.state ?? "ready", qty: -wholePieces(i.qty) };
+}
+
+/** Material used up by a production order leaves ready stock; `qty` is the positive amount (metres, kilos, pieces). */
+export function consumptionOut(i: Common & { qty: number }): NewMovement {
+  return { ...base({ ...i, refType: "production-order" }, "consumption"), state: "ready", qty: -pieces(round3(i.qty)) };
 }
 
 /** Pieces come back from a customer and wait for inspection. */

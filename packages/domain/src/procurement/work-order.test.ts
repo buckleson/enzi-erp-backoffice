@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ApprovalRule } from "./approvals";
 import { applyTransition, canReceive, canTransition, decideApproval, poLifecycle, poStatusLabel, PurchaseOrderSchema, submitOrSend, type Actor, type PoLine, type PurchaseOrder } from "./purchase-order";
-import { canIssueMaterials, issuedQty, issueMaterials, maxIssuable, requiredQty, toIssueQty } from "./work-order";
+import { consumptionOut, validateMovementBatch } from "../stock/ledger";
+import { canIssueMaterials, issuedQty, issueMaterials, issueMovements, maxIssuable, requiredQty, toIssueQty } from "./work-order";
 
 const AT = "2026-12-10T10:00:00.000Z";
 const who = (role: Actor["role"]): Actor => ({ id: `u-${role}`, name: role, role });
@@ -107,5 +108,35 @@ describe("schema", () => {
     const p = issueMaterials(wo(), [{ materialId: "fab", qty: 10 }], who("warehouse"), AT);
     expect(PurchaseOrderSchema.safeParse(p).success).toBe(true);
     expect(PurchaseOrderSchema.safeParse(wo({ components: [{ materialId: "fab", qtyPerUnit: 0, uom: "kg" }] })).success).toBe(false);
+  });
+});
+
+describe("issueMovements", () => {
+  const AT2 = "2026-12-11T10:00:00.000Z";
+  it("writes a ready transfer-out and transfer-in pair per material, same owner, no on-the-way leg", () => {
+    const out = issueMovements(wo(), [{ materialId: "fab", qty: 12.5 }], "loc-store", "loc-fact", "Rajesh", AT2);
+    expect(out.map((m) => [m.kind, m.locationId, m.state, m.qty, m.ownerId, m.refType, m.refId, m.skuId])).toEqual([
+      ["transfer-out", "loc-store", "ready", -12.5, "co-in", "work-order", "wo1", "fab"],
+      ["transfer-in", "loc-fact", "ready", 12.5, "co-in", "work-order", "wo1", "fab"],
+    ]);
+  });
+  it("refuses a missing factory place, the same place, and a quantity at or below zero", () => {
+    expect(() => issueMovements(wo(), [{ materialId: "fab", qty: 1 }], "a", undefined, "x", AT2)).toThrow(/no stock place/);
+    expect(() => issueMovements(wo(), [{ materialId: "fab", qty: 1 }], "a", "a", "x", AT2)).toThrow(/other than/);
+    expect(() => issueMovements(wo(), [{ materialId: "fab", qty: 0 }], "a", "b", "x", AT2)).toThrow(/quantity/);
+    expect(() => issueMovements(wo(), [{ materialId: "fab", qty: -2 }], "a", "b", "x", AT2)).toThrow(/quantity/);
+  });
+  it("the ledger refuses an issue larger than the ready stock at the from place", () => {
+    const out = issueMovements(wo(), [{ materialId: "fab", qty: 10 }], "a", "b", "x", AT2);
+    const have = [{ id: "m1", createdAt: "t", updatedAt: "t", at: AT2, skuId: "fab", locationId: "a", state: "ready" as const, ownerId: "co-in", qty: 6, kind: "receipt" as const, by: "x" }];
+    expect(validateMovementBatch(have, out)).toHaveLength(1);
+    expect(validateMovementBatch([{ ...have[0]!, qty: 10 }], out)).toEqual([]);
+  });
+});
+
+describe("consumptionOut", () => {
+  it("is negative, ready, and tied to the production order", () => {
+    const m = consumptionOut({ skuId: "fab", locationId: "b", ownerId: "co-in", at: AT, by: "x", refId: "prod-1", qty: 3.5 });
+    expect([m.kind, m.qty, m.state, m.refType, m.refId]).toEqual(["consumption", -3.5, "ready", "production-order", "prod-1"]);
   });
 });

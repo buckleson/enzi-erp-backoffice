@@ -1,6 +1,6 @@
 import { localToday } from "@enzi/domain/dates";
 import { skusOf, type Sku, type Style } from "@enzi/domain/product/style";
-import { balances, onHand, type Movement, type MovementKind, type StockState } from "@enzi/domain/stock/ledger";
+import { balances, isMaterialSku, onHand, type Movement, type MovementKind, type StockState } from "@enzi/domain/stock/ledger";
 import type { StockLevel } from "@enzi/domain/stock/levels";
 import { totalMissing, type Transfer } from "@enzi/domain/stock/transfer";
 
@@ -54,10 +54,13 @@ export function stockOuts(
   );
 }
 
+/** Garment stock only: fabric, trim and packaging rows (`mat-` ids) are not part of the garment reports. */
+const garmentBalances = (movements: readonly Movement[], asOf: string) => balances(upTo(movements, asOf).filter((m) => !isMaterialSku(m.skuId)));
+
 /** SKU x place x state as of a date; owners and bins are folded together. */
 export function onHandRows(movements: readonly Movement[], asOf: string) {
   const sums = new Map<string, { skuId: string; locationId: string; state: StockState; qty: number }>();
-  for (const r of balances(upTo(movements, asOf))) {
+  for (const r of garmentBalances(movements, asOf)) {
     const key = `${r.skuId}|${r.locationId}|${r.state}`;
     const hit = sums.get(key);
     if (hit) hit.qty = r3(hit.qty + r.qty);
@@ -92,7 +95,7 @@ export function movementRegister(movements: readonly Movement[], f: RegisterFilt
 export function valuationRows(movements: readonly Movement[], styles: readonly Style[], asOf: string) {
   const skuCost = new Map(skusOfStyles(styles).map((k) => [k.id, styles.find((s) => s.id === k.styleId)?.cost ?? 0]));
   const sums = new Map<string, { locationId: string; ownerId: string; qty: number; value: number }>();
-  for (const r of balances(upTo(movements, asOf))) {
+  for (const r of garmentBalances(movements, asOf)) {
     const key = `${r.locationId}|${r.ownerId}`;
     const hit = sums.get(key) ?? { locationId: r.locationId, ownerId: r.ownerId, qty: 0, value: 0 };
     hit.qty = r3(hit.qty + r.qty);
@@ -142,6 +145,7 @@ export function ageingRows(movements: readonly Movement[], asOf: string, filter:
   const groups = new Map<string, { skuId: string; locationId: string; events: { day: string; delta: number; order: string }[] }>();
   const nets = new Map<string, { group: string; day: string; delta: number; order: string }>();
   for (const m of upTo(movements, asOf)) {
+    if (isMaterialSku(m.skuId)) continue;
     if (filter.locationId && m.locationId !== filter.locationId) continue;
     const delta = m.state === "on-the-way" ? 0 : m.qty;
     if (delta === 0) continue;

@@ -2,7 +2,7 @@ import { can } from "../access";
 import type { Material } from "../masters";
 import type { Receipt, QcState } from "../procurement/receipt";
 import type { Actor } from "../procurement/purchase-order";
-import { balances, ownerChange, stateChange, type BalanceRow, type Movement, type NewMovement, type StockState } from "./ledger";
+import { balances, ownerChange, round3, stateChange, type BalanceRow, type Movement, type NewMovement, type StockState } from "./ledger";
 
 type GarmentMaterial = Pick<Material, "id" | "name" | "kind" | "styleCode" | "colourCode">;
 
@@ -17,7 +17,8 @@ export function lineSkuIds(line: Receipt["lines"][number], material: GarmentMate
 
 /**
  * The ledger movements a posted receipt writes: one `receipt` movement per SKU, awaiting inspection, at the receipt's place,
- * owned by the buying company. Lines without sizes (fabric, trims) write nothing. Throws when a garment is not linked to a style.
+ * owned by the buying company. Fabric, trim and packaging lines post one `ready` movement per material (skuId = materialId);
+ * damaged quantities never post. Garment lines without sizes write nothing. Throws when a garment is not linked to a style.
  */
 export function receiptMovements(
   receipt: Pick<Receipt, "id" | "lines" | "locationId">,
@@ -29,10 +30,15 @@ export function receiptMovements(
   skuExists?: (skuId: string) => boolean,
 ): NewMovement[] {
   const perSku = new Map<string, number>();
+  const perMaterial = new Map<string, number>();
   for (const line of receipt.lines) {
-    if (!line.sizes || line.qty <= 0) continue;
+    if (line.qty <= 0) continue;
     const material = materials.find((m) => m.id === line.materialId);
-    if (material?.kind !== "garment") continue;
+    if (material && material.kind !== "garment") {
+      perMaterial.set(material.id, (perMaterial.get(material.id) ?? 0) + line.qty);
+      continue;
+    }
+    if (!line.sizes || material?.kind !== "garment") continue;
     if (!material.styleCode || !material.colourCode) throw new Error(`${material.name} is not linked to a style and colour, so its pieces cannot go into stock.`);
     for (const s of line.sizes) {
       const id = skuIdFor(material.styleCode, material.colourCode, s.size);
@@ -40,18 +46,22 @@ export function receiptMovements(
       perSku.set(id, (perSku.get(id) ?? 0) + s.qty);
     }
   }
-  return [...perSku].map(([skuId, qty]) => ({
+  const post = (skuId: string, qty: number, state: StockState): NewMovement => ({
     at,
     skuId,
     locationId: receipt.locationId,
-    state: "awaiting-inspection" as const,
+    state,
     ownerId,
-    qty,
-    kind: "receipt" as const,
+    qty: round3(qty),
+    kind: "receipt",
     refType: "receipt",
     refId: receipt.id,
     by,
-  }));
+  });
+  return [
+    ...[...perSku].map(([skuId, qty]) => post(skuId, qty, "awaiting-inspection")),
+    ...[...perMaterial].map(([materialId, qty]) => post(materialId, qty, "ready")),
+  ];
 }
 
 /** Stock that came in on one receipt, by SKU, place, state and owner (release and owner-change movements carry the receipt too). */

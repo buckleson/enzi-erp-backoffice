@@ -36,9 +36,16 @@ describe("garment receipt movements", () => {
     ]);
   });
 
-  it("writes nothing for lines without sizes (fabric, trims)", () => {
-    const r = receipt({ lines: [{ poLineId: "a", materialId: "mat-fab", uom: "m", qty: 500, qc: "awaiting-inspection" }] });
-    expect(receiptMovements(r, "co-in", [fabric], "x", "2026-12-10T00:00:00.000Z")).toEqual([]);
+  it("posts fabric, trim and packaging lines as ready stock under the material id; damaged never posts", () => {
+    const trim = { id: "mat-trim", name: "Zip", kind: "trim" as const };
+    const r = receipt({
+      lines: [
+        { poLineId: "a", materialId: "mat-fab", uom: "m", qty: 500, qc: "awaiting-inspection", damagedQty: 20 },
+        { poLineId: "b", materialId: "mat-trim", uom: "pcs", qty: 0, qc: "awaiting-inspection", damagedQty: 5 },
+      ],
+    });
+    const out = receiptMovements(r, "co-in", [fabric, trim], "x", "2026-12-10T00:00:00.000Z");
+    expect(out.map((m) => [m.skuId, m.qty, m.state, m.ownerId, m.kind, m.refId, m.locationId])).toEqual([["mat-fab", 500, "ready", "co-in", "receipt", "rcp-1", "loc-bhiwandi"]]);
   });
 
   it("refuses a garment that is not linked to a style, so the receipt is not posted", () => {

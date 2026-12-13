@@ -124,9 +124,10 @@ describe("edge: what posting writes to the ledger", () => {
     expect(receiptMovements(r, "co-in", [linked, { ...jogger, styleCode: undefined }], "x", AT)).toHaveLength(2);
   });
 
-  it("non-garment material never touches the ledger, even if sizes were sent", () => {
+  // S5.4 / ADR-047: non-garment material now posts ready stock under its own id; sizes sent by mistake are ignored.
+  it("non-garment material posts one ready row under the material id, never garment SKUs, even if sizes were sent", () => {
     const r = receipt({ lines: [{ poLineId: "a", materialId: "mat-fab", uom: "m", qty: 30, qc: "awaiting-inspection", sizes: [{ size: "S", qty: 30 }] }] });
-    expect(receiptMovements(r, "co-in", [fabric], "x", AT)).toEqual([]);
+    expect(receiptMovements(r, "co-in", [fabric], "x", AT).map((m) => [m.skuId, m.state, m.qty])).toEqual([["mat-fab", "ready", 30]]);
     expect(lineSkuIds(r.lines[0], fabric as never)).toEqual([]);
   });
 

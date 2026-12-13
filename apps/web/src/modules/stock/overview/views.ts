@@ -1,5 +1,5 @@
 import type { Location } from "@enzi/domain";
-import { ONLINE_BUFFER, onHand, sellable, stockFlag, type BalanceRow, type StockState } from "@enzi/domain/stock/ledger";
+import { ONLINE_BUFFER, isMaterialSku, onHand, sellable, stockFlag, type BalanceRow, type StockState } from "@enzi/domain/stock/ledger";
 import { skusOf, type Sku, type Style } from "@enzi/domain/product/style";
 import type { StockLevel } from "@enzi/domain/stock/levels";
 
@@ -90,7 +90,8 @@ export interface WhereFilter {
 }
 
 /** SKU x place x state, summed over bins, lots and owners. */
-export function whereItIs(rows: readonly BalanceRow[], skus: readonly Sku[], f: WhereFilter) {
+export function whereItIs(allRows: readonly BalanceRow[], skus: readonly Sku[], f: WhereFilter) {
+  const rows = allRows.filter((r) => !isMaterialSku(r.skuId));
   const styleOf = new Map(skus.map((s) => [s.id, s.styleId]));
   const sums = new Map<string, { skuId: string; locationId: string; state: StockState; qty: number }>();
   for (const r of rows) {
@@ -105,10 +106,12 @@ export function whereItIs(rows: readonly BalanceRow[], skus: readonly Sku[], f: 
   return [...sums.values()].filter((r) => r.qty !== 0);
 }
 
-export const byState = (rows: readonly BalanceRow[], locationId?: string) =>
-  Object.fromEntries(
+export const byState = (allRows: readonly BalanceRow[], locationId?: string) => {
+  const rows = allRows.filter((r) => !isMaterialSku(r.skuId));
+  return Object.fromEntries(
     (Object.keys(STATE_LABEL) as StockState[]).map((state) => [state, onHand(rows, { locationId, state })]),
   ) as Record<StockState, number>;
+};
 
 /** What can be sold per SKU per selling place; only places with something ready. */
 export function sellableRows(rows: readonly BalanceRow[], skus: readonly Sku[], places: readonly string[]) {
@@ -130,7 +133,8 @@ export function sellableRows(rows: readonly BalanceRow[], skus: readonly Sku[], 
 }
 
 /** Pieces x style cost, by place and by owning company, with the total. */
-export function accounting(rows: readonly BalanceRow[], skus: readonly Sku[], styles: readonly Style[]) {
+export function accounting(allRows: readonly BalanceRow[], skus: readonly Sku[], styles: readonly Style[]) {
+  const rows = allRows.filter((r) => !isMaterialSku(r.skuId));
   const cost = new Map(skus.map((s) => [s.id, styles.find((st) => st.id === s.styleId)?.cost ?? 0]));
   const byLocation = new Map<string, { qty: number; value: number }>();
   const byOwner = new Map<string, { qty: number; value: number }>();
