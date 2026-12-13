@@ -1,9 +1,8 @@
 "use client";
 
-import { EmptyState } from "@enzi/ui";
-
+import { ProductionOrderDetail } from "@/src/modules/making/production-orders/detail";
 import { RecordRoute } from "@/src/shell/record-route";
 
 export default function Page() {
-  return <RecordRoute backHref="/making" backLabel="Production" render={() => <EmptyState title="Detail comes next" description="The production order page is being built." />} />;
+  return <RecordRoute backHref="/making" backLabel="Production" render={(id) => <ProductionOrderDetail id={id} />} />;
 }

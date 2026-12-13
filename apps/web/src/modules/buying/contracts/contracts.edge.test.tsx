@@ -54,8 +54,8 @@ describe("Contracts list chips", () => {
   it("All shows every contract", async () => {
     ui(<ContractsList />);
     await screen.findByRole("link", { name: "Linen annual supply" });
-    expect(contractLinks()).toHaveLength(6);
-    expect(screen.getByText("6 of 6 contracts")).toBeInTheDocument();
+    expect(contractLinks()).toHaveLength(7);
+    expect(screen.getByText("7 of 7 contracts")).toBeInTheDocument();
   });
 
   it("Expiring shows only contracts ending within 60 days, with days left", async () => {
@@ -71,8 +71,12 @@ describe("Contracts list chips", () => {
     ui(<ContractsList />);
     await screen.findByRole("link", { name: "Linen annual supply" });
     fireEvent.click(screen.getByRole("radio", { name: "Active" }));
-    await waitFor(() => expect(contractLinks()).toHaveLength(2));
-    expect(contractLinks().map((a) => a.getAttribute("href")).sort()).toEqual(["/buying/contracts/view?id=ct-metro-trims", "/buying/contracts/view?id=ct-valbiella-linen"]);
+    await waitFor(() => expect(contractLinks()).toHaveLength(3));
+    expect(contractLinks().map((a) => a.getAttribute("href")).sort()).toEqual([
+      "/buying/contracts/view?id=ct-kavya-cmt",
+      "/buying/contracts/view?id=ct-metro-trims",
+      "/buying/contracts/view?id=ct-valbiella-linen",
+    ]);
   });
 
   it("Expired shows only ended, unrenewed contracts", async () => {

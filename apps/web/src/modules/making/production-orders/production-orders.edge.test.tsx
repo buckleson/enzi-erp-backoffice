@@ -262,7 +262,7 @@ describe("edge: Plan production form (AC 2)", () => {
     expect(await orders()).toHaveLength(4);
   });
 
-  it("out-of-order T&A (ex-factory before final) shows the problem and blocks the save; fixing it saves", async () => {
+  it("out-of-order T&A (ex-factory before final) shows the problem and blocks the save; editing clears the save error; fixing it saves", async () => {
     planForm();
     await screen.findByText(/TP-000001 v1, approved/);
     fireEvent.change(screen.getByLabelText("Ex-factory"), { target: { value: "2027-01-02" } });
@@ -270,9 +270,9 @@ describe("edge: Plan production form (AC 2)", () => {
     fireEvent.click(saveButton());
     await waitFor(() => expect(screen.getAllByText("Final inspection cannot be after ex-factory.").length).toBeGreaterThan(1));
     expect(await orders()).toHaveLength(4);
+    // Editing clears the save refusal at once; with the plan fixed no copy of the message remains.
     fireEvent.change(screen.getByLabelText("Ex-factory"), { target: { value: "2027-01-03" } });
-    // The inline plan problem goes; the earlier save refusal may stay until the next save (not asserted).
-    await waitFor(() => expect(screen.getAllByText("Final inspection cannot be after ex-factory.")).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText("Final inspection cannot be after ex-factory.")).toBeNull());
     fireEvent.click(saveButton());
     await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
     expect((await orders()).find((o) => o.poId === P222)?.plan.exFactory).toBe("2027-01-03");

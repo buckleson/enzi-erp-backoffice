@@ -115,12 +115,17 @@ describe("Contract detail: penalty rows", () => {
     expect(screen.getByText("7.5%")).toBeInTheDocument();
   });
 
-  it("every seed contract still parses without the new fields", async () => {
+  it("every seed contract parses; only ct-kavya-cmt carries penalty fields", async () => {
     const all = (await contractRepo.list({ pageSize: 500 })).items;
-    expect(all.length).toBeGreaterThan(0);
+    expect(all).toHaveLength(7);
     for (const c of all) {
-      expect(c.latePenaltyPctPerWeek).toBeUndefined();
-      expect(c.latePenaltyCapPct).toBeUndefined();
+      if (c.id === "ct-kavya-cmt") {
+        expect(c.latePenaltyPctPerWeek).toBe(0.5);
+        expect(c.latePenaltyCapPct).toBe(5);
+      } else {
+        expect(c.latePenaltyPctPerWeek).toBeUndefined();
+        expect(c.latePenaltyCapPct).toBeUndefined();
+      }
     }
   });
 });

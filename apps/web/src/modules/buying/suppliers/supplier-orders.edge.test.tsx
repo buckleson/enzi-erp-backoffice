@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { resetAll } from "@/src/data/local-store";
 import { AppProviders } from "@/src/data/providers";
+import { contractRepo } from "../contracts/data";
 import { poRepo } from "../purchase-orders/data";
 import { receiptRepo } from "../receipts/data";
 import { supplierRepo } from "./data";
@@ -94,6 +95,8 @@ describe("S1.17.1 supplier detail: figures from real orders and receipts", () =>
 
 describe("S1.17.1 supplier delete is blocked by purchase orders", () => {
   it("orders alone block it, and the message does not mention contracts", async () => {
+    // Kavya's seed contract (ct-kavya-cmt, S5.12) would also block; drop it so only orders remain.
+    await contractRepo.remove("ct-kavya-cmt");
     ui(<SupplierDetail id="sup-kavya" />);
     fireEvent.click(await screen.findByRole("button", { name: "Delete supplier" }));
     const msg = await screen.findByRole("status");

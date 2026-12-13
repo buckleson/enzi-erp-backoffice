@@ -44,9 +44,8 @@ import { ViewOnly } from "../../buying/requisitions/shared";
 import { sampleHooks } from "../../buying/samples/data";
 import { ALL, stylesHooks } from "../../stock/styles/data";
 import { serial, techPackHooks, versionLabel } from "../tech-packs/data";
-import { colourName, productionOrderHooks, productionOrderRepo } from "./data";
+import { FABRIC_LABELS, colourName, productionOrderHooks, productionOrderRepo } from "./data";
 
-const FABRIC_LABELS: Record<FabricBy, string> = { enzi: "ENZI supplies the fabric", factory: "The factory buys the fabric", mixed: "Mixed" };
 const PLAN_FIELDS = [
   ["cut", "Cut"],
   ["stitch", "Stitch"],
@@ -202,7 +201,10 @@ export function ProductionOrderForm({ po: poParam, line: lineParam }: { po?: str
                   </dl>
 
                   <Field label="Who supplies the fabric" htmlFor="prd-fabric">
-                    <Select value={fabricBy} onValueChange={(v) => setFabric(v as FabricBy)}>
+                    <Select value={fabricBy} onValueChange={(v) => {
+                      setFabric(v as FabricBy);
+                      setError(null);
+                    }}>
                       <SelectTrigger id="prd-fabric" aria-label="Who supplies the fabric">
                         <SelectValue />
                       </SelectTrigger>
@@ -225,7 +227,10 @@ export function ProductionOrderForm({ po: poParam, line: lineParam }: { po?: str
                             id={`prd-parts-${s}`}
                             inputMode="decimal"
                             value={partOf(s)}
-                            onChange={(e) => setParts((p) => ({ ...p, [s]: e.target.value }))}
+                            onChange={(e) => {
+                              setParts((p) => ({ ...p, [s]: e.target.value }));
+                              setError(null);
+                            }}
                           />
                           <span data-numeric className="font-mono text-xs text-muted-foreground">
                             {ratio.ok ? ratio.patch.find((r) => r.size === s)?.qty : 0} pcs
@@ -244,7 +249,10 @@ export function ProductionOrderForm({ po: poParam, line: lineParam }: { po?: str
                     <div className="grid gap-3 sm:grid-cols-3">
                       {PLAN_FIELDS.map(([k, name]) => (
                         <Field key={k} label={name} htmlFor={`prd-plan-${k}`}>
-                          <Input id={`prd-plan-${k}`} type="date" value={thePlan[k]} onChange={(e) => setPlan({ ...thePlan, [k]: e.target.value })} />
+                          <Input id={`prd-plan-${k}`} type="date" value={thePlan[k]} onChange={(e) => {
+                            setPlan({ ...thePlan, [k]: e.target.value });
+                            setError(null);
+                          }} />
                         </Field>
                       ))}
                     </div>

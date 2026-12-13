@@ -4,5 +4,6 @@
   { "id": "ct-bursa-terry", "title": "Terry towelling supply", "supplierId": "sup-bursa", "ownerId": "usr-sujith", "startDate": "2026-01-15", "endDate": "2027-01-14", "valueInr": 3100000 },
   { "id": "ct-metro-trims-old", "title": "Trims rate agreement", "supplierId": "sup-metro", "ownerId": "usr-aditi", "startDate": "2025-04-01", "endDate": "2026-03-31", "valueInr": 900000, "renewedToId": "ct-metro-trims" },
   { "id": "ct-metro-trims", "title": "Trims rate agreement", "supplierId": "sup-metro", "ownerId": "usr-aditi", "startDate": "2026-04-01", "endDate": "2027-03-31", "valueInr": 950000, "renewedFromId": "ct-metro-trims-old" },
-  { "id": "ct-packcraft", "title": "Packaging supply", "supplierId": "sup-packcraft", "ownerId": "usr-aditi", "startDate": "2025-10-01", "endDate": "2026-09-30", "valueInr": 400000 }
+  { "id": "ct-packcraft", "title": "Packaging supply", "supplierId": "sup-packcraft", "ownerId": "usr-aditi", "startDate": "2025-10-01", "endDate": "2026-09-30", "valueInr": 400000 },
+  { "id": "ct-kavya-cmt", "title": "Cut-make-trim agreement", "supplierId": "sup-kavya", "ownerId": "usr-aditi", "startDate": "2026-11-01", "endDate": "2027-10-31", "terms": "Late delivery: 0.5% of the line value for each whole week late, at most 5%.", "latePenaltyPctPerWeek": 0.5, "latePenaltyCapPct": 5 }
 ]
