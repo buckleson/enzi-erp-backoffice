@@ -37,3 +37,14 @@ Field allowance per trip with a hard cap, founder-only top-up (BR-E2-06); a miss
 
 ## Not useful
 Their framework code (other stack — port logic instead), synthetic seed data, multi-tenant RLS, simulation, agent process, UI (we have our own design system).
+
+## Screen reuse check (2026-12-13, user asked to integrate the screens directly)
+Their apps/web is a Vite + react-router SPA, a thin client over the NestJS/Postgres API: every page calls a generated OpenAPI client, uses `t()` ids for every string, `useCan` permission keys, ETag writes and their own UI kit. Business decisions live on the server. Estimated 10–20 % of page code is reusable; data layer, router, strings and components need rewriting, and the pages assume a server this static demo does not have. So pages are used as **layout and state specs**, and their **server rules and tests** are ported as domain code and test vectors:
+| Our sub-task | Their source (spec / logic) |
+|---|---|
+| S5.13 inspections | pages/quality/InspectionPage, ResultForm, ScheduleForm, SubmitDialog, SuggestedResult (layout); packages/supply-chain-qc/src/qc/judgement.ts, defect-limits.ts, aql.ts tests (logic, test vectors) |
+| S5.11/S5.12 production orders | pages/production/* (layout); apps/web/src/lib/production.ts `planOf`, supplied-items checklist kinds; production-orders.ts rules (spec) |
+| S5.15 close-out | qc/final-rejection.ts, dispositions.ts (spec) |
+| S5.16 factory scorecard | pages/procurement/ScorecardPage + its server calculation (spec) |
+| Phase 6 finance | pages/finance/*, packages/finance, inventory-logistics ledger/cost-revaluation.ts — read at Phase 6 planning |
+Nothing to port for tech packs (S5.8/S5.9): in their app a tech pack is only an attachment. A local shallow clone for developers: C:\Users\vijay\AppData\Local\Temp\claude\s\629899816019\scratchpad\enzi-erp-v1 (read only; never run).
