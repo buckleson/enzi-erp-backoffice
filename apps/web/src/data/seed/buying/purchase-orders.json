@@ -2288,5 +2288,70 @@
         "text": "Created the order"
       }
     ]
+  },
+  {
+    "id": "po-sg-000011",
+    "number": "PO-SG-000011",
+    "status": "closed",
+    "kind": "job-work",
+    "companyId": "co-sg",
+    "currency": "USD",
+    "fxRate": 83.6,
+    "ownerId": "usr-sujith",
+    "charges": {
+      "freight": 0,
+      "insurance": 0,
+      "duty": 0,
+      "other": 0
+    },
+    "notes": "",
+    "supplierId": "sup-lanka",
+    "deliverToId": "loc-bhiwandi",
+    "paymentTerms": "Net 45 days",
+    "purpose": "Pace Tee · Ember, Colombo run",
+    "orderDate": "2026-10-08",
+    "components": [{"materialId":"mat-jer-ember","qtyPerUnit":0.22,"uom":"kg"},{"materialId":"mat-lbl-wov-main","qtyPerUnit":1,"uom":"pcs"}],
+    "lines": [
+      {
+        "id": "po-sg-000011-l1",
+        "materialId": "mat-gar-pace-tee",
+        "qty": 400,
+        "uom": "pcs",
+        "rate": 0.9,
+        "taxPct": 5,
+        "tolerancePct": 5,
+        "dueDate": "2026-11-12",
+        "receivedQty": 400,
+        "invoicedQty": 0
+      }
+    ],
+    "approvedTotalInr": 31601,
+    "history": [
+      {
+        "at": "2026-11-28T10:00:00.000Z",
+        "by": "Sujith",
+        "text": "Closed the order"
+      },
+      {
+        "at": "2026-11-14T10:00:00.000Z",
+        "by": "Rajesh Patil",
+        "text": "GRN-000019 posted · 400 pcs received"
+      },
+      {
+        "at": "2026-10-12T10:00:00.000Z",
+        "by": "Sujith",
+        "text": "Started work"
+      },
+      {
+        "at": "2026-10-10T10:00:00.000Z",
+        "by": "Sujith",
+        "text": "Released to the job worker"
+      },
+      {
+        "at": "2026-10-08T10:00:00.000Z",
+        "by": "Sujith",
+        "text": "Created the order"
+      }
+    ]
   }
 ]

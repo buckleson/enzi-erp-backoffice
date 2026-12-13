@@ -64,11 +64,11 @@ const saveDraft = async () => {
 };
 
 describe("edge: GRN number at save time", () => {
-  it("the receipts list is still loading: the draft is GRN-000019, not a second GRN-000001", async () => {
+  it("the receipts list is still loading: the draft is GRN-000020 (the seed ends at GRN-000019), not a second GRN-000001", async () => {
     stalled.add("receipts");
     await saveDraft();
     const [r] = await created();
-    expect(r.number).toBe("GRN-000019");
+    expect(r.number).toBe("GRN-000020");
     expect(SEED_NUMBERS.has(r.number)).toBe(false);
     await numbersUnique();
   });
@@ -84,7 +84,7 @@ describe("edge: GRN number at save time", () => {
     } finally {
       spy.mockRestore();
     }
-    expect((await created()).map((r) => r.number)).toEqual(["GRN-000019"]);
+    expect((await created()).map((r) => r.number)).toEqual(["GRN-000020"]);
   });
 
   it("a receipt added after the form loaded is seen: the next number follows it", async () => {

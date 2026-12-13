@@ -1,0 +1,468 @@
+[
+  {
+    "id": "prd-000001",
+    "number": "PRD-000001",
+    "poId": "po-in-000224",
+    "poLineId": "po-in-000224-l1",
+    "styleId": "sty-pace-tee",
+    "colourCode": "ember",
+    "techPackId": "tp-pace-tee-v1",
+    "techPackVersion": 1,
+    "fabricBy": "mixed",
+    "sizeRatio": [
+      {
+        "size": "XS",
+        "qty": 25
+      },
+      {
+        "size": "S",
+        "qty": 100
+      },
+      {
+        "size": "M",
+        "qty": 175
+      },
+      {
+        "size": "L",
+        "qty": 125
+      },
+      {
+        "size": "XL",
+        "qty": 50
+      },
+      {
+        "size": "XXL",
+        "qty": 25
+      }
+    ],
+    "plan": {
+      "cut": "2026-12-10",
+      "stitch": "2026-12-12",
+      "finish": "2026-12-30",
+      "pack": "2027-01-04",
+      "final": "2027-01-06",
+      "exFactory": "2027-01-12"
+    },
+    "reports": [
+      {
+        "stage": "cut",
+        "on": "2026-12-09",
+        "in": 500,
+        "good": 492,
+        "rejected": 8,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-09T16:00:00.000Z"
+      },
+      {
+        "stage": "stitch",
+        "on": "2026-12-11",
+        "in": 300,
+        "good": 250,
+        "rejected": 10,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-11T16:00:00.000Z"
+      }
+    ],
+    "lateReasons": {},
+    "status": "in-production",
+    "history": [
+      {
+        "at": "2026-12-08T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao planned production PRD-000001 for PO-IN-000224."
+      },
+      {
+        "at": "2026-12-09T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported cut: 492 good, 8 rejected of 500; stage done."
+      },
+      {
+        "at": "2026-12-11T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported stitch: 250 good, 10 rejected of 300."
+      }
+    ]
+  },
+  {
+    "id": "prd-000002",
+    "number": "PRD-000002",
+    "poId": "po-in-000223",
+    "poLineId": "po-in-000223-l1",
+    "styleId": "sty-flex-jogger",
+    "colourCode": "charcoal",
+    "techPackId": "tp-flex-jogger-v1",
+    "techPackVersion": 1,
+    "fabricBy": "enzi",
+    "sizeRatio": [
+      {
+        "size": "XS",
+        "qty": 40
+      },
+      {
+        "size": "S",
+        "qty": 160
+      },
+      {
+        "size": "M",
+        "qty": 280
+      },
+      {
+        "size": "L",
+        "qty": 200
+      },
+      {
+        "size": "XL",
+        "qty": 80
+      },
+      {
+        "size": "XXL",
+        "qty": 40
+      }
+    ],
+    "plan": {
+      "cut": "2026-12-05",
+      "stitch": "2026-12-08",
+      "finish": "2026-12-11",
+      "pack": "2026-12-14",
+      "final": "2026-12-22",
+      "exFactory": "2026-12-28"
+    },
+    "reports": [
+      {
+        "stage": "cut",
+        "on": "2026-12-03",
+        "in": 800,
+        "good": 790,
+        "rejected": 10,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-03T16:00:00.000Z"
+      },
+      {
+        "stage": "stitch",
+        "on": "2026-12-06",
+        "in": 790,
+        "good": 770,
+        "rejected": 20,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-06T16:00:00.000Z"
+      },
+      {
+        "stage": "finish",
+        "on": "2026-12-09",
+        "in": 770,
+        "good": 760,
+        "rejected": 10,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-09T16:00:00.000Z"
+      },
+      {
+        "stage": "pack",
+        "on": "2026-12-11",
+        "in": 760,
+        "good": 750,
+        "rejected": 10,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-11T16:00:00.000Z"
+      }
+    ],
+    "lateReasons": {},
+    "status": "in-production",
+    "history": [
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao planned production PRD-000002 for PO-IN-000223."
+      },
+      {
+        "at": "2026-12-03T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported cut: 790 good, 10 rejected of 800; stage done."
+      },
+      {
+        "at": "2026-12-06T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported stitch: 770 good, 20 rejected of 790; stage done."
+      },
+      {
+        "at": "2026-12-09T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported finish: 760 good, 10 rejected of 770; stage done."
+      },
+      {
+        "at": "2026-12-11T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported pack: 750 good, 10 rejected of 760; stage done."
+      }
+    ]
+  },
+  {
+    "id": "prd-000003",
+    "number": "PRD-000003",
+    "poId": "po-in-000225",
+    "poLineId": "po-in-000225-l1",
+    "styleId": "sty-flex-jogger",
+    "colourCode": "charcoal",
+    "techPackId": "tp-flex-jogger-v1",
+    "techPackVersion": 1,
+    "fabricBy": "enzi",
+    "sizeRatio": [
+      {
+        "size": "XS",
+        "qty": 30
+      },
+      {
+        "size": "S",
+        "qty": 120
+      },
+      {
+        "size": "M",
+        "qty": 210
+      },
+      {
+        "size": "L",
+        "qty": 150
+      },
+      {
+        "size": "XL",
+        "qty": 60
+      },
+      {
+        "size": "XXL",
+        "qty": 30
+      }
+    ],
+    "plan": {
+      "cut": "2026-11-26",
+      "stitch": "2026-12-01",
+      "finish": "2026-12-04",
+      "pack": "2026-12-07",
+      "final": "2026-12-20",
+      "exFactory": "2027-01-10"
+    },
+    "reports": [
+      {
+        "stage": "cut",
+        "on": "2026-11-25",
+        "in": 600,
+        "good": 592,
+        "rejected": 8,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-11-25T16:00:00.000Z"
+      },
+      {
+        "stage": "stitch",
+        "on": "2026-11-30",
+        "in": 592,
+        "good": 580,
+        "rejected": 12,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-11-30T16:00:00.000Z"
+      },
+      {
+        "stage": "finish",
+        "on": "2026-12-03",
+        "in": 580,
+        "good": 574,
+        "rejected": 6,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-03T16:00:00.000Z"
+      },
+      {
+        "stage": "pack",
+        "on": "2026-12-06",
+        "in": 574,
+        "good": 570,
+        "rejected": 4,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-12-06T16:00:00.000Z"
+      }
+    ],
+    "lateReasons": {},
+    "status": "in-production",
+    "history": [
+      {
+        "at": "2026-11-22T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao planned production PRD-000003 for PO-IN-000225."
+      },
+      {
+        "at": "2026-11-25T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported cut: 592 good, 8 rejected of 600; stage done."
+      },
+      {
+        "at": "2026-11-30T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported stitch: 580 good, 12 rejected of 592; stage done."
+      },
+      {
+        "at": "2026-12-03T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported finish: 574 good, 6 rejected of 580; stage done."
+      },
+      {
+        "at": "2026-12-06T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported pack: 570 good, 4 rejected of 574; stage done."
+      }
+    ]
+  },
+  {
+    "id": "prd-000004",
+    "number": "PRD-000004",
+    "poId": "po-sg-000011",
+    "poLineId": "po-sg-000011-l1",
+    "styleId": "sty-pace-tee",
+    "colourCode": "ember",
+    "techPackId": "tp-pace-tee-v1",
+    "techPackVersion": 1,
+    "fabricBy": "enzi",
+    "sizeRatio": [
+      {
+        "size": "XS",
+        "qty": 20
+      },
+      {
+        "size": "S",
+        "qty": 80
+      },
+      {
+        "size": "M",
+        "qty": 140
+      },
+      {
+        "size": "L",
+        "qty": 100
+      },
+      {
+        "size": "XL",
+        "qty": 40
+      },
+      {
+        "size": "XXL",
+        "qty": 20
+      }
+    ],
+    "plan": {
+      "cut": "2026-10-22",
+      "stitch": "2026-11-02",
+      "finish": "2026-11-05",
+      "pack": "2026-11-09",
+      "final": "2026-11-10",
+      "exFactory": "2026-11-12"
+    },
+    "reports": [
+      {
+        "stage": "cut",
+        "on": "2026-10-20",
+        "in": 410,
+        "good": 408,
+        "rejected": 2,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-10-20T16:00:00.000Z"
+      },
+      {
+        "stage": "stitch",
+        "on": "2026-11-01",
+        "in": 408,
+        "good": 404,
+        "rejected": 4,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-11-01T16:00:00.000Z"
+      },
+      {
+        "stage": "finish",
+        "on": "2026-11-04",
+        "in": 404,
+        "good": 402,
+        "rejected": 2,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-11-04T16:00:00.000Z"
+      },
+      {
+        "stage": "pack",
+        "on": "2026-11-08",
+        "in": 402,
+        "good": 400,
+        "rejected": 2,
+        "done": true,
+        "note": "",
+        "by": "Aditi Rao",
+        "at": "2026-11-08T16:00:00.000Z"
+      }
+    ],
+    "lateReasons": {},
+    "status": "closed",
+    "closeOut": {
+      "rows": [
+        {
+          "materialId": "mat-jer-ember",
+          "consumed": 92
+        },
+        {
+          "materialId": "mat-lbl-wov-main",
+          "consumed": 410
+        }
+      ],
+      "closedBy": "Aditi Rao",
+      "closedAt": "2026-11-28T10:00:00.000Z"
+    },
+    "history": [
+      {
+        "at": "2026-10-11T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao planned production PRD-000004 for PO-SG-000011."
+      },
+      {
+        "at": "2026-10-20T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported cut: 408 good, 2 rejected of 410; stage done."
+      },
+      {
+        "at": "2026-11-01T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported stitch: 404 good, 4 rejected of 408; stage done."
+      },
+      {
+        "at": "2026-11-04T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported finish: 402 good, 2 rejected of 404; stage done."
+      },
+      {
+        "at": "2026-11-08T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao reported pack: 400 good, 2 rejected of 402; stage done."
+      },
+      {
+        "at": "2026-11-28T10:00:00.000Z",
+        "by": "Aditi Rao",
+        "text": "Aditi Rao closed PRD-000004."
+      }
+    ]
+  }
+]

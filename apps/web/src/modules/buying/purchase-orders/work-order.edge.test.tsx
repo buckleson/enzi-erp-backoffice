@@ -74,14 +74,17 @@ const currentStep = () => document.querySelector('[data-slot="stepper"] li[aria-
 /* ---------------- seed ---------------- */
 
 describe("edge: seed work orders are consistent", () => {
-  it("exactly four, all with Kavya Apparels, numbered 222 to 225, in the agreed statuses (225 is the S2.3.2 garment receipt)", () => {
+  // Spec update (S5.11): a fifth job-work PO, the closed Lanka run PO-SG-000011, backs prd-000004.
+  it("exactly five: four with Kavya Apparels numbered 222 to 225, and the closed Lanka PO-SG-000011, in the agreed statuses (225 is the S2.3.2 garment receipt)", () => {
     expect(workOrders.map((p) => [p.number, p.status])).toEqual([
       ["PO-IN-000222", "sent"],
       ["PO-IN-000223", "in-production"],
       ["PO-IN-000224", "materials-issued"],
       ["PO-IN-000225", "partly-received"],
+      ["PO-SG-000011", "closed"],
     ]);
-    expect(new Set(workOrders.map((p) => p.supplierId))).toEqual(new Set(["sup-kavya"]));
+    expect(new Set(workOrders.filter((p) => p.number.startsWith("PO-IN-")).map((p) => p.supplierId))).toEqual(new Set(["sup-kavya"]));
+    expect(workOrders.find((p) => p.number === "PO-SG-000011")).toMatchObject({ supplierId: "sup-lanka", companyId: "co-sg" });
     expect(suppliers.find((s) => s.id === "sup-kavya")?.name).toBe(KAVYA);
     expect(new Set(pos.map((p) => p.number)).size).toBe(pos.length);
     expect(new Set(pos.map((p) => p.id)).size).toBe(pos.length);

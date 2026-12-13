@@ -31,6 +31,9 @@ const poLinks = () =>
     .map((a) => a.textContent)
     .sort();
 
+// S5.11 put the closed Lanka job-work PO-SG-000011 in the seed; these cases are about Lanka's one cancelled order, so they take it out first.
+const dropLankaJobWork = () => poRepo.remove("po-sg-000011");
+
 describe("S1.17.1 supplier detail: figures from real orders and receipts", () => {
   it("Shree: both finished orders arrived after their due date, nothing short, ₹25.2 L ordered this year", async () => {
     ui(<SupplierDetail id="sup-shree" />);
@@ -82,6 +85,7 @@ describe("S1.17.1 supplier detail: figures from real orders and receipts", () =>
     const { unmount } = ui(<SupplierDetail id="sup-saigon" />);
     expect(await screen.findByText("No orders yet with this supplier.")).toBeInTheDocument();
     unmount();
+    await dropLankaJobWork();
     ui(<SupplierDetail id="sup-lanka" />);
     expect(await screen.findByText("No orders yet with this supplier.")).toBeInTheDocument();
     expect(screen.getByText("Nothing is open with this supplier.")).toBeInTheDocument();
@@ -100,6 +104,7 @@ describe("S1.17.1 supplier delete is blocked by purchase orders", () => {
   });
 
   it("a single cancelled order still blocks it, in the singular", async () => {
+    await dropLankaJobWork();
     ui(<SupplierDetail id="sup-lanka" />);
     fireEvent.click(await screen.findByRole("button", { name: "Delete supplier" }));
     expect(await screen.findByRole("status")).toHaveTextContent("because 1 purchase order refers to them.");
@@ -120,6 +125,7 @@ describe("S1.17.1 supplier delete is blocked by purchase orders", () => {
 
   it("once the last order is removed, delete asks for confirmation", async () => {
     await poRepo.remove("po-sg-000008");
+    await dropLankaJobWork();
     ui(<SupplierDetail id="sup-lanka" />);
     await screen.findByText("No orders yet with this supplier.");
     await waitFor(async () => expect((await poRepo.list({ pageSize: 100, filters: { supplierId: "sup-lanka" } })).total).toBe(0));

@@ -489,5 +489,59 @@
         "text": "Posted against PO-IN-000225 · 300 pcs"
       }
     ]
+  },
+  {
+    "id": "rcp-000019",
+    "number": "GRN-000019",
+    "status": "posted",
+    "poId": "po-sg-000011",
+    "locationId": "loc-bhiwandi",
+    "receivedOn": "2026-11-14",
+    "receivedBy": "Rajesh Patil",
+    "notes": "Pace Tee from Lanka Knit Works.",
+    "lines": [
+      {
+        "poLineId": "po-sg-000011-l1",
+        "materialId": "mat-gar-pace-tee",
+        "uom": "pcs",
+        "qty": 400,
+        "qc": "passed",
+        "shippedQty": 400,
+        "damagedQty": 0,
+        "sizes": [
+          {
+            "size": "XS",
+            "qty": 20
+          },
+          {
+            "size": "S",
+            "qty": 80
+          },
+          {
+            "size": "M",
+            "qty": 140
+          },
+          {
+            "size": "L",
+            "qty": 100
+          },
+          {
+            "size": "XL",
+            "qty": 40
+          },
+          {
+            "size": "XXL",
+            "qty": 20
+          }
+        ]
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-11-14T10:00:00.000Z",
+        "by": "Rajesh Patil",
+        "text": "Posted against PO-SG-000011 · 400 pcs"
+      }
+    ]
   }
 ]

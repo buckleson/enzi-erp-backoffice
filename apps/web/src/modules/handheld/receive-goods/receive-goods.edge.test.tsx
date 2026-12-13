@@ -215,20 +215,21 @@ describe("Receive goods: finish", () => {
     expect((await receipts()).length).toBe(before + 1);
   });
 
-  it("GRN numbering continues after the seed (GRN-000018 → 19, then 20)", async () => {
+  // Spec update (S5.11): the seed now ends at GRN-000019 (Lanka PO-SG-000011), so numbering goes 20 then 21.
+  it("GRN numbering continues after the seed (GRN-000019 → 20, then 21)", async () => {
     await onlyLeft(PO_212, 2);
     await openPo(/^PO-IN-000212/);
     scan("FAB-JER-EMB");
     click("Finish");
     await finished();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("GRN-000019");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("GRN-000020");
     click("Back to the list");
     fireEvent.click(await screen.findByRole("button", { name: /^PO-IN-000212/ }));
     await screen.findByRole("textbox", { name: /^Scan/ });
     scan("FAB-JER-EMB");
     click("Finish");
     await finished();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("GRN-000020");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("GRN-000021");
   });
 
   it("the arrival is received elsewhere while counting: Finish is refused and nothing is written", async () => {

@@ -166,7 +166,8 @@ describe("edge: PO duplicate numbers at save time", () => {
   it("a Singapore order copies into the PO-SG series and ignores PO-IN numbers", async () => {
     stalled.add("purchase-orders");
     const copy = await duplicateOf("po-sg-000010");
-    expect(copy).toMatchObject({ companyId: "co-sg", number: "PO-SG-000011" });
+    // Spec update (S5.11): the seed now holds PO-SG-000011 (Lanka job-work), so the next Singapore number is 000012.
+    expect(copy).toMatchObject({ companyId: "co-sg", number: "PO-SG-000012" });
     await numbersUnique();
   });
 
