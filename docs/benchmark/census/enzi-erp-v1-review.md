@@ -2,7 +2,7 @@
 
 Read-only review (gh api; no code run). It is a separate vendor build ("ENZI-2") for the same client, from the same sources (requirements v2.0, intro deck, discovery answers).
 - Stack: NestJS/Fastify, Postgres 16 + RLS, Drizzle, pg-boss, React/Vite console, Expo mobile. Not our stack.
-- No license file → no right to copy code. We take ideas and rules only, and confirm client-facing rules with the user (ADR-052).
+- No license file, but the user owns it and allows reuse (ADR-052 addendum 1). We port pure logic and rules; framework code is rewritten for our stack. Client-facing rules that differ from approved modules are confirmed with the user.
 - Mature (≈9,900 commits, last 2026-12-13). Release 1 there = procurement, QC, production, logistics, finance; selling later.
 
 ## Useful (taken as ideas)
@@ -36,4 +36,4 @@ Field allowance per trip with a hard cap, founder-only top-up (BR-E2-06); a miss
 - Integration assumptions (not client answers): Razorpay + MSG91, Tally/Zoho (IN) and Xero (SG), Shiprocket.
 
 ## Not useful
-Their code (no license, other stack), synthetic seed data, multi-tenant RLS, simulation, agent process, UI (we have our own design system).
+Their framework code (other stack — port logic instead), synthetic seed data, multi-tenant RLS, simulation, agent process, UI (we have our own design system).

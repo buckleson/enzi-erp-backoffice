@@ -285,3 +285,6 @@ Cost sheet: BOM qty × rate (preferred supplier's agreed rate, else newest price
 
 ### ADR-052 — ENZI-ERP-V1 as an idea source only (2026-12-13)
 The user shared Cloudspears-Nik/ENZI-ERP-V1, a separate vendor build for the same client. It has no license and another stack, so no code or data is copied. Its rules are used as a checklist for Phase 5–7 planning (docs/benchmark/census/enzi-erp-v1-review.md). Client-facing rules that differ from our approved modules (offline POS, refund default, invoice number format, no hand SKU entry) are raised with the user, not adopted silently. First adoption: optional colourway on tech-pack BOM lines (their DEC-189; ENZI answer "BOM changes with colour") → S5.21.
+
+#### ADR-052 addendum 1 — the user owns ENZI-ERP-V1 (2026-12-13)
+The user said the repo is theirs ("built by me so you can if you want"), so its code, rules and data may be reused. Because the stacks differ (NestJS/Postgres/Drizzle vs our Next.js static export with a local repository port), we port pure business logic (calculations, tables, validation rules) with its tests into `packages/domain` where it fits, rewrite rather than copy framework code, and still confirm client-facing rules that differ from approved modules with the user.
