@@ -107,6 +107,14 @@ describe("grading and measuring", () => {
 });
 
 describe("updateDraft", () => {
+  it("an explicit undefined targetCost clears it, an absent key keeps it", () => {
+    const p = { ...pack(), targetCost: 500 };
+    const cleared = updateDraft(p, { targetCost: undefined }, ctx("designer"));
+    expect(cleared.ok && cleared.patch.targetCost).toBeUndefined();
+    const kept = updateDraft(p, { cmtRate: 1 }, ctx("designer"));
+    expect(kept.ok && kept.patch.targetCost).toBe(500);
+  });
+
   it("edits drafts only and validates", () => {
     expect(updateDraft(pack(), { cmtRate: 120 }, ctx("designer")).ok).toBe(true);
     for (const status of ["in-review", "approved", "superseded"] as const) {

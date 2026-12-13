@@ -1,0 +1,474 @@
+[
+  {
+    "id": "tp-pace-tee-v1",
+    "number": "TP-000001",
+    "styleId": "sty-pace-tee",
+    "version": 1,
+    "status": "approved",
+    "constructionNotes": "Single-needle shoulder seams with taped neck. Twin-needle hem and sleeve hem, 2 cm. Woven main label centre back neck.",
+    "changeNote": "First release.",
+    "poms": [
+      {
+        "code": "CH",
+        "name": "Chest (1 cm below armhole)",
+        "tolerance": 1,
+        "values": {
+          "XS": 48,
+          "S": 50,
+          "M": 52,
+          "L": 54,
+          "XL": 56,
+          "XXL": 58
+        }
+      },
+      {
+        "code": "LEN",
+        "name": "Body length from high point shoulder",
+        "tolerance": 1,
+        "values": {
+          "XS": 67,
+          "S": 68.5,
+          "M": 70,
+          "L": 71.5,
+          "XL": 73,
+          "XXL": 74.5
+        }
+      },
+      {
+        "code": "SLV",
+        "name": "Sleeve length",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 20,
+          "S": 20.5,
+          "M": 21,
+          "L": 21.5,
+          "XL": 22,
+          "XXL": 22.5
+        }
+      },
+      {
+        "code": "SH",
+        "name": "Shoulder width",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 42,
+          "S": 43,
+          "M": 44,
+          "L": 45,
+          "XL": 46,
+          "XXL": 47
+        }
+      },
+      {
+        "code": "NK",
+        "name": "Neck opening",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 17.4,
+          "S": 17.7,
+          "M": 18,
+          "L": 18.3,
+          "XL": 18.6,
+          "XXL": 18.9
+        }
+      }
+    ],
+    "bom": [
+      {
+        "materialId": "mat-jer-ember",
+        "qtyPerGarment": 0.28,
+        "uom": "kg",
+        "colourCode": "ember"
+      },
+      {
+        "materialId": "mat-jer-bone",
+        "qtyPerGarment": 0.28,
+        "uom": "kg",
+        "colourCode": "bone"
+      },
+      {
+        "materialId": "mat-jer-charcoal",
+        "qtyPerGarment": 0.28,
+        "uom": "kg",
+        "colourCode": "charcoal"
+      },
+      {
+        "materialId": "mat-lbl-care",
+        "qtyPerGarment": 1,
+        "uom": "pcs"
+      }
+    ],
+    "cmtRate": 165,
+    "targetCost": 820,
+    "attachments": [],
+    "currency": "INR",
+    "history": [
+      {
+        "at": "2026-10-20T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon created version 1."
+      },
+      {
+        "at": "2026-10-28T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon sent version 1 for approval."
+      },
+      {
+        "at": "2026-11-05T10:00:00.000Z",
+        "by": "Sujith",
+        "text": "Sujith approved version 1: Fit is good."
+      }
+    ]
+  },
+  {
+    "id": "tp-pace-tee-v2",
+    "number": "TP-000002",
+    "styleId": "sty-pace-tee",
+    "version": 2,
+    "status": "draft",
+    "constructionNotes": "Single-needle shoulder seams with taped neck. Twin-needle hem and sleeve hem, 2 cm. Woven main label centre back neck.",
+    "changeNote": "Chest 1 cm wider after the fit sample (SMP-000009).",
+    "poms": [
+      {
+        "code": "CH",
+        "name": "Chest (1 cm below armhole)",
+        "tolerance": 1,
+        "values": {
+          "XS": 49,
+          "S": 51,
+          "M": 53,
+          "L": 55,
+          "XL": 57,
+          "XXL": 59
+        }
+      },
+      {
+        "code": "LEN",
+        "name": "Body length from high point shoulder",
+        "tolerance": 1,
+        "values": {
+          "XS": 67,
+          "S": 68.5,
+          "M": 70,
+          "L": 71.5,
+          "XL": 73,
+          "XXL": 74.5
+        }
+      },
+      {
+        "code": "SLV",
+        "name": "Sleeve length",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 20,
+          "S": 20.5,
+          "M": 21,
+          "L": 21.5,
+          "XL": 22,
+          "XXL": 22.5
+        }
+      },
+      {
+        "code": "SH",
+        "name": "Shoulder width",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 42,
+          "S": 43,
+          "M": 44,
+          "L": 45,
+          "XL": 46,
+          "XXL": 47
+        }
+      },
+      {
+        "code": "NK",
+        "name": "Neck opening",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 17.4,
+          "S": 17.7,
+          "M": 18,
+          "L": 18.3,
+          "XL": 18.6,
+          "XXL": 18.9
+        }
+      }
+    ],
+    "bom": [
+      {
+        "materialId": "mat-jer-ember",
+        "qtyPerGarment": 0.28,
+        "uom": "kg",
+        "colourCode": "ember"
+      },
+      {
+        "materialId": "mat-jer-bone",
+        "qtyPerGarment": 0.28,
+        "uom": "kg",
+        "colourCode": "bone"
+      },
+      {
+        "materialId": "mat-jer-charcoal",
+        "qtyPerGarment": 0.28,
+        "uom": "kg",
+        "colourCode": "charcoal"
+      },
+      {
+        "materialId": "mat-lbl-care",
+        "qtyPerGarment": 1,
+        "uom": "pcs"
+      }
+    ],
+    "cmtRate": 165,
+    "targetCost": 820,
+    "attachments": [],
+    "currency": "INR",
+    "history": [
+      {
+        "at": "2026-12-09T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon created version 2 from version 1."
+      },
+      {
+        "at": "2026-12-10T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon edited the draft."
+      }
+    ]
+  },
+  {
+    "id": "tp-flex-jogger-v1",
+    "number": "TP-000003",
+    "styleId": "sty-flex-jogger",
+    "version": 1,
+    "status": "approved",
+    "constructionNotes": "Elastic waistband 25 mm with internal drawcord and two eyelets. Side seam pockets. Bar-tack at pocket corners.",
+    "changeNote": "First release.",
+    "poms": [
+      {
+        "code": "WST",
+        "name": "Waist (relaxed)",
+        "tolerance": 1,
+        "values": {
+          "XS": 34,
+          "S": 36,
+          "M": 38,
+          "L": 40,
+          "XL": 42,
+          "XXL": 44
+        }
+      },
+      {
+        "code": "HIP",
+        "name": "Hip (12 cm below waist)",
+        "tolerance": 1,
+        "values": {
+          "XS": 48,
+          "S": 50,
+          "M": 52,
+          "L": 54,
+          "XL": 56,
+          "XXL": 58
+        }
+      },
+      {
+        "code": "RISE",
+        "name": "Front rise",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 27,
+          "S": 27.5,
+          "M": 28,
+          "L": 28.5,
+          "XL": 29,
+          "XXL": 29.5
+        }
+      },
+      {
+        "code": "INS",
+        "name": "Inseam",
+        "tolerance": 1,
+        "values": {
+          "XS": 72,
+          "S": 73,
+          "M": 74,
+          "L": 75,
+          "XL": 76,
+          "XXL": 77
+        }
+      },
+      {
+        "code": "LO",
+        "name": "Leg opening",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 15.2,
+          "S": 15.6,
+          "M": 16,
+          "L": 16.4,
+          "XL": 16.8,
+          "XXL": 17.2
+        }
+      }
+    ],
+    "bom": [
+      {
+        "materialId": "mat-try-charcoal",
+        "qtyPerGarment": 0.55,
+        "uom": "kg"
+      },
+      {
+        "materialId": "mat-els-25",
+        "qtyPerGarment": 0.9,
+        "uom": "m"
+      },
+      {
+        "materialId": "mat-drw-cot-140",
+        "qtyPerGarment": 1,
+        "uom": "pcs"
+      },
+      {
+        "materialId": "mat-lbl-care",
+        "qtyPerGarment": 1,
+        "uom": "pcs"
+      }
+    ],
+    "cmtRate": 210,
+    "targetCost": 1050,
+    "attachments": [],
+    "currency": "INR",
+    "history": [
+      {
+        "at": "2026-10-14T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon created version 1."
+      },
+      {
+        "at": "2026-10-24T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon sent version 1 for approval."
+      },
+      {
+        "at": "2026-11-02T10:00:00.000Z",
+        "by": "Sujith",
+        "text": "Sujith approved version 1."
+      }
+    ]
+  },
+  {
+    "id": "tp-shift-hoodie-v1",
+    "number": "TP-000004",
+    "styleId": "sty-shift-hoodie",
+    "version": 1,
+    "status": "in-review",
+    "constructionNotes": "Kangaroo pocket, lined two-piece hood with flat drawcord. Rib cuffs and hem. Cover-stitched seams.",
+    "changeNote": "First release.",
+    "poms": [
+      {
+        "code": "CH",
+        "name": "Chest (1 cm below armhole)",
+        "tolerance": 1,
+        "values": {
+          "XS": 53,
+          "S": 55,
+          "M": 57,
+          "L": 59,
+          "XL": 61,
+          "XXL": 63
+        }
+      },
+      {
+        "code": "LEN",
+        "name": "Body length from high point shoulder",
+        "tolerance": 1,
+        "values": {
+          "XS": 65,
+          "S": 66.5,
+          "M": 68,
+          "L": 69.5,
+          "XL": 71,
+          "XXL": 72.5
+        }
+      },
+      {
+        "code": "SLV",
+        "name": "Sleeve length",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 61,
+          "S": 62,
+          "M": 63,
+          "L": 64,
+          "XL": 65,
+          "XXL": 66
+        }
+      },
+      {
+        "code": "SH",
+        "name": "Shoulder drop width",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 46,
+          "S": 47,
+          "M": 48,
+          "L": 49,
+          "XL": 50,
+          "XXL": 51
+        }
+      },
+      {
+        "code": "HD",
+        "name": "Hood height",
+        "tolerance": 0.5,
+        "values": {
+          "XS": 35,
+          "S": 35.5,
+          "M": 36,
+          "L": 36.5,
+          "XL": 37,
+          "XXL": 37.5
+        }
+      }
+    ],
+    "bom": [
+      {
+        "materialId": "mat-try-bone",
+        "qtyPerGarment": 0.62,
+        "uom": "kg"
+      },
+      {
+        "materialId": "mat-rib-bone",
+        "qtyPerGarment": 0.08,
+        "uom": "kg"
+      },
+      {
+        "materialId": "mat-drw-cot-140",
+        "qtyPerGarment": 1,
+        "uom": "pcs"
+      },
+      {
+        "materialId": "mat-lbl-care",
+        "qtyPerGarment": 1,
+        "uom": "pcs"
+      }
+    ],
+    "cmtRate": 260,
+    "targetCost": 1400,
+    "attachments": [],
+    "currency": "INR",
+    "history": [
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon created version 1."
+      },
+      {
+        "at": "2026-12-10T10:00:00.000Z",
+        "by": "Kabir Menon",
+        "text": "Kabir Menon sent version 1 for approval."
+      }
+    ]
+  }
+]
