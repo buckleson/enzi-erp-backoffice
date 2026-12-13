@@ -19,6 +19,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
   - S0.3.1 Affected-only workflow 235b2fe (GitHub green: code push 7/7 tasks, docs push 0 tasks) [x]
 
 ## Phase 0 — Follow-ups
+- Demo seed: PO-IN-000224 shows "materials issued" though prd-000001 has stage reports (the app moves the PO on the first report entered in the app; changing the seed breaks 11 tests and the all-statuses seed check — needs another materials-issued PO first) [ ]
 - Web unit tests time out at the 5 s default under full-run load (they pass alone, every gate); raise vitest testTimeout for apps/web or split the run [ ]
 - "Orders not shipped" tile (Today, Selling overview) counts all time but its report link defaults to the last 30 days; make the link open the same range [ ]
 - Promotion dates and style launchOn accept impossible dates (format-only check, promotion.ts:10, style.ts); validate real calendar dates 6bb4504 [x]
@@ -250,7 +251,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.21 Colour-specific BOM lines on tech packs + cost sheet per colour (ADR-052) (A) 82bfaa0 [x]
 - S5.7a AQL 4.0 small-lot rows corrected from ENZI-ERP-V1 table (ADR-049 addendum 1) (B) f574ae8 [x]
 - S5.7b Port inspection judgement (suggested result, missing items) from ENZI-ERP-V1 (B) 520a63f [x]
-- S5.19 E2E Making (test writer) (full gate first) [.]
+- S5.19 E2E Making (test writer) (writing; full gate on main running) [.]
 - S5.20 Republish Pages + user approval [ ]
 
 ## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
