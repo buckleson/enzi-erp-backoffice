@@ -2,7 +2,7 @@ import type { FxRate, Material } from "../masters";
 import { agreedRate, type PriceListEntry } from "../procurement/price-list";
 import { latestRateToInr, round2 } from "../procurement/purchase-order";
 import type { Style } from "../product/style";
-import type { TechPack } from "./tech-pack";
+import { bomFor, type TechPack } from "./tech-pack";
 
 export type CostLine = {
   materialId: string;
@@ -37,12 +37,16 @@ type Input = {
   fxRates: readonly FxRate[];
   style: Pick<Style, "cost" | "mrp">;
   date: string;
+  /** Cost this colour's BOM; without it only lines for every colour are costed. */
+  colourCode?: string;
 };
 
 /** A style's cost per garment from its tech pack, worked out on the spot and never stored. */
-export function costSheet({ techPack, materials, priceLists, fxRates, style, date }: Input): CostSheet {
+export function costSheet({ techPack, materials, priceLists, fxRates, style, date, colourCode }: Input): CostSheet {
   const flags: string[] = [];
-  const lines = techPack.bom.map((b): CostLine => {
+  const bom = colourCode ? bomFor(techPack, colourCode) : techPack.bom.filter((b) => b.colourCode === undefined);
+  if (!colourCode && bom.length < techPack.bom.length) flags.push("Some lines are colour-specific; pick a colour");
+  const lines = bom.map((b): CostLine => {
     const m = materials.find((x) => x.id === b.materialId);
     const name = m?.name ?? b.materialId;
     const base = { materialId: b.materialId, name, qty: b.qtyPerGarment, uom: b.uom };

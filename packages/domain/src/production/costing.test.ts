@@ -63,4 +63,20 @@ describe("costSheet", () => {
     expect(s.lines).toEqual([]);
     expect(s.totals).toMatchObject({ materials: 0, cmt: 100, perGarment: 100 });
   });
+
+  it("costs one colour's BOM, or uncoloured lines with a flag when no colour is picked", () => {
+    const bom = [
+      { materialId: "a", qtyPerGarment: 1, uom: "m" },
+      { materialId: "b", qtyPerGarment: 1, uom: "m", colourCode: "red" },
+      { materialId: "b", qtyPerGarment: 2, uom: "m", colourCode: "blue" },
+    ];
+    const input = { techPack: { bom, cmtRate: 0, currency: "INR" }, materials: [mat("a"), mat("b")], priceLists: [pl("1", "a", "s", 10, "2026-01-01"), pl("2", "b", "s", 5, "2026-01-01")], fxRates: fx, style, date };
+    const red = costSheet({ ...input, colourCode: "red" });
+    expect(red.totals.materials).toBe(15);
+    expect(red.flags).toEqual([]);
+    expect(costSheet({ ...input, colourCode: "blue" }).totals.materials).toBe(20);
+    const none = costSheet(input);
+    expect(none.lines.map((l) => l.materialId)).toEqual(["a"]);
+    expect(none.flags).toEqual(["Some lines are colour-specific; pick a colour"]);
+  });
 });

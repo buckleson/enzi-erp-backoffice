@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Actor } from "../procurement/requisition";
 import {
   approve,
+  bomFor,
   checkVersionFree,
   createTechPack,
   gradePom,
@@ -12,6 +13,7 @@ import {
   returnToDraft,
   submit,
   updateDraft,
+  validateContent,
   type TechPack,
 } from "./tech-pack";
 
@@ -117,5 +119,24 @@ describe("updateDraft", () => {
     expect(updateDraft(pack(), { poms: [{ ...pom, tolerance: -1 }] }, ctx("designer")).ok).toBe(false);
     expect(updateDraft(pack(), { poms: [pom, pom] }, ctx("designer")).ok).toBe(false);
     expect(updateDraft(pack(), { cmtRate: 1 }, ctx("sourcing")).ok).toBe(false);
+  });
+});
+
+describe("colour-specific BOM", () => {
+  const line = (materialId: string, colourCode?: string) => ({ materialId, qtyPerGarment: 1, uom: "m", ...(colourCode ? { colourCode } : {}) });
+  const check = (bom: ReturnType<typeof line>[]) => validateContent({ poms: [], bom, cmtRate: 0 });
+
+  it("allows one line per material and colour, refuses mixing and duplicates", () => {
+    expect(check([line("m", "red"), line("m", "blue"), line("n")])).toBeNull();
+    expect(check([line("m"), line("m", "red")])).toMatch(/both/);
+    expect(check([line("m", "red"), line("m")])).toMatch(/both/);
+    expect(check([line("m", "red"), line("m", "red")])).toMatch(/twice/);
+    expect(check([line("m"), line("m")])).toMatch(/twice/);
+  });
+
+  it("bomFor returns uncoloured lines plus that colour's lines", () => {
+    const bom = [line("a"), line("b", "red"), line("b", "blue")];
+    expect(bomFor({ bom }, "red")).toEqual([line("a"), line("b", "red")]);
+    expect(bomFor({ bom }, "green")).toEqual([line("a")]);
   });
 });
