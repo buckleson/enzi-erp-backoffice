@@ -44,15 +44,16 @@ const deepFreeze = <T>(o: T): T => {
 // ---------------- AC1 aqlPlan ----------------
 describe("aqlPlan edges", () => {
   const plan = (n: number, ac: number) => ({ sampleSize: n, accept: ac, reject: ac + 1 });
-  const C = plan(5, 0);
+  const C = plan(3, 0);
+  const E = plan(13, 1);
   const M = plan(315, 21);
   // [lastOfLower, lowerLetter, lowerPlan, firstOfUpper, upperLetter, upperPlan]
   const boundaries: [number, string, SamplePlan, string, SamplePlan][] = [
     [8, "A", C, "B", C],
     [15, "B", C, "C", C],
-    [25, "C", C, "D", C],
-    [50, "D", C, "E", plan(13, 1)],
-    [90, "E", plan(13, 1), "F", plan(20, 2)],
+    [25, "C", C, "D", E],
+    [50, "D", E, "E", E],
+    [90, "E", E, "F", plan(20, 2)],
     [150, "F", plan(20, 2), "G", plan(32, 3)],
     [280, "G", plan(32, 3), "H", plan(50, 5)],
     [500, "H", plan(50, 5), "J", plan(80, 7)],
@@ -74,14 +75,15 @@ describe("aqlPlan edges", () => {
     expect(aqlPlan(1)).toEqual({ codeLetter: "A", sampleSize: 1, accept: 0, reject: 1 });
     expect(aqlPlan(2)).toEqual({ codeLetter: "A", sampleSize: 2, accept: 0, reject: 1 });
   });
-  it("lot 3 with n 5 inspects 3; lot 5 inspects 5; lot 13 (E n 13) is never below lot", () => {
-    expect(aqlPlan(3)!.sampleSize).toBe(3);
-    expect(aqlPlan(5)!.sampleSize).toBe(5);
-    expect(aqlPlan(4)!.sampleSize).toBe(4);
+  it("A-C use n 3: lot 3 inspects 3, lot 4+ inspects 3", () => {
+    expect(aqlPlan(3)).toEqual({ codeLetter: "A", sampleSize: 3, accept: 0, reject: 1 });
+    expect(aqlPlan(4)!.sampleSize).toBe(3);
+    expect(aqlPlan(5)!.sampleSize).toBe(3);
+    expect(aqlPlan(16)).toEqual({ codeLetter: "C", sampleSize: 3, accept: 0, reject: 1 });
   });
-  it("D (26-50) uses the C plan n 5 0/1, not E", () => {
-    expect(aqlPlan(26)).toEqual({ codeLetter: "D", sampleSize: 5, accept: 0, reject: 1 });
-    expect(aqlPlan(50)).toEqual({ codeLetter: "D", sampleSize: 5, accept: 0, reject: 1 });
+  it("D (26-50) uses n 13 1/2, same as E", () => {
+    expect(aqlPlan(26)).toEqual({ codeLetter: "D", sampleSize: 13, accept: 1, reject: 2 });
+    expect(aqlPlan(50)).toEqual({ codeLetter: "D", sampleSize: 13, accept: 1, reject: 2 });
   });
   it("very large lots stay on the M plan", () => {
     expect(aqlPlan(10_000_000)).toEqual({ codeLetter: "Q", ...M });
@@ -211,8 +213,14 @@ describe("recordResult edges", () => {
       .toMatchObject({ patch: { status: "failed" } });
     expect(recordResult(insp({ lotSize: 3 }), input, poms, ctx("qc"))).toMatchObject({ patch: { status: "passed" } });
   });
-  it("lot 26-50 (D -> C plan Ac 0): one major fails", () => {
-    expect(recordResult(insp({ lotSize: 40 }), { ...input, defects: [d("major", 1)], outcome: "rework" }, poms, ctx("qc")))
+  it("small lot C (Ac 0): one major fails", () => {
+    expect(recordResult(insp({ lotSize: 20 }), { ...input, defects: [d("major", 1)], outcome: "rework" }, poms, ctx("qc")))
+      .toMatchObject({ patch: { status: "failed" } });
+  });
+  it("lot 26-50 (D, Ac 1): one major passes, two fail", () => {
+    expect(recordResult(insp({ lotSize: 40 }), { ...input, defects: [d("major", 1)] }, poms, ctx("qc")))
+      .toMatchObject({ patch: { status: "passed" } });
+    expect(recordResult(insp({ lotSize: 40 }), { ...input, defects: [d("major", 2)], outcome: "rework" }, poms, ctx("qc")))
       .toMatchObject({ patch: { status: "failed" } });
   });
   it("outcome on a pass is refused for both values", () => {

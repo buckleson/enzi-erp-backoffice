@@ -65,11 +65,11 @@ const CODE_LETTERS: readonly (readonly [number, string])[] = [
 ];
 
 /**
- * Normal single sampling, AQL 4.0: the plan each letter really uses.
- * A, B, C follow the arrow down to n 5 (0/1); D follows the arrow up to C; N, P, Q follow it up to M (n 315, 21/22).
+ * Normal single sampling, AQL 4.0, arrows resolved (ISO 2859-1 Table II-A; ADR-049 addendum 1).
+ * A, B, C use n 3 (0/1); D, E use n 13 (1/2); N, P, Q follow the arrow up to M (n 315, 21/22).
  */
 const AQL_4_0: Record<string, readonly [n: number, ac: number, re: number]> = {
-  A: [5, 0, 1], B: [5, 0, 1], C: [5, 0, 1], D: [5, 0, 1], E: [13, 1, 2], F: [20, 2, 3], G: [32, 3, 4],
+  A: [3, 0, 1], B: [3, 0, 1], C: [3, 0, 1], D: [13, 1, 2], E: [13, 1, 2], F: [20, 2, 3], G: [32, 3, 4],
   H: [50, 5, 6], J: [80, 7, 8], K: [125, 10, 11], L: [200, 14, 15], M: [315, 21, 22],
   N: [315, 21, 22], P: [315, 21, 22], Q: [315, 21, 22],
 };

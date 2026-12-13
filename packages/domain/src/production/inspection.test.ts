@@ -29,8 +29,10 @@ describe("aqlPlan", () => {
     expect(aqlPlan(2000)).toMatchObject({ sampleSize: 125, accept: 10, reject: 11 });
   });
   it("follows the arrows and inspects a small lot in full", () => {
-    expect(aqlPlan(20)).toMatchObject({ codeLetter: "C", sampleSize: 5, accept: 0 });
-    expect(aqlPlan(40)).toMatchObject({ codeLetter: "D", sampleSize: 5, accept: 0, reject: 1 });
+    expect(aqlPlan(20)).toMatchObject({ codeLetter: "C", sampleSize: 3, accept: 0, reject: 1 });
+    expect(aqlPlan(10)).toMatchObject({ codeLetter: "B", sampleSize: 3, accept: 0, reject: 1 });
+    expect(aqlPlan(2)).toMatchObject({ codeLetter: "A", sampleSize: 2, accept: 0, reject: 1 });
+    expect(aqlPlan(40)).toMatchObject({ codeLetter: "D", sampleSize: 13, accept: 1, reject: 2 });
     expect(aqlPlan(60)).toMatchObject({ sampleSize: 13, accept: 1, reject: 2 });
     expect(aqlPlan(3)).toMatchObject({ sampleSize: 3, accept: 0, reject: 1 });
     expect(aqlPlan(600000)).toMatchObject({ codeLetter: "Q", sampleSize: 315, accept: 21 });
