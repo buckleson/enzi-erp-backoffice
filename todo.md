@@ -215,7 +215,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S-G.19 Scheduled reports (demo) (dev B, reassigned) b5dde8b [x]
 - S-G.20 Audit trail with before/after (dev A) 2e14594 [x]
 - S-G.21 E2E wave G (test writer) cf63d43 [x]
-- S-G.22 Republish Pages + user approval (gh-pages f22fb77; awaiting approval) [.]
+- S-G.22 Republish Pages + user approval (gh-pages f22fb77; approved 2026-12-13) [x]
 
 ## Module census (user request 2026-12-12: research every module/sub-module of reference ERPs, check past phases, then continue)
 - R.1 Procurement census + ENZI match (sonnet) [x]
@@ -228,7 +228,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - R.8 Gap plan: P1 gaps in phases 1–4 → fix tasks; Phase 5 plan from R.5 (orchestrator; docs/benchmark/census/README.md) [x]
 
 ## Phase 5 — Production and Quality (after wave G; plan from docs/benchmark/census/production.md)
-- Plan Phase 5 tasks (planner) [ ]
+- Plan Phase 5 tasks (planner; census top-up first) [.]
 
 ## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
 - Plan Phase 6 tasks [ ]
