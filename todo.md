@@ -244,7 +244,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.13 Inspection screens (B) [ ]
 - S5.14 Final inspection gate on receipts (B) [ ]
 - S5.15 Close-out: consumption vs plan (C) (domain part developing early) [.]
-- S5.16 Factory scorecard + weekly report hook (B) (domain part developing early) [.]
+- S5.16 Factory scorecard + weekly report hook (B) (domain 263f281 done; screen after S5.13) [.]
 - S5.17 Making attention items (A) [ ]
 - S5.18 Search covers Making (B) [ ]
 - S5.21 Colour-specific BOM lines on tech packs + cost sheet per colour (ADR-052) (A) 82bfaa0 [x]
