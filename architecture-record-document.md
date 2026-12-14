@@ -294,3 +294,5 @@ Cross-checked against the user's own ENZI-ERP-V1 `scqc.aql_table` (ISO 2859-1 Ta
 
 #### ADR-052 addendum 2 — till and invoice rules reviewed against ENZI-ERP-V1 (2026-12-13)
 Kept as approved: no offline billing (answer 8.4), refunds as store credit only (9.6), our invoice number format `<state>-<series>-<FY>-<seq>` (16 characters, per GSTIN × FY × series; adviser confirms, 8.6). The user chose to keep typing a SKU code at the till allowed (scan or type + Enter), not ENZI-ERP-V1's scan-only rule.
+
+The user approved Phase 5 Production and Quality ("Approve, continue") after publishing (gh-pages f4421d9, 2026-12-14). Phase 6 Finance planning starts next.
