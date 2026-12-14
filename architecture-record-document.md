@@ -335,3 +335,4 @@ Following the user's own ENZI-ERP-V1 rule RULE-B4-25 (design note fn8-fn9), insu
 
 #### ADR-057 addendum 1 — ledger go-live and opening history (2026-12-14)
 Each book's ledger starts at the start of its earliest open period (2026-11-01 in the demo). Source events dated before that are opening history: the posting runner neither posts them nor lists them as exceptions, and the Money overview shows their count. Events on or after go-live that fall in a closed period are still exceptions. Customs-transfer source keys include the SKU so several SKUs under one receipt each post.
+Refinement (2026-12-14): a book's go-live is the earlier of the start of its earliest open period and the start of the period holding its earliest posted journal, so closing a period after posting never hides late events in it (they become exceptions). Journals posted in one run are numbered by date, then source key.
