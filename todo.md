@@ -256,9 +256,9 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
 - Plan Phase 6 tasks (research top-up docs/benchmark/census/finance-topup.md) [x]
-- S6.1 Money access, nav, links, attention kinds, domain export (A) [ ]
-- S6.2 Money units and FX (B) [ ]
-- S6.3 Books, chart, fiscal calendar, period rules (C) [ ]
+- S6.1 Money access, nav, links, attention kinds, domain export (A) (developing) [.]
+- S6.2 Money units and FX (B) (developing) [.]
+- S6.3 Books, chart, fiscal calendar, period rules (C) cb25d7d [x]
 - S6.4 Journal core (A) [ ]
 - S6.5 Landed cost allocation (B) [ ]
 - S6.6 Stock valuation and COGS (B) [ ]
