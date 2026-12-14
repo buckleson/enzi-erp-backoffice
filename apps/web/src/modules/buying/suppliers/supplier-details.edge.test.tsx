@@ -306,17 +306,21 @@ describe("supplier detail", () => {
     expect(p.textContent).not.toContain("50200012345678");
   });
 
-  it("a foreign supplier shows only the address in the panel", async () => {
+  it("a foreign supplier shows the address and a SWIFT bank, no GSTIN or IFSC", async () => {
     ui(<SupplierDetail id="sup-valbiella" />);
     const p = await panel();
     expect(p).toHaveTextContent("Via Roma 12, Biella, 13900, Italy");
     expect(within(p).queryByText("GSTIN")).not.toBeInTheDocument();
-    expect(within(p).queryByText("Bank account")).not.toBeInTheDocument();
+    expect(within(p).queryByText("IFSC")).not.toBeInTheDocument();
+    expect(p).toHaveTextContent("Tessitura Valbiella Ltd, account ending 1111");
+    expect(within(p).getByText("SWIFT")).toBeInTheDocument();
+    expect(p).toHaveTextContent("BCITITMM");
+    expect(p.textContent).not.toContain("7001111111");
     expect(p.textContent).not.toContain("undefined");
   });
 
   it("no panel when nothing is set", async () => {
-    await supplierRepo.update("sup-bursa", { address: undefined });
+    await supplierRepo.update("sup-bursa", { address: undefined, bank: undefined });
     ui(<SupplierDetail id="sup-bursa" />);
     await screen.findByRole("heading", { name: "Contacts" });
     expect(screen.queryByRole("heading", { name: "Address, tax and bank" })).not.toBeInTheDocument();

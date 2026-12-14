@@ -30,8 +30,9 @@ import {
   toast,
 } from "@enzi/ui";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLogActivity, useActivity } from "@/src/data/activity";
 import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
@@ -40,7 +41,7 @@ import { poHooks } from "../purchase-orders/data";
 import { PoStatusPill } from "../purchase-orders/ui";
 import { receiptHooks } from "../receipts/data";
 import { formatDay } from "../contracts/format";
-import { ALL, supplierHooks } from "./data";
+import { ALL, supplierHooks, verifyBank } from "./data";
 import { SupplierStatusPill } from "./status-pill";
 import { READ_ONLY } from "../read-only";
 import { editHref, recordHref } from "@/src/shell/links";
@@ -49,7 +50,9 @@ const pct = (v: number | null) => (v === null ? "–" : `${v}%`);
 
 export function SupplierDetail({ id }: { id: string }) {
   const router = useRouter();
-  const { user, can } = useSession();
+  const { user, users, can } = useSession();
+  const verifying = useRef(false);
+  const qc = useQueryClient();
   const manage = can("supplier.manage");
   const { data: supplier, isPending } = supplierHooks.useOne(id);
   const update = supplierHooks.useUpdate();
@@ -101,6 +104,21 @@ export function SupplierDetail({ id }: { id: string }) {
     await log({ recordType: "supplier", recordId: id, by: user.name, text: "Released from hold" });
     toast(`${supplier.name} is released and can get new purchase orders.`);
   };
+  const verify = async () => {
+    if (!supplier.bank || verifying.current) return;
+    if (!can("bank.verify")) return void toast("Only finance or a founder can verify bank details.");
+    verifying.current = true;
+    try {
+      const r = await verifyBank(id, user, nameOf);
+      if (!r.ok) return void toast(r.error);
+      await qc.invalidateQueries({ queryKey: ["suppliers"] });
+      await qc.invalidateQueries({ queryKey: ["activity"] });
+      toast("The bank details are verified.");
+    } finally {
+      verifying.current = false;
+    }
+  };
+  const nameOf = (uid: string) => users.find((u) => u.id === uid)?.name ?? uid;
   const destroy = async () => {
     if (!manage) return void toast(READ_ONLY);
     await remove.mutateAsync(id);
@@ -283,7 +301,23 @@ export function SupplierDetail({ id }: { id: string }) {
                 ...(supplier.bank
                   ? [
                       { label: "Bank account", value: `${supplier.bank.accountName}, account ending ${supplier.bank.accountNo.slice(-4)}` },
-                      { label: "IFSC", value: supplier.bank.ifsc },
+                      ...(supplier.bank.ifsc ? [{ label: "IFSC", value: supplier.bank.ifsc }] : []),
+                      ...(supplier.bank.swift ? [{ label: "SWIFT", value: supplier.bank.swift }] : []),
+                      {
+                        label: "Verification",
+                        value: supplier.bank.verifiedBy ? (
+                          <span>Verified by {nameOf(supplier.bank.verifiedBy)}{supplier.bank.verifiedAt ? ` on ${formatDay(supplier.bank.verifiedAt)}` : ""}</span>
+                        ) : (
+                          <span className="flex flex-wrap items-center gap-2">
+                            <StatusPill tone="amber">Not verified</StatusPill>
+                            {can("bank.verify") && (
+                              <Button size="sm" variant="outline" onClick={verify}>
+                                Verify bank details
+                              </Button>
+                            )}
+                          </span>
+                        ),
+                      },
                     ]
                   : []),
               ]}

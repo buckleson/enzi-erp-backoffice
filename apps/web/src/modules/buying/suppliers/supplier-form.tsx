@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday } from "@enzi/domain/dates";
 import { SUPPLIER_KINDS, SupplierInputSchema, type Supplier } from "@enzi/domain";
 import { Button, EmptyState, Field, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from "@enzi/ui";
 import Link from "next/link";
@@ -56,6 +57,7 @@ function FormBody({ existing }: { existing?: Supplier }) {
   const [accountName, setAccountName] = useState(existing?.bank?.accountName ?? "");
   const [accountNo, setAccountNo] = useState(existing?.bank?.accountNo ?? "");
   const [ifsc, setIfsc] = useState(existing?.bank?.ifsc ?? "");
+  const [swift, setSwift] = useState(existing?.bank?.swift ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = async (e: FormEvent) => {
@@ -75,8 +77,8 @@ function FormBody({ existing }: { existing?: Supplier }) {
         : undefined,
       gstin: gstin.trim().toUpperCase() || undefined,
       pan: pan.trim().toUpperCase() || undefined,
-      bank: accountName.trim() || accountNo.trim() || ifsc.trim()
-        ? { accountName: accountName.trim(), accountNo: accountNo.trim(), ifsc: ifsc.trim().toUpperCase() }
+      bank: accountName.trim() || accountNo.trim() || ifsc.trim() || swift.trim()
+        ? { ...existing?.bank, accountName: accountName.trim(), accountNo: accountNo.trim(), ifsc: ifsc.trim().toUpperCase() || undefined, swift: swift.trim().toUpperCase() || undefined }
         : undefined,
       status: existing?.status ?? "active",
       holdReason: existing?.holdReason,
@@ -89,12 +91,17 @@ function FormBody({ existing }: { existing?: Supplier }) {
     }
     setErrors({});
     if (existing) {
-      await update.mutateAsync({ id: existing.id, patch: parsed.data });
+      const was = existing.bank;
+      const now = parsed.data.bank;
+      const changed = was?.accountName !== now?.accountName || was?.accountNo !== now?.accountNo || was?.ifsc !== now?.ifsc || was?.swift !== now?.swift;
+      const patch = changed && now ? { ...parsed.data, bank: { ...now, changedBy: user.id, changedAt: localToday(), verifiedBy: undefined, verifiedAt: undefined } } : parsed.data;
+      await update.mutateAsync({ id: existing.id, patch });
       await log({ recordType: "supplier", recordId: existing.id, by: user.name, text: "Edited the supplier details" });
       toast(`${parsed.data.name} is saved.`);
       router.push(recordHref("suppliers", existing.id));
     } else {
-      const row = await create.mutateAsync(parsed.data);
+      const bank = parsed.data.bank && { ...parsed.data.bank, changedBy: user.id, changedAt: localToday() };
+      const row = await create.mutateAsync({ ...parsed.data, bank });
       await log({ recordType: "supplier", recordId: row.id, by: user.name, text: `Added ${row.name} as a supplier` });
       toast(`${row.name} is added to your suppliers.`);
       router.push(recordHref("suppliers", row.id));
@@ -204,8 +211,11 @@ function FormBody({ existing }: { existing?: Supplier }) {
           <Field label="Bank account number" htmlFor="s-bank-no" error={errors["bank.accountNo"]}>
             <Input id="s-bank-no" value={accountNo} onChange={(e) => setAccountNo(e.target.value)} />
           </Field>
-          <Field label="IFSC" htmlFor="s-ifsc" error={errors["bank.ifsc"]}>
+          <Field label="IFSC" htmlFor="s-ifsc" hint="Indian suppliers. Enter an IFSC or a SWIFT code." error={errors["bank.ifsc"]}>
             <Input id="s-ifsc" value={ifsc} onChange={(e) => setIfsc(e.target.value)} />
+          </Field>
+          <Field label="SWIFT code" htmlFor="s-swift" hint="Foreign suppliers." error={errors["bank.swift"]}>
+            <Input id="s-swift" value={swift} onChange={(e) => setSwift(e.target.value)} />
           </Field>
         </div>
       </section>

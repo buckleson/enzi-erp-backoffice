@@ -91,11 +91,22 @@ export const SupplierAddressSchema = z.object({
   pin: z.string().optional(),
   country: z.string().min(1, "Enter the country"),
 });
-export const SupplierBankSchema = z.object({
-  accountName: z.string().min(1, "Enter the account name"),
-  accountNo: z.string().min(1, "Enter the account number"),
-  ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC, like HDFC0001234"),
-});
+export const SupplierBankSchema = z
+  .object({
+    accountName: z.string().min(1, "Enter the account name"),
+    accountNo: z.string().min(1, "Enter the account number"),
+    /** Indian suppliers. */
+    ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC, like HDFC0001234").optional(),
+    /** Foreign suppliers: 8 or 11 characters. */
+    swift: z.string().regex(/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/, "Enter a valid SWIFT code, like HABBPKKA or HABBPKKAXXX").optional(),
+    /** Who last changed these details and when (user id, YYYY-MM-DD). */
+    changedBy: z.string().min(1).optional(),
+    changedAt: z.string().optional(),
+    /** A different person confirms a change before the supplier is paid (BR-E1-06). */
+    verifiedBy: z.string().min(1).optional(),
+    verifiedAt: z.string().optional(),
+  })
+  .refine((b) => !!b.ifsc || !!b.swift, { message: "Enter an IFSC or a SWIFT code", path: ["ifsc"] });
 export const SupplierSchema = z.object({
   ...record,
   name: z.string().min(1),

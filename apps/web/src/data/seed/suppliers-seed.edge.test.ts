@@ -1,4 +1,4 @@
-// S-G.2 edges: supplier seed addresses, GSTIN, PAN and bank.
+// S-G.2 edges: supplier seed addresses, GSTIN, PAN and bank. S6.15: foreign suppliers have SWIFT banks; verification stamps.
 import { SupplierSchema } from "@enzi/domain";
 import { GSTIN_FORMAT } from "@enzi/domain/sales/gst";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ type Row = (typeof seed)[number] & {
   address?: { line1: string; city: string; state?: string; pin?: string; country: string };
   gstin?: string;
   pan?: string;
-  bank?: { accountName: string; accountNo: string; ifsc: string };
+  bank?: { accountName: string; accountNo: string; ifsc?: string; swift?: string; changedBy?: string; changedAt?: string; verifiedBy?: string; verifiedAt?: string };
 };
 const rows = seed as Row[];
 const indian = rows.filter((s) => s.country === "India");
@@ -50,10 +50,36 @@ describe("supplier seed", () => {
     expect(new Set(indian.map((s) => s.pan)).size).toBe(4);
   });
 
-  it.each(foreign.map((s) => [s.id, s] as const))("%s (foreign) has no GSTIN, PAN or bank", (_id, s) => {
+  it.each(foreign.map((s) => [s.id, s] as const))("%s (foreign) has no GSTIN or PAN but has a SWIFT bank", (_id, s) => {
     expect(s.gstin).toBeUndefined();
     expect(s.pan).toBeUndefined();
-    expect(s.bank).toBeUndefined();
+    expect(s.bank?.swift).toMatch(/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/);
+    expect(s.bank?.ifsc).toBeUndefined();
+    expect(s.bank?.accountName).toBeTruthy();
+    expect(s.bank?.accountNo.length).toBeGreaterThanOrEqual(4);
+  });
+
+  // S6.15 (ADR-058 + addendum 1): every bank is changed by Aditi and verified by Farah or Sujith, except sup-metro.
+  it.each(rows.filter((s) => s.id !== "sup-metro").map((s) => [s.id, s] as const))("%s: bank changed by usr-aditi and verified by someone else", (_id, s) => {
+    expect(s.bank?.changedBy).toBe("usr-aditi");
+    expect(s.bank?.changedAt).toMatch(/^2026-\d{2}-\d{2}$/);
+    expect(["usr-farah", "usr-sujith"]).toContain(s.bank?.verifiedBy);
+    expect(s.bank?.verifiedAt).toMatch(/^2026-\d{2}-\d{2}$/);
+    expect(s.bank!.verifiedAt! >= s.bank!.changedAt!).toBe(true);
+  });
+
+  it("sup-metro's bank was changed by usr-farah and is not verified", () => {
+    const b = rows.find((s) => s.id === "sup-metro")?.bank;
+    expect(b).toMatchObject({ changedBy: "usr-farah", changedAt: expect.stringMatching(/^2026-\d{2}-\d{2}$/) });
+    expect(b?.verifiedBy).toBeUndefined();
+    expect(b?.verifiedAt).toBeUndefined();
+  });
+
+  it("every supplier has a bank and no verifier is the changer", () => {
+    for (const s of rows) {
+      expect(s.bank, s.id).toBeDefined();
+      expect(s.bank!.verifiedBy, s.id).not.toBe(s.bank!.changedBy);
+    }
   });
 
   it("every seed contact has an email or a phone", () => {

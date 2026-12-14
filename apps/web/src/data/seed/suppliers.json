@@ -25,7 +25,11 @@
     "bank": {
       "accountName": "Shree Textiles Surat Pvt Ltd",
       "accountNo": "50200012345678",
-      "ifsc": "HDFC0001234"
+      "ifsc": "HDFC0001234",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-03",
+      "verifiedBy": "usr-farah",
+      "verifiedAt": "2026-11-11"
     },
     "status": "active",
     "rating": 4
@@ -51,7 +55,16 @@
       "country": "Italy"
     },
     "status": "active",
-    "rating": 5
+    "rating": 5,
+    "bank": {
+      "accountName": "Tessitura Valbiella Ltd",
+      "accountNo": "7001111111",
+      "swift": "BCITITMM",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-04",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-12"
+    }
   },
   {
     "id": "sup-bursa",
@@ -73,7 +86,16 @@
       "country": "Turkey"
     },
     "status": "active",
-    "rating": 4
+    "rating": 4,
+    "bank": {
+      "accountName": "Bursa Dokuma Mills Ltd",
+      "accountNo": "7002222222",
+      "swift": "TGBATRISXXX",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-05",
+      "verifiedBy": "usr-farah",
+      "verifiedAt": "2026-11-13"
+    }
   },
   {
     "id": "sup-lantern",
@@ -95,7 +117,16 @@
       "country": "China"
     },
     "status": "active",
-    "rating": 3
+    "rating": 3,
+    "bank": {
+      "accountName": "Shaoxing Lantern Textiles Ltd",
+      "accountNo": "7003333333",
+      "swift": "BKCHCNBJ",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-06",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-14"
+    }
   },
   {
     "id": "sup-douro",
@@ -118,7 +149,16 @@
       "country": "Portugal"
     },
     "status": "active",
-    "rating": 4
+    "rating": 4,
+    "bank": {
+      "accountName": "Fios do Douro Ltd",
+      "accountNo": "7004444444",
+      "swift": "BBPIPTPL",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-07",
+      "verifiedBy": "usr-farah",
+      "verifiedAt": "2026-11-15"
+    }
   },
   {
     "id": "sup-meghna",
@@ -140,7 +180,16 @@
       "country": "Bangladesh"
     },
     "status": "active",
-    "rating": 3
+    "rating": 3,
+    "bank": {
+      "accountName": "Meghna Knit Fabrics Dhaka Ltd",
+      "accountNo": "7005555555",
+      "swift": "DBBLBDDH",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-08",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-16"
+    }
   },
   {
     "id": "sup-kavya",
@@ -168,7 +217,11 @@
     "bank": {
       "accountName": "Kavya Apparels Tiruppur Pvt Ltd",
       "accountNo": "000405123456",
-      "ifsc": "ICIC0004321"
+      "ifsc": "ICIC0004321",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-09",
+      "verifiedBy": "usr-farah",
+      "verifiedAt": "2026-11-17"
     },
     "status": "active",
     "rating": 5,
@@ -195,7 +248,16 @@
     },
     "status": "active",
     "rating": 4,
-    "locationId": "loc-lanka"
+    "locationId": "loc-lanka",
+    "bank": {
+      "accountName": "Lanka Knit Works Colombo Ltd",
+      "accountNo": "7007777777",
+      "swift": "HBLILKLX",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-10",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-18"
+    }
   },
   {
     "id": "sup-saigon",
@@ -218,7 +280,16 @@
     },
     "status": "active",
     "rating": 3,
-    "locationId": "loc-saigon"
+    "locationId": "loc-saigon",
+    "bank": {
+      "accountName": "Saigon Stitch Co Ltd",
+      "accountNo": "7008888888",
+      "swift": "BFTVVNVX",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-11",
+      "verifiedBy": "usr-farah",
+      "verifiedAt": "2026-11-19"
+    }
   },
   {
     "id": "sup-padma",
@@ -242,7 +313,16 @@
     "status": "on-hold",
     "rating": 4,
     "holdReason": "Two late deliveries in a row. Released once the next order ships on time.",
-    "locationId": "loc-padma"
+    "locationId": "loc-padma",
+    "bank": {
+      "accountName": "Padma Garments Dhaka Ltd",
+      "accountNo": "7009999999",
+      "swift": "BRAKBDDH",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-12",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-20"
+    }
   },
   {
     "id": "sup-metro",
@@ -270,7 +350,9 @@
     "bank": {
       "accountName": "Metro Trims Pvt Ltd",
       "accountNo": "31234567890",
-      "ifsc": "SBIN0000456"
+      "ifsc": "SBIN0000456",
+      "changedBy": "usr-farah",
+      "changedAt": "2026-12-10"
     },
     "status": "active",
     "rating": 4
@@ -295,7 +377,16 @@
       "country": "China"
     },
     "status": "active",
-    "rating": 3
+    "rating": 3,
+    "bank": {
+      "accountName": "Zipline Accessories Guangzhou Ltd",
+      "accountNo": "7012222221",
+      "swift": "ICBKCNBJ",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-14",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-22"
+    }
   },
   {
     "id": "sup-harbour",
@@ -317,7 +408,16 @@
       "country": "Singapore"
     },
     "status": "active",
-    "rating": 4
+    "rating": 4,
+    "bank": {
+      "accountName": "Blue Harbour Logistics Ltd",
+      "accountNo": "7013333332",
+      "swift": "DBSSSGSG",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-15",
+      "verifiedBy": "usr-farah",
+      "verifiedAt": "2026-11-23"
+    }
   },
   {
     "id": "sup-packcraft",
@@ -345,7 +445,11 @@
     "bank": {
       "accountName": "PackCraft Bhiwandi Pvt Ltd",
       "accountNo": "50200098765432",
-      "ifsc": "HDFC0005678"
+      "ifsc": "HDFC0005678",
+      "changedBy": "usr-aditi",
+      "changedAt": "2026-11-16",
+      "verifiedBy": "usr-sujith",
+      "verifiedAt": "2026-11-24"
     },
     "status": "active",
     "rating": 4
