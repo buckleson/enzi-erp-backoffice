@@ -1,0 +1,367 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { createLocalRepository } from "@/src/data/local-store";
+import fxSeed from "@/src/data/seed/fx.json";
+import { recordHref, type RecordKind } from "@/src/shell/links";
+
+import { can } from "@enzi/domain/access";
+import { localToday } from "@enzi/domain/dates";
+import { FxRateSchema, type Material } from "@enzi/domain";
+import { bookProblem, type Book } from "@enzi/domain/finance/books";
+import type { Period } from "@enzi/domain/finance/calendar";
+import { sourceKey, validateJournal, type Journal, type NewJournal } from "@enzi/domain/finance/journal";
+import type { LandedCost } from "@enzi/domain/finance/landed-cost";
+import { convertUnits, allocateUnits, rateOn, toMinor, type RateRow } from "@enzi/domain/finance/money";
+import { postingRefusal } from "@enzi/domain/finance/periods";
+import { postDebitNote, postLandedCost, postReceipt, postSupplierInvoice, type JournalDraft } from "@enzi/domain/finance/post-buying";
+import {
+  postCreditIssueWithoutNote,
+  postCreditNote,
+  postPoints,
+  postPosInvoice,
+  postTillClose,
+  postWebInvoice,
+  postWebPayment,
+  type Posting,
+} from "@enzi/domain/finance/post-selling";
+import { postCustomsTransfer } from "@enzi/domain/finance/intercompany";
+import { postCapitalisation, postCogs, dayOf, type StockPosting } from "@enzi/domain/finance/post-stock";
+import type { CostEvent } from "@enzi/domain/finance/valuation";
+import type { Style } from "@enzi/domain/product/style";
+import { netRate, round2, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import type { Receipt } from "@enzi/domain/procurement/receipt";
+import type { Ctx } from "@enzi/domain/procurement/requisition";
+import type { ReturnNote } from "@enzi/domain/procurement/return-note";
+import { matchInvoice, type SupplierInvoice } from "@enzi/domain/procurement/supplier-invoice";
+import type { Order } from "@enzi/domain/sales/order";
+import type { PointEntry } from "@enzi/domain/sales/loyalty";
+import type { CreditEntry } from "@enzi/domain/sales/store-credit";
+import type { Movement } from "@enzi/domain/stock/ledger";
+import { lineSkuIds } from "@enzi/domain/stock/receipt-stock";
+
+import { invoiceRepo } from "../buying/invoices/data";
+import { materialRepo } from "../buying/materials/data";
+import { poRepo } from "../buying/purchase-orders/data";
+import { receiptRepo } from "../buying/receipts/data";
+import { returnRepo } from "../buying/returns/data";
+import { creditRepo, pointsRepo } from "../selling/customers/data";
+import { customerReturnRepo, type ReturnRow } from "../selling/customer-returns/data";
+import { orderRepo } from "../selling/orders/data";
+import { creditNoteRepo, taxInvoiceRepo, type StoredCreditNote, type StoredInvoice } from "../selling/tax-invoices/data";
+import { saleRepo, sessionRepo, type SaleRow, type SessionRow } from "../selling/till/data";
+import { ledgerRepo } from "../stock/ledger/data";
+import { styleRepo } from "../stock/styles/data";
+import { bookRepo, journalRepo, periodRepo, postJournals } from "./data";
+import { companyCode } from "./data";
+
+/** Same store as the rates the Buying masters read (no screen edits them yet). */
+const fxRepo = createLocalRepository<RateRow & { id: string; createdAt: string; updatedAt: string }>({ name: "fx", schema: FxRateSchema as never, seed: fxSeed as never, version: 1 });
+
+export type PostingData = {
+  books: readonly Book[];
+  rates: readonly RateRow[];
+  periods: readonly Period[];
+  journals: readonly Journal[];
+  materials: readonly Pick<Material, "id" | "name" | "kind" | "styleCode" | "colourCode">[];
+  styles: readonly Style[];
+  pos: readonly PurchaseOrder[];
+  receipts: readonly Receipt[];
+  invoices: readonly SupplierInvoice[];
+  notes: readonly ReturnNote[];
+  /** There is no landed-cost store before S6.18. */
+  landedCosts?: readonly LandedCost[];
+  taxInvoices: readonly StoredInvoice[];
+  sales: readonly SaleRow[];
+  orders: readonly Order[];
+  creditNotes: readonly StoredCreditNote[];
+  creditEntries: readonly CreditEntry[];
+  pointEntries: readonly PointEntry[];
+  returns: readonly ReturnRow[];
+  sessions: readonly SessionRow[];
+  movements: readonly Movement[];
+};
+
+/** A journal ready to number: `postJournals` needs `by` and `at` added. */
+export type PendingDraft = JournalDraft;
+export type PostingException = { sourceType: string; sourceId: string; label: string; reason: string; href?: string };
+export type Pending = { drafts: PendingDraft[]; exceptions: PostingException[]; /** Events before each book's ledger start, by company: opening history, not posted. */ earlier?: Record<string, number> };
+
+const HREF_KIND: Record<string, RecordKind> = {
+  receipt: "receipts",
+  "supplier-invoice": "invoices",
+  "debit-note": "returns",
+  "pos-invoice": "tax-invoices",
+  "web-payment": "orders",
+  "web-invoice": "tax-invoices",
+  "credit-note": "credit-notes",
+  "till-close": "till-sessions",
+  "landed-cost": "landed-costs",
+};
+export const sourceHref = (type: string, id: string): string | undefined => (HREF_KIND[type] ? recordHref(HREF_KIND[type]!, id) : undefined);
+
+type Outcome = { drafts: readonly (JournalDraft | NewJournal)[] } | { refusal: string } | undefined;
+const fromPosting = (p: Posting | undefined): Outcome => (p === undefined ? undefined : "refusal" in p ? p : { drafts: [p.draft] });
+const fromStock = (p: StockPosting): Outcome => p;
+/** A draft without the poster's `by` and `at`. */
+const plain = (d: JournalDraft | NewJournal): PendingDraft => {
+  const { by: _by, at: _at, ...rest } = d as JournalDraft & { by?: string; at?: string };
+  return rest;
+};
+
+const sameDay = (at: string) => dayOf(at);
+const idOf = (x: { id: string }) => x.id;
+const acknowledgedOn = (n: ReturnNote): string => {
+  const h = [...n.history].reverse().find((e) => /acknowledged/i.test(e.text));
+  return h ? dayOf(h.at) : n.raisedOn;
+};
+
+/** Cost events from posted receipts (qty and book value per SKU, at the receipt-date rate) and customs transfers into co-in. */
+function costEventsOf(data: PostingData): CostEvent[] {
+  const out: CostEvent[] = [];
+  let seq = 0;
+  for (const rc of [...data.receipts].filter((r) => r.status === "posted").sort((a, b) => a.receivedOn.localeCompare(b.receivedOn))) {
+    const po = data.pos.find((p) => p.id === rc.poId);
+    const book = po && data.books.find((b) => b.companyId === po.companyId);
+    const r = po && book ? rateOn(data.rates, po.currency, book.currency, rc.receivedOn) : undefined;
+    if (!po || !book || r === undefined) continue;
+    for (const l of rc.lines) {
+      const pl = po.lines.find((x) => x.id === l.poLineId);
+      if (!pl || l.qty <= 0) continue;
+      const booked = convertUnits(toMinor(round2(l.qty * netRate(pl)), po.currency), r);
+      const material = data.materials.find((m) => m.id === l.materialId);
+      const base = { companyId: po.companyId, date: rc.receivedOn, kind: "receipt" as const };
+      if (material?.kind === "garment") {
+        const skus = lineSkuIds(l, material);
+        const qtys = (l.sizes ?? []).map((s) => s.qty);
+        if (skus.length === 0 || qtys.length === 0) continue;
+        const parts = booked > 0 ? allocateUnits(qtys, booked) : qtys.map(() => 0);
+        skus.forEach((skuId, i) => out.push({ ...base, skuId, seq: seq++, qty: qtys[i]!, valueMinor: parts[i]! }));
+      } else if (material) {
+        out.push({ ...base, skuId: material.id, seq: seq++, qty: l.qty, valueMinor: booked });
+      }
+    }
+  }
+  return out;
+}
+
+type Source = { type: string; id: string; label: string; date: string; companyId: string; out: Outcome };
+const IN = "co-in";
+
+/** What has no journal yet: drafts ready to post, and the sources that cannot post, each with the reason. */
+export function pendingPostings(data: PostingData): Pending {
+  const keys = data.journals.flatMap((j) => (j.source === "manual" ? [] : [j.source.key]));
+  const posted = (type: string, id: string) => keys.some((k) => k === sourceKey(type, id) || k.startsWith(`${sourceKey(type, id)}:`));
+  const env = { rates: data.rates, books: data.books };
+  const garmentIds = new Set(data.materials.filter((m) => m.kind === "garment").map(idOf));
+  const sources: Source[] = [];
+  const add = (type: string, id: string, label: string, date: string, companyId: string, run: () => Outcome) => {
+    if (!posted(type, id)) sources.push({ type, id, label, date, companyId, out: run() });
+  };
+  const events = costEventsOf(data);
+  const poOf = (id: string) => data.pos.find((p) => p.id === id);
+  const noPo = (id: string): Outcome => ({ refusal: `Purchase order ${id} is not in the data.` });
+
+  for (const receipt of data.receipts.filter((r) => r.status === "posted")) {
+    add("receipt", receipt.id, `Receipt ${receipt.number}`, receipt.receivedOn, poOf(receipt.poId)?.companyId ?? IN, () => {
+      const po = poOf(receipt.poId);
+      return po ? postReceipt({ ...env, receipt, po, garmentIds }) : noPo(receipt.poId);
+    });
+  }
+  for (const invoice of data.invoices.filter((i) => i.status === "approved" || i.status === "paid")) {
+    add("supplier-invoice", invoice.id, `Supplier invoice ${invoice.number}`, invoice.invoiceDate, poOf(invoice.poId)?.companyId ?? IN, () => {
+      const po = poOf(invoice.poId);
+      if (!po) return noPo(invoice.poId);
+      const match = matchInvoice(po, invoice, data.invoices.filter((o) => o.poId === invoice.poId && o.id !== invoice.id));
+      return postSupplierInvoice({ ...env, invoice: { ...invoice, status: "approved" }, po, match, receipts: data.receipts.filter((r) => r.poId === invoice.poId) });
+    });
+  }
+  for (const note of data.notes.filter((n) => n.type !== "credit-note-request" && (n.status === "acknowledged" || n.status === "settled"))) {
+    add("debit-note", note.id, `Debit note ${note.number}`, acknowledgedOn(note), poOf(note.poId)?.companyId ?? IN, () => {
+      const po = poOf(note.poId);
+      return po ? postDebitNote({ ...env, note, po, date: acknowledgedOn(note), garmentIds }) : noPo(note.poId);
+    });
+  }
+  for (const lc of (data.landedCosts ?? []).filter((l) => l.status === "posted")) {
+    const last = lc.history[lc.history.length - 1];
+    const lcDate = last ? sameDay(last.at) : lc.createdAt.slice(0, 10);
+    add("landed-cost", lc.id, `Landed cost ${lc.number}`, lcDate, lc.charges[0]?.payerCompanyId ?? IN, () => postLandedCost({ ...env, lc, date: lcDate }));
+  }
+  for (const invoice of data.taxInvoices) {
+    if (invoice.refType === "pos-sale") {
+      add("pos-invoice", invoice.id, `POS invoice ${invoice.number}`, invoice.date, IN, () => {
+        const sale = data.sales.find((s) => s.number === invoice.refId);
+        return sale ? fromPosting(postPosInvoice(invoice, sale)) : { refusal: `POS invoice ${invoice.number}: sale ${invoice.refId} is not in the data.` };
+      });
+    } else {
+      add("web-invoice", invoice.id, `Web invoice ${invoice.number}`, invoice.date, IN, () => fromPosting(postWebInvoice(invoice)));
+    }
+  }
+  for (const order of data.orders) {
+    const p = order.payment;
+    if (p.amount + p.storeCredit + p.points <= 0) continue;
+    add("web-payment", order.id, `Web payment ${order.number}`, dayOf(p.paidAt), IN, () => fromPosting(postWebPayment(order)));
+  }
+  const returnOfNote = (noteId: string) => data.returns.find((r) => r.creditNoteId === noteId);
+  for (const note of data.creditNotes) {
+    add("credit-note", note.id, `Credit note ${note.number}`, note.date, IN, () => {
+      const ret = returnOfNote(note.id);
+      const issued = ret ? data.creditEntries.filter((e) => e.kind === "issue" && e.ref === ret.id).reduce((s, e) => s + e.amount, 0) : 0;
+      const restored = ret
+        ? data.pointEntries.filter((e) => e.kind === "restore" && e.ref === ret.orderNumber && e.customerId === ret.customerId && e.at === note.date).reduce((s, e) => s + e.points, 0)
+        : 0;
+      return fromPosting(postCreditNote(note, issued, restored));
+    });
+  }
+  const noted = new Set(data.returns.filter((r) => r.creditNoteId).map((r) => r.id));
+  for (const entry of data.creditEntries.filter((e) => e.kind === "issue" && !noted.has(e.ref))) {
+    add("credit-issue", entry.ref, `Store credit issued ${entry.ref}`, dayOf(entry.at), IN, () => fromPosting(postCreditIssueWithoutNote(entry)));
+  }
+  for (const entry of data.pointEntries.filter((e) => e.kind === "earn" || e.kind === "reverse")) {
+    add("points", `${entry.ref}:${entry.kind}`, `Points ${entry.kind} ${entry.ref}`, dayOf(entry.at), IN, () => fromPosting(postPoints(entry)));
+  }
+  for (const session of data.sessions.filter((s) => s.status !== "open")) {
+    add("till-close", session.id, `Till close ${session.id}`, session.closedAt ? dayOf(session.closedAt) : dayOf(session.openedAt), IN, () => fromPosting(postTillClose(session)));
+  }
+
+  // Customs transfers first: what lands in co-in is a cost event for its later sales.
+  const outs = data.movements.filter((m) => m.kind === "owner-change" && m.ownerId === "co-sg" && m.qty < 0 && m.refId);
+  const ins = data.movements.filter((m) => m.kind === "owner-change" && m.ownerId === "co-in" && m.qty > 0 && m.refId);
+  const used = new Set<string>();
+  for (const out of outs) {
+    const into = ins.find((i) => !used.has(i.id) && i.refId === out.refId && i.skuId === out.skuId && i.at === out.at && i.qty === -out.qty);
+    if (!into) continue;
+    used.add(into.id);
+    const res = postCustomsTransfer([out, into], events, data.books, data.rates);
+    const tid = `${out.refId}:${out.skuId}`;
+    if (!posted("customs-transfer", tid)) sources.push({ type: "customs-transfer", id: tid, label: `Customs transfer ${out.refId} ${out.skuId}`, date: dayOf(out.at), companyId: "co-sg", out: res });
+    const inDraft = "drafts" in res ? res.drafts.find((d) => d.companyId === "co-in") : undefined;
+    const value = inDraft?.lines.reduce((n, l) => n + l.debit, 0);
+    if (value !== undefined) events.push({ companyId: "co-in", kind: "transferIn", skuId: into.skuId, date: dayOf(into.at), seq: events.length, qty: into.qty, valueMinor: value });
+  }
+
+  // Stock: one call per reference and owner, so one missing cost does not hide the others.
+  const groups = new Map<string, Movement[]>();
+  for (const m of data.movements) {
+    if (m.refId === undefined || m.refType === undefined) continue;
+    if (m.kind !== "sale" && m.kind !== "sale-return" && m.kind !== "consumption") continue;
+    const k = `${m.kind}|${m.ownerId}|${m.refId}`;
+    groups.set(k, [...(groups.get(k) ?? []), m]);
+  }
+  for (const [k, rows] of groups) {
+    const [kind, owner, refId] = k.split("|") as [Movement["kind"], string, string];
+    const type = kind === "sale" ? "cogs" : kind === "sale-return" ? "cogs-return" : "capitalisation";
+    if (keys.includes(sourceKey(type, refId, owner))) continue;
+    const label = kind === "consumption" ? `Capitalisation ${refId}` : kind === "sale" ? `COGS ${refId}` : `COGS return ${refId}`;
+    const out = kind === "consumption" ? postCapitalisation(rows, events) : postCogs(rows, events, data.styles);
+    sources.push({ type, id: refId, label, date: rows.map((m) => dayOf(m.at)).sort().pop()!, companyId: owner, out: fromStock(out) });
+  }
+
+  return finish(data, sources);
+}
+
+/** Splits the sources into drafts that pass the book and period checks and exceptions with the reason. */
+function finish(data: PostingData, sources: readonly Source[]): Pending & { earlier: Record<string, number> } {
+  const earlier: Record<string, number> = {};
+  const drafts: PendingDraft[] = [];
+  const exceptions: PostingException[] = [];
+  const known = new Set(data.journals.flatMap((j) => (j.source === "manual" ? [] : [j.source.key])));
+  for (const s of sources) {
+    const refuse = (reason: string) => exceptions.push({ sourceType: s.type, sourceId: s.id, label: s.label, reason, href: sourceHref(s.type, s.id) });
+    if (!s.out) continue;
+    const goLive = goLiveOf(data.periods, s.companyId, data.journals);
+    if (goLive !== undefined && s.date < goLive) {
+      earlier[s.companyId] = (earlier[s.companyId] ?? 0) + 1;
+      continue;
+    }
+    if ("refusal" in s.out) {
+      refuse(s.out.refusal);
+      continue;
+    }
+    const mine = s.out.drafts.map((d) => plain(d)).filter((d) => !known.has(d.source.key));
+    const problem = mine
+      .map((d) => {
+        const book = data.books.find((b) => b.companyId === d.companyId);
+        return !book ? `There is no book for ${d.companyId}.` : (bookProblem(book) ?? validateJournal(d, book) ?? postingRefusal([...data.periods], d.companyId, d.date));
+      })
+      .find((p) => p !== undefined);
+    if (problem) refuse(problem);
+    else
+      for (const d of mine) {
+        known.add(d.source.key);
+        drafts.push(d);
+      }
+  }
+  return { drafts, exceptions, earlier };
+}
+
+/** The ledger starts on the first open period of the book: earlier events are opening history. */
+export function goLiveOf(periods: readonly Period[], companyId: string, journals: readonly Journal[] = []): string | undefined {
+  const mine = periods.filter((p) => p.companyId === companyId);
+  const open = mine.filter((p) => p.status === "open").map((p) => p.start).sort()[0];
+  const first = journals.filter((j) => j.companyId === companyId).map((j) => j.date).sort()[0];
+  const firstPeriod = first === undefined ? undefined : mine.find((p) => p.start <= first && first <= p.end)?.start;
+  return [open, firstPeriod].filter((x): x is string => x !== undefined).sort()[0];
+}
+
+export type PostRun = { posted: number; exceptions: PostingException[]; /** Set when nothing was tried, e.g. the user may not post. */ refusal?: string };
+const NOT_ALLOWED = "Only finance or the founder can post.";
+
+/** Posts the pending drafts company by company in date order, one batch each. A refused draft becomes an exception and the rest still post. */
+export function postDrafts(pending: Pending, ctx: Ctx): Promise<PostRun> {
+  return (async () => {
+    if (!can(ctx.user, "money.post")) return { posted: 0, exceptions: [], refusal: NOT_ALLOWED };
+    const exceptions = [...pending.exceptions];
+    let posted = 0;
+    const withBy = (d: PendingDraft) => ({ ...d, by: ctx.user.id, at: ctx.at });
+    for (const companyId of [...new Set(pending.drafts.map((d) => d.companyId))].sort()) {
+      let batch = pending.drafts.filter((d) => d.companyId === companyId).sort((a, b) => a.date.localeCompare(b.date) || a.source.key.localeCompare(b.source.key));
+      for (let round = 0; round < 3 && batch.length > 0; round++) {
+        const r = await postJournals(batch.map(withBy), ctx);
+        if (r.ok) {
+          posted += r.posted.length;
+          break;
+        }
+        const bad = new Set(r.refusals.map((x) => x.index));
+        for (const x of r.refusals) {
+          const d = batch[x.index];
+          if (d) exceptions.push({ sourceType: d.source.type, sourceId: d.source.id, label: d.memo, reason: x.error, href: sourceHref(d.source.type, d.source.id) });
+        }
+        batch = batch.filter((_, i) => !bad.has(i));
+      }
+    }
+    return { posted, exceptions };
+  })();
+}
+
+const ALL = { pageSize: 10_000 } as const;
+export const POSTING_KEY = "money-posting";
+
+export async function loadPostingData(): Promise<PostingData> {
+  const [books, rates, periods, journals, materials, styles, pos, receipts, invoices, notes, taxInvoices, sales, orders, creditNotes, creditEntries, pointEntries, returns, sessions, movements] =
+    await Promise.all([
+      bookRepo.list(ALL), fxRepo.list(ALL), periodRepo.list(ALL), journalRepo.list(ALL), materialRepo.list(ALL), styleRepo.list(ALL),
+      poRepo.list(ALL), receiptRepo.list(ALL), invoiceRepo.list(ALL), returnRepo.list(ALL), taxInvoiceRepo.list(ALL), saleRepo.list(ALL),
+      orderRepo.list(ALL), creditNoteRepo.list(ALL), creditRepo.list(ALL), pointsRepo.list(ALL), customerReturnRepo.list(ALL), sessionRepo.list(ALL),
+      ledgerRepo.list({ pageSize: Number.MAX_SAFE_INTEGER }),
+    ]);
+  return {
+    books: books.items, rates: rates.items, periods: periods.items, journals: journals.items, materials: materials.items, styles: styles.items,
+    pos: pos.items, receipts: receipts.items, invoices: invoices.items, notes: notes.items, taxInvoices: taxInvoices.items, sales: sales.items,
+    orders: orders.items, creditNotes: creditNotes.items, creditEntries: creditEntries.items, pointEntries: pointEntries.items,
+    returns: returns.items, sessions: sessions.items, movements: movements.items,
+  };
+}
+
+export const usePostingData = () => useQuery({ queryKey: [POSTING_KEY, "data"], queryFn: loadPostingData });
+
+/** "Post new events": reads everything fresh, posts what has no journal, returns the count and what could not post. */
+export function postNewEvents(ctx: Ctx): Promise<PostRun> {
+  return loadPostingData().then((data) => postDrafts(pendingPostings(data), ctx));
+}
+
+export function usePostNewEvents() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (ctx: Ctx) => postNewEvents(ctx), onSuccess: () => qc.invalidateQueries() });
+}
+
+export { companyCode, localToday };

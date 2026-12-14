@@ -39,10 +39,10 @@ export function postCustomsTransfer(pair: OwnerChangePair, costEvents: readonly 
     const price = transferPrice(cost, sg);
     const placeholder = setting.status === "placeholder";
     const memo = `Customs transfer ${refId}`;
-    const a = buildDraft("co-sg", date, { type: "customs-transfer", id: refId }, memo, [["1250", price], ["5010", cost]], [["4100", price], ["1320", cost]], placeholder);
+    const a = buildDraft("co-sg", date, { type: "customs-transfer", id: refId, step: out.skuId }, memo, [["1250", price], ["5010", cost]], [["4100", price], ["1320", cost]], placeholder);
     if (typeof a === "string") return { refusal: a };
     const inr = convertUnits(price, rate);
-    const b = buildDraft("co-in", date, { type: "customs-transfer-in", id: refId }, memo, [["1300", inr]], [["2500", inr]], placeholder);
+    const b = buildDraft("co-in", date, { type: "customs-transfer-in", id: refId, step: out.skuId }, memo, [["1300", inr]], [["2500", inr]], placeholder);
     if (typeof b === "string") return { refusal: b };
     return { drafts: [a, b] };
   } catch (e) {

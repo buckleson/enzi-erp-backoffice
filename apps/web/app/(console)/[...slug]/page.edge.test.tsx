@@ -37,14 +37,19 @@ describe("catch-all page (orchestrator decision: placeholder for any nav path; r
       expect(listed()).toContain(href);
     });
 
-    // S2.2.1 built /stock, S4.4.2 built /warehouse and S5.11 built /making; Money is still a placeholder module.
-    it("has at least one placeholder module (money is not built yet; making is a real page since S5.11)", () => {
-      const placeholders = nav.map((i) => i.href).filter((h) => !hasRouteFolder(h));
-      expect(placeholders.length).toBeGreaterThan(0);
-      expect(hasRouteFolder("/money")).toBe(false);
-      expect(listed()).toContain("/money");
+    // Spec update (S6.13): /money has its own overview page, so no top-level module is a pure placeholder any more;
+    // the catch-all still serves the Money children that have no route folder yet.
+    it("lists no top-level module now that /money is built (S6.13), but still lists the unbuilt Money children", () => {
+      expect(nav.map((i) => i.href).filter((h) => !hasRouteFolder(h))).toEqual([]);
+      expect(hasRouteFolder("/money")).toBe(true);
+      expect(listed()).not.toContain("/money");
       expect(hasRouteFolder("/making")).toBe(true);
       expect(listed()).not.toContain("/making");
+      const moneyKids = nav.find((i) => i.href === "/money")!.children!.map((c) => c.href).filter((h) => h !== "/money");
+      const unbuilt = moneyKids.filter((h) => !hasRouteFolder(h));
+      expect(unbuilt.length).toBeGreaterThan(0);
+      for (const h of unbuilt) expect(listed()).toContain(h);
+      for (const h of moneyKids.filter(hasRouteFolder)) expect(listed()).not.toContain(h);
     });
 
     it("leaves out /warehouse now that it has its own route (S4.4.2)", () => {
