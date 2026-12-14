@@ -259,7 +259,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.1 Money access, nav, links, attention kinds, domain export (A) 90c459c [x]
 - S6.2 Money units and FX (B) e3e86e8 [x]
 - S6.3 Books, chart, fiscal calendar, period rules (C) cb25d7d [x]
-- S6.4 Journal core (A) (developing) [.]
+- S6.4 Journal core (A) e6068e6 [x]
 - S6.5 Landed cost allocation (B) (developing) [.]
 - S6.6 Stock valuation and COGS (B) [ ]
 - S6.7 Posting rules: buying (A) [ ]
