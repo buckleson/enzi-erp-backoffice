@@ -268,7 +268,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.10 Payables and payment-run domain (C) 26afe90 [x]
 - S6.11 Money data layer, books screens, seeds (A) 84779ae [x]
 - S6.12 Journals screens and trial balance (A) 9e02424 [x]
-- S6.13 Posting runner, exceptions, Money overview (B) (developing) [.]
+- S6.13 Posting runner, exceptions, Money overview (B) 24c5edd [x]
 - S6.14 Periods screen (C) [ ]
 - S6.15 Supplier bank verification (A) 401de4f [x]
 - S6.16 Payables screen: due, ageing, credits, GRNI (C) 9cee190 [x]
