@@ -1,0 +1,55 @@
+[
+  {
+    "id": "co-sg",
+    "name": "ENZI Singapore",
+    "companyId": "co-sg",
+    "currency": "SGD",
+    "fiscalStartMonth": 4,
+    "status": "active",
+    "settings": [
+      {
+        "key": "transferMarkupPct",
+        "value": 10,
+        "status": "placeholder",
+        "note": "Awaiting the adviser."
+      },
+      {
+        "key": "importIgstRecoverable",
+        "value": true,
+        "status": "placeholder",
+        "note": "Awaiting the adviser."
+      }
+    ]
+  },
+  {
+    "id": "co-in",
+    "name": "ENZI India",
+    "companyId": "co-in",
+    "currency": "INR",
+    "fiscalStartMonth": 4,
+    "status": "active",
+    "settings": [
+      {
+        "key": "transferMarkupPct",
+        "value": 10,
+        "status": "placeholder",
+        "note": "Awaiting the adviser."
+      },
+      {
+        "key": "importIgstRecoverable",
+        "value": true,
+        "status": "placeholder",
+        "note": "Awaiting the adviser."
+      }
+    ]
+  },
+  {
+    "id": "co-x",
+    "name": "Third country",
+    "companyId": "co-x",
+    "currency": "USD",
+    "fiscalStartMonth": 4,
+    "status": "draft",
+    "settings": []
+  }
+]
