@@ -369,7 +369,11 @@ describe("books routes", () => {
   it("the catch-all no longer lists /money/books or any child of it, but still lists other money pages", () => {
     const paths = generateStaticParams().map((p) => `/${p.slug.join("/")}`);
     expect(paths.filter((p) => p.startsWith("/money/books"))).toEqual([]);
-    expect(paths).toContain("/money/payables");
+    // S6.16: /money/payables now has its own page; the still-unbuilt money pages stay listed.
+    expect(paths).not.toContain("/money/payables");
+    for (const p of ["/money/journals", "/money/periods", "/money/payment-runs", "/money/landed-costs", "/money/intercompany", "/money/store-money", "/money/reports"]) {
+      expect(paths).toContain(p);
+    }
   });
 
   it("list route renders", async () => {

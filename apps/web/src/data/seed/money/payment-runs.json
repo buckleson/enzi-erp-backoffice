@@ -1,0 +1,222 @@
+[
+  {
+    "id": "PMT-SG-0001",
+    "number": "PMT-SG-0001",
+    "companyId": "co-sg",
+    "currency": "INR",
+    "payDate": "2026-12-25",
+    "status": "paid",
+    "items": [
+      {
+        "supplierId": "sup-metro",
+        "invoiceIds": [
+          "inv-000003"
+        ],
+        "creditNoteIds": [],
+        "amountMinor": 6944000,
+        "reference": "PMT-SG-0001-1"
+      }
+    ],
+    "madeBy": {
+      "id": "usr-farah",
+      "name": "Farah Khan"
+    },
+    "createdAt": "2026-12-22T09:00:00.000Z",
+    "approvedBy": {
+      "id": "usr-sujith",
+      "name": "Sujith"
+    },
+    "approvedAt": "2026-12-22T11:00:00.000Z",
+    "generatedAt": "2026-12-24T09:00:00.000Z",
+    "generatedBy": "Farah Khan",
+    "paidAt": "2026-12-25T10:00:00.000Z",
+    "paidOn": "2026-12-25",
+    "history": [
+      {
+        "at": "2026-12-22T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made PMT-SG-0001."
+      },
+      {
+        "at": "2026-12-22T11:00:00.000Z",
+        "by": "Sujith",
+        "text": "Sujith approved PMT-SG-0001."
+      },
+      {
+        "at": "2026-12-24T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made the bank list."
+      },
+      {
+        "at": "2026-12-25T10:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan marked PMT-SG-0001 paid on 2026-12-25."
+      }
+    ]
+  },
+  {
+    "id": "PMT-SG-0002",
+    "number": "PMT-SG-0002",
+    "companyId": "co-sg",
+    "currency": "INR",
+    "payDate": "2027-01-10",
+    "status": "paid",
+    "items": [
+      {
+        "supplierId": "sup-shree",
+        "invoiceIds": [
+          "inv-000002"
+        ],
+        "creditNoteIds": [],
+        "amountMinor": 28822500,
+        "reference": "PMT-SG-0002-1"
+      }
+    ],
+    "madeBy": {
+      "id": "usr-farah",
+      "name": "Farah Khan"
+    },
+    "createdAt": "2027-01-07T09:00:00.000Z",
+    "approvedBy": {
+      "id": "usr-sujith",
+      "name": "Sujith"
+    },
+    "approvedAt": "2027-01-07T11:00:00.000Z",
+    "generatedAt": "2027-01-09T09:00:00.000Z",
+    "generatedBy": "Farah Khan",
+    "paidAt": "2027-01-10T10:00:00.000Z",
+    "paidOn": "2027-01-10",
+    "history": [
+      {
+        "at": "2027-01-07T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made PMT-SG-0002."
+      },
+      {
+        "at": "2027-01-07T11:00:00.000Z",
+        "by": "Sujith",
+        "text": "Sujith approved PMT-SG-0002."
+      },
+      {
+        "at": "2027-01-09T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made the bank list."
+      },
+      {
+        "at": "2027-01-10T10:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan marked PMT-SG-0002 paid on 2027-01-10."
+      }
+    ]
+  },
+  {
+    "id": "PMT-SG-0003",
+    "number": "PMT-SG-0003",
+    "companyId": "co-sg",
+    "currency": "EUR",
+    "payDate": "2027-01-13",
+    "status": "paid",
+    "items": [
+      {
+        "supplierId": "sup-douro",
+        "invoiceIds": [
+          "inv-000009"
+        ],
+        "creditNoteIds": [],
+        "amountMinor": 1184400,
+        "reference": "PMT-SG-0003-1"
+      }
+    ],
+    "madeBy": {
+      "id": "usr-farah",
+      "name": "Farah Khan"
+    },
+    "createdAt": "2027-01-11T09:00:00.000Z",
+    "approvedBy": {
+      "id": "usr-sujith",
+      "name": "Sujith"
+    },
+    "approvedAt": "2027-01-11T11:00:00.000Z",
+    "generatedAt": "2027-01-12T09:00:00.000Z",
+    "generatedBy": "Farah Khan",
+    "paidAt": "2027-01-13T10:00:00.000Z",
+    "paidOn": "2027-01-13",
+    "history": [
+      {
+        "at": "2027-01-11T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made PMT-SG-0003."
+      },
+      {
+        "at": "2027-01-11T11:00:00.000Z",
+        "by": "Sujith",
+        "text": "Sujith approved PMT-SG-0003."
+      },
+      {
+        "at": "2027-01-12T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made the bank list."
+      },
+      {
+        "at": "2027-01-13T10:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan marked PMT-SG-0003 paid on 2027-01-13."
+      }
+    ]
+  },
+  {
+    "id": "PMT-SG-0004",
+    "number": "PMT-SG-0004",
+    "companyId": "co-sg",
+    "currency": "USD",
+    "payDate": "2027-01-30",
+    "status": "paid",
+    "items": [
+      {
+        "supplierId": "sup-bursa",
+        "invoiceIds": [
+          "inv-000010"
+        ],
+        "creditNoteIds": [],
+        "amountMinor": 399000,
+        "reference": "PMT-SG-0004-1"
+      }
+    ],
+    "madeBy": {
+      "id": "usr-farah",
+      "name": "Farah Khan"
+    },
+    "createdAt": "2027-01-27T09:00:00.000Z",
+    "approvedBy": {
+      "id": "usr-sujith",
+      "name": "Sujith"
+    },
+    "approvedAt": "2027-01-27T11:00:00.000Z",
+    "generatedAt": "2027-01-29T09:00:00.000Z",
+    "generatedBy": "Farah Khan",
+    "paidAt": "2027-01-30T10:00:00.000Z",
+    "paidOn": "2027-01-30",
+    "history": [
+      {
+        "at": "2027-01-27T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made PMT-SG-0004."
+      },
+      {
+        "at": "2027-01-27T11:00:00.000Z",
+        "by": "Sujith",
+        "text": "Sujith approved PMT-SG-0004."
+      },
+      {
+        "at": "2027-01-29T09:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan made the bank list."
+      },
+      {
+        "at": "2027-01-30T10:00:00.000Z",
+        "by": "Farah Khan",
+        "text": "Farah Khan marked PMT-SG-0004 paid on 2027-01-30."
+      }
+    ]
+  }
+]
