@@ -329,3 +329,6 @@ The user confirmed answer 1.9: ENZI Singapore pays every supplier, including Ind
 - Supplier payables (2000) and payment runs live only in the SG book. Bank lists can be in the supplier's currency (INR, USD, EUR…); SG books the payment in SGD at the payment-date rate and realises FX in SG.
 - For an IN purchase order, the receipt and GRNI stay in the IN book. When the supplier invoice is approved: IN posts Dr 2100 GRNI (+ 1400 GST input, 5100 PPV) / Cr 2500 IC payable to SG; SG posts Dr 1250 IC receivable from IN / Cr 2000 AP (foreign amount kept, INR). Debit notes on IN purchase orders mirror this.
 - SG POs are unchanged (AP in SG). Intercompany balances 1250/2500 are shown on the Intercompany screen; settling them is out of scope for the demo.
+
+#### ADR-059 addendum 1 — insurance by weight (2026-12-14)
+Following the user's own ENZI-ERP-V1 rule RULE-B4-25 (design note fn8-fn9), insurance is spread by line weight like freight; duty and other charges by value; import IGST never enters cost. Replaces demo default 14 ("insurance by value").
