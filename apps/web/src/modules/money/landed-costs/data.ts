@@ -1,0 +1,210 @@
+import { createEntityHooks } from "@/src/data/entity-hooks";
+import { createLocalRepository } from "@/src/data/local-store";
+import seed from "@/src/data/seed/money/landed-costs.json";
+
+import { localToday } from "@enzi/domain/dates";
+import type { Material } from "@enzi/domain";
+import { allocate, LandedCostSchema, postLandedCostRecord, type LandedCharge, type LandedCost, type LandedCostAllocation, type ReceiptLine as LcLine } from "@enzi/domain/finance/landed-cost";
+import { findBySource, sourceKey, type Journal } from "@enzi/domain/finance/journal";
+import { allocateUnits, convertUnits, rateOn, toMinor, type RateRow } from "@enzi/domain/finance/money";
+import { postLandedCost } from "@enzi/domain/finance/post-buying";
+import { averageCosts, stockValue, type CostEvent, type SkuCost } from "@enzi/domain/finance/valuation";
+import type { Book } from "@enzi/domain/finance/books";
+import type { Ctx, Result } from "@enzi/domain/procurement/requisition";
+import { netRate, round2, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
+import type { Receipt } from "@enzi/domain/procurement/receipt";
+import type { Style } from "@enzi/domain/product/style";
+import { lineSkuIds } from "@enzi/domain/stock/receipt-stock";
+import type { Movement } from "@enzi/domain/stock/ledger";
+
+import { bookRepo, postJournals } from "../data";
+import { materialRepo } from "../../buying/materials/data";
+import { poRepo } from "../../buying/purchase-orders/data";
+import { receiptRepo } from "../../buying/receipts/data";
+import { fxRepo } from "../../buying/masters";
+
+export const landedCostRepo = createLocalRepository<LandedCost>({
+  name: "money-landed-costs",
+  schema: LandedCostSchema,
+  seed: seed as unknown as Omit<LandedCost, "createdAt" | "updatedAt">[],
+  version: 1,
+});
+export const landedCostHooks = createEntityHooks("money-landed-costs", landedCostRepo);
+
+const ALL = { pageSize: 10_000 } as const;
+export const GL_INVENTORY = ["1300", "1310", "1320"] as const;
+
+/** The receipt's lines the way landed cost allocates them: value in the PO currency, weight, and the SKUs (garments by size, other goods by material). */
+export function landedLines(receipt: Receipt, po: PurchaseOrder, materials: readonly Material[], weights: Readonly<Record<string, number>>): LcLine[] {
+  const out: LcLine[] = [];
+  for (const l of receipt.lines) {
+    if (l.qty <= 0) continue;
+    const m = materials.find((x) => x.id === l.materialId);
+    const poLine = po.lines.find((x) => x.id === l.poLineId);
+    const ids = m?.kind === "garment" ? lineSkuIds(l, m) : [l.materialId];
+    const skus = m?.kind === "garment" ? ids.map((skuId, i) => ({ skuId, qty: l.sizes![i]!.qty })) : [{ skuId: l.materialId, qty: l.qty }];
+    out.push({
+      lineId: l.poLineId,
+      valueMinor: poLine ? toMinor(round2(l.qty * netRate(poLine)), po.currency) : 0,
+      ...(weights[l.poLineId] !== undefined ? { weightKg: weights[l.poLineId] } : {}),
+      skus,
+    });
+  }
+  return out;
+}
+
+/** Live allocation for a landed cost being written; one sentence when it cannot be allocated. */
+export function allocation(receipt: Receipt, po: PurchaseOrder, materials: readonly Material[], charges: readonly LandedCharge[], weights: Readonly<Record<string, number>>): Result<LandedCostAllocation> {
+  return allocate(landedLines(receipt, po, materials, weights), charges);
+}
+
+/** The calendar day a landed cost was posted, from its last history entry. */
+export const postedOn = (lc: Pick<LandedCost, "history">): string => localToday(new Date(lc.history[lc.history.length - 1]!.at));
+
+export type ValuationInputs = {
+  receipts: readonly Receipt[];
+  pos: readonly PurchaseOrder[];
+  materials: readonly Material[];
+  landedCosts: readonly LandedCost[];
+  rates: readonly RateRow[];
+  books: readonly Book[];
+  styles: readonly Style[];
+  movements: readonly Movement[];
+  journals: readonly Journal[];
+};
+
+/**
+ * Cost events, in each book's currency: one receipt event per SKU for every posted receipt (quantity x PO net rate, converted at the
+ * receipt-date rate), and one landed event per SKU and charge share of every posted landed cost, in the paying company's book.
+ * Import IGST is not cost. A receipt or landed cost that cannot be converted is left out and named in `problems`.
+ */
+export function costEvents(i: ValuationInputs): { events: CostEvent[]; problems: string[] } {
+  const events: CostEvent[] = [];
+  const problems: string[] = [];
+  let seq = 0;
+  const bookOf = (companyId: string) => i.books.find((b) => b.companyId === companyId);
+  for (const rc of i.receipts) {
+    const po = i.pos.find((p) => p.id === rc.poId);
+    const book = po && bookOf(po.companyId);
+    if (rc.status !== "posted" || !po || !book) continue;
+    const r = rateOn(i.rates, po.currency, book.currency, rc.receivedOn);
+    if (r === undefined) {
+      problems.push(`${rc.number}: add the ${po.currency}→${book.currency} rate for ${rc.receivedOn}.`);
+      continue;
+    }
+    for (const l of landedLines(rc, po, i.materials, {})) {
+      const booked = convertUnits(l.valueMinor, r);
+      const parts = l.skus.length === 1 ? [booked] : allocateUnits(l.skus.map((s) => s.qty), booked);
+      l.skus.forEach((s, k) => events.push({ companyId: po.companyId, skuId: s.skuId, date: rc.receivedOn, seq: seq++, kind: "receipt", qty: s.qty, valueMinor: parts[k]! }));
+    }
+  }
+  for (const lc of i.landedCosts) {
+    const rc = i.receipts.find((x) => x.id === lc.receiptId);
+    const po = rc && i.pos.find((p) => p.id === rc.poId);
+    if (lc.status !== "posted" || !rc || !po) continue;
+    const date = postedOn(lc);
+    const lines = landedLines(rc, po, i.materials, lc.lineWeights);
+    for (const payer of new Set(lc.charges.map((c) => c.payerCompanyId))) {
+      const book = bookOf(payer);
+      const a = allocate(lines, lc.charges.filter((c) => c.payerCompanyId === payer));
+      if (!book || !a.ok) {
+        problems.push(`${lc.number}: ${a.ok ? `there is no book for ${payer}` : a.error}`);
+        continue;
+      }
+      for (const line of a.patch.lines) {
+        for (const sku of line.skus) {
+          for (const sh of sku.shares) {
+            const r = rateOn(i.rates, sh.currency, book.currency, date);
+            if (r === undefined) {
+              problems.push(`${lc.number}: add the ${sh.currency}→${book.currency} rate for ${date}.`);
+              continue;
+            }
+            events.push({ companyId: payer, skuId: sku.skuId, date, seq: 100_000 + seq++, kind: "landed", valueMinor: convertUnits(sh.amount, r) });
+          }
+        }
+      }
+    }
+  }
+  return { events, problems };
+}
+
+export type StockValueRow = { skuId: string; qty: number; avgMinor: number; valueMinor: number; standard: boolean };
+export type Valuation = {
+  currency: string;
+  rows: StockValueRow[];
+  totalMinor: number;
+  unvalued: string[];
+  /** Net debit of GL accounts 1300, 1310 and 1320, book minor units. */
+  glMinor: number;
+  costs: Record<string, SkuCost>;
+  problems: string[];
+};
+
+/** Stock value of one company's book on `asOf`: ledger quantities at the moving average, with standard cost where nothing has been costed in. */
+export function valuation(i: ValuationInputs, companyId: string, asOf: string): Result<Valuation> {
+  const book = i.books.find((b) => b.companyId === companyId);
+  if (!book) return { ok: false, error: `There is no book for ${companyId}.` };
+  const { events, problems } = costEvents(i);
+  const held = [...new Set(i.movements.filter((m) => m.ownerId === companyId).map((m) => m.skuId))];
+  const avg = averageCosts(events, { companyId, asOf, styles: i.styles, skuIds: held });
+  if (!avg.ok) return avg;
+  // Standard cost is in rupees; show it in the book's own currency.
+  const toBook = rateOn(i.rates, "INR", book.currency, asOf);
+  const costs = Object.fromEntries(
+    Object.entries(avg.patch.costs).map(([id, c]) => [id, c.standard && toBook !== undefined ? { ...c, avgMinor: convertUnits(c.avgMinor, toBook) } : c]),
+  );
+  const sv = stockValue(i.movements, costs, companyId);
+  if (!sv.ok) return sv;
+  const rows = Object.entries(sv.patch.perSku).map(([skuId, v]) => ({ skuId, qty: v.qty, avgMinor: costs[skuId]!.avgMinor, valueMinor: v.valueMinor, standard: costs[skuId]!.standard }));
+  const glMinor = i.journals
+    .filter((j) => j.companyId === companyId)
+    .flatMap((j) => j.lines)
+    .filter((l) => (GL_INVENTORY as readonly string[]).includes(l.account))
+    .reduce((s, l) => s + l.debit - l.credit, 0);
+  return { ok: true, patch: { currency: book.currency, rows, totalMinor: sv.patch.totalMinor, unvalued: sv.patch.unvalued, glMinor, costs, problems } };
+}
+
+export type PostOutcome = { ok: true; journals: Journal[] } | { ok: false; error: string };
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Posts a draft landed cost to the books. In one queue: the record rule, the journals of every paying company (all or nothing), then
+ * the record. Any refusal returns its sentence and writes nothing; posting twice finds the cost already posted.
+ */
+export function postLandedCostNow(id: string, ctx: Ctx): Promise<PostOutcome> {
+  const run = async (): Promise<PostOutcome> => {
+    const lc = await landedCostRepo.get(id);
+    if (!lc) return { ok: false, error: "That landed cost no longer exists." };
+    const [all, books, rates, receipts, pos, materials] = await Promise.all([
+      landedCostRepo.list(ALL),
+      bookRepo.list(ALL),
+      fxRepo.list(ALL),
+      receiptRepo.list(ALL),
+      poRepo.list(ALL),
+      materialRepo.list(ALL),
+    ]);
+    const rec = postLandedCostRecord(lc, all.items, ctx);
+    if (!rec.ok) return { ok: false, error: rec.error };
+    const rc = receipts.items.find((r) => r.id === lc.receiptId);
+    const po = rc && pos.items.find((p) => p.id === rc.poId);
+    if (!rc || !po) return { ok: false, error: "The receipt for this landed cost no longer exists." };
+    const alloc = allocation(rc, po, materials.items, lc.charges, lc.lineWeights);
+    if (!alloc.ok) return { ok: false, error: alloc.error };
+    const out = postLandedCost({ lc: { ...lc, ...rec.patch }, date: localToday(), rates: rates.items, books: books.items });
+    if ("refusal" in out) return { ok: false, error: out.refusal };
+    const res = await postJournals(out.drafts.map((d) => ({ ...d, by: ctx.user.id, at: ctx.at })), ctx);
+    if (!res.ok) return { ok: false, error: res.refusals.map((r) => r.error).join(" ") };
+    await landedCostRepo.update(lc.id, rec.patch);
+    return { ok: true, journals: res.posted };
+  };
+  const result = queue.then(run);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+/** The journals a landed cost has posted (one per paying company); empty while they are pending. */
+export const journalsOf = (lc: Pick<LandedCost, "id" | "charges">, all: readonly Journal[]): Journal[] =>
+  [...new Set(lc.charges.map((c) => c.payerCompanyId))]
+    .map((payer) => findBySource(all, sourceKey("landed-cost", lc.id, payer)))
+    .filter((j): j is Journal => j !== undefined);

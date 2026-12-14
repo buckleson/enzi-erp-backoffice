@@ -1,0 +1,29 @@
+[
+  {
+    "id": "lc-000001",
+    "number": "LC-000001",
+    "receiptId": "rcp-000014",
+    "charges": [
+      { "kind": "freight", "amount": 42000, "currency": "USD", "payerCompanyId": "co-sg" },
+      { "kind": "duty", "amount": 2150000, "currency": "INR", "payerCompanyId": "co-in" }
+    ],
+    "lineWeights": { "po-sg-000007-l1": 310 },
+    "status": "posted",
+    "history": [
+      { "at": "2026-12-04T10:00:00.000Z", "by": "Farah Khan", "text": "Farah Khan started the landed cost." },
+      { "at": "2026-12-05T05:30:00.000Z", "by": "Farah Khan", "text": "Farah Khan posted the landed cost." }
+    ]
+  },
+  {
+    "id": "lc-000002",
+    "number": "LC-000002",
+    "receiptId": "rcp-000012",
+    "charges": [
+      { "kind": "freight", "amount": 48000, "currency": "EUR", "payerCompanyId": "co-sg" },
+      { "kind": "insurance", "amount": 6000, "currency": "EUR", "payerCompanyId": "co-sg" }
+    ],
+    "lineWeights": { "po-sg-000001-l1": 300 },
+    "status": "draft",
+    "history": [{ "at": "2026-12-09T09:00:00.000Z", "by": "Farah Khan", "text": "Farah Khan started the landed cost." }]
+  }
+]

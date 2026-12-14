@@ -24,10 +24,8 @@ const companyHooks = createEntityHooks(
   "companies",
   createLocalRepository<Company>({ name: "companies", schema: CompanySchema, seed: companies as never, version: 1 }),
 );
-const fxHooks = createEntityHooks(
-  "fx",
-  createLocalRepository<FxRate>({ name: "fx", schema: FxRateSchema, seed: fx as never, version: 1 }),
-);
+export const fxRepo = createLocalRepository<FxRate>({ name: "fx", schema: FxRateSchema, seed: fx as never, version: 1 });
+const fxHooks = createEntityHooks("fx", fxRepo);
 
 const ALL = { pageSize: 10_000 };
 
