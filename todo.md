@@ -252,7 +252,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.7a AQL 4.0 small-lot rows corrected from ENZI-ERP-V1 table (ADR-049 addendum 1) (B) f574ae8 [x]
 - S5.7b Port inspection judgement (suggested result, missing items) from ENZI-ERP-V1 (B) 520a63f [x]
 - S5.19 E2E Making (test writer) f32df57 [x]
-- S5.20 Republish Pages + user approval (publishing) [.]
+- S5.20 Republish Pages + user approval (gh-pages f4421d9; awaiting approval) [.]
 
 ## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
 - Plan Phase 6 tasks [ ]

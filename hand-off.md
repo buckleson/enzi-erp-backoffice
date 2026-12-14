@@ -1,30 +1,29 @@
 # Hand-off
 
-**Updated:** 2026-12-13 — Phase 5 in progress (S5.1–S5.11 merged, S5.12 + S5.13 developing)
+**Updated:** 2026-12-14 — Phase 5 Production and Quality published (gh-pages f4421d9); awaiting user approval
 
 ## State
-- Modules done and approved on main: **Buying** (v1, v2) and **Inventory/Stock** (approved 2026-12-11). Demo: https://vjk7989.github.io/enzi-erp-backoffice/
-- Phase 3 **Selling** (ADR-034 + addendum 1) on main: access + `support` role; ledger sale kinds; pricing/GST/invoice numbering; customers, points, store credit, messages; web orders (pay demo, reserve, change size, cancel); shipments (pick, ship, deliver, failed ×3, RTO); tax invoices + credit notes per GSTIN/series; till (sessions, sale, close, review) + till returns; real store sales in replenishment; Selling attention items; customer returns (web + RTO, inspect, refund to credit with credit note, exchange); global search over Selling.
-- Data: browser localStorage via repository port (ADR-015); seed JSON in apps/web/src/data/seed (selling seeds in seed/selling).
-- Last green gate (search, 2026-12-11): web 6,025 · domain 5,173 · ui 372 unit tests; 75 e2e; 2 pages.
+- Approved modules: Buying, Stock, Warehouse, Selling, wave G gap closure (approved 2026-12-13).
+- **Phase 5 Production and Quality ("Making") built and published**: gh-pages f4421d9 (main 523a63a). Awaiting user approval. Demo: https://vjk7989.github.io/enzi-erp-backoffice/
+  - Tech packs (versions, POM grading/tolerance, BOM incl. colour-specific lines, designer → founder approval), cost sheet per colour; sample stage + PP bulk gate; production orders (size ratio, fabric by, T&A, stage reports, late reasons, notify sourcing lead, materials at factory, close-out with ledger consumption); fabric/trim in the ledger with issue to factory; inspections (AQL 4.0 GII from ISO 2859-1 Table II-A, defects + photos, POM measurements required, suggested result + what is missing — ported from ENZI-ERP-V1, rework re-inspection by QC only); final-inspection gate on job-work receipts (desktop + handheld); factory scorecard + weekly report lines; Making attention items; global search.
+  - ADR-044..052 (+ ADR-049 addendum 1, ADR-052 addenda 1–2).
+- Last gate (main, before e2e specs): web 10,336 · domain 7,562 · ui 411 unit; lint/typecheck/build green; e2e 115/117 (2 specs updated in S5.19); pages 2/2. S5.19 run: 36/36 (18 new Making e2e + roles + work-orders + others).
 
 ## In flight
-- Wave G approved 2026-12-13 (gh-pages f22fb77). Phase 5 plan in docs/plan.md "Phase 5 — Production and Quality".
-- Merged on main: S5.1–S5.11, S5.7a (AQL rows fixed from ENZI-ERP-V1 table), S5.7b (inspection judgement ported), S5.21 (colour-specific BOM), domain parts of S5.15 close-out and S5.16 scorecard. Developing: S5.12 (production order detail, worktree p5-12-po-detail) and S5.13 (inspection screens, p5-13-inspections). Then S5.14 gate, S5.15/S5.16 screens, S5.17 attention, S5.18 search, S5.19 e2e, S5.20 publish.
-- ENZI-ERP-V1 (user's own repo, ADR-052 + addenda): review in docs/benchmark/census/enzi-erp-v1-review.md; logic may be ported; ran locally under Kiri (Docker Desktop engine broken by stale socket files); 32 screenshots in sources/benchmark/enzi-erp-v1-screens/ (gitignored). Its Postgres+S3 containers still run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri, Kiri bin at %LOCALAPPDATA%\Kiri\bin). Clone + restart scripts in the session scratchpad.
-- User decisions today: keep typing a SKU at the till; till/invoice rules unchanged (ADR-052 addendum 2).
-- Production census video top-up blocked (YouTube IP block + agent-reach 429); plan relies on pages (census §5).
-- Last green gate (g21-e2e): web 9,364 · domain 6,534 · ui 411 unit (4 load timeouts pass in isolation); 117 e2e; 2 pages.
+- Nothing building. Awaiting the user's approval of Phase 5.
+- ENZI-ERP-V1 (user's own repo): its Postgres + S3 containers still run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri; Kiri at %LOCALAPPDATA%\Kiri; engine started with `kiri-win.exe --background --distro kiri`). Clone, env.sh, shots.cjs, routes.json in the session scratchpad. 32 screenshots in sources/benchmark/enzi-erp-v1-screens/.
 
 ## Next step
-1. Run Phase 5 waves per docs/plan.md (S5.1 merges first; rebase + re-gate after each seed-changing merge). Then e2e S5.19, republish, ask for approval.
-2. Then Phase 6 Finance (census/finance.md), Phase 7 HR and payroll.
-3. Follow-ups in todo "Phase 0 — Follow-ups" (vitest timeout under load; dispatchTransfer raw SKU id; Orders-not-shipped tile range).
-Known follow-ups: template approval still uses its own approveTemplate(); edge tests hard-code `enzi:vN:` storage keys; fabric/trim stock not in the ledger.
-Gotchas: subagents that leave background jobs can't send a final report — check their worktree directly; stop them with TaskStop before gating.
-Full web suite under load can time out a few Buying tests or hit "Failed to start forks worker" — re-run the files in isolation, then the suite.
-Local-date guard (`buying/integration.edge.test.ts`) forbids `toISOString().slice(0,10)` anywhere in src/app — use localToday/localDate or Date.UTC parts.
-Merging a seed change breaks other branches' count-based tests — rebase and re-gate the rest after each merge.
+1. On approval: record it (ADR log + todo S5.20 [x]); plan Phase 6 Finance from docs/benchmark/census/finance.md + ENZI-ERP-V1 E1 rules (docs/benchmark/census/enzi-erp-v1-review.md) and its finance screens/screenshots.
+2. Then Phase 7 HR and payroll (ENZI-ERP-V1 E2 rules).
+3. Follow-ups in todo "Phase 0 — Follow-ups" (PO-IN-000224 status quirk; vitest timeout under load; dispatchTransfer raw SKU id; Orders-not-shipped tile range).
+Gotchas added this phase:
+- `wt merge` commits untracked files: delete apps/web/.vitest and packages/domain/.vitest before merging (now gitignored).
+- Don't bump a store `version` for seed changes: edge tests hard-code `enzi:v1:<store>` keys; returning visitors use "Reset demo data".
+- `pnpm e2e -- <files>` passes a literal "--"; use `pnpm e2e <files>`. `pnpm e2e:pages` leaves a Pages export in `.next`; run `pnpm build` before a plain e2e run.
+- Worktrees without node_modules: run `pnpm install --frozen-lockfile --prefer-offline`; never leave junctions (remove with `cmd //c rmdir`).
+- Python edits on Windows can write Latin-1 bytes (the search "·" bug); check new non-ASCII text.
+- Docker Desktop's engine is broken by stale socket files in %LOCALAPPDATA%\Docker\run; use Kiri.
 
 ## Resources
 cpu 16 logical | ram 15.4 GB | GTX 1650 4 GB | developers 3 | heavy jobs at once 1
