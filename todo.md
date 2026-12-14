@@ -251,8 +251,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S5.21 Colour-specific BOM lines on tech packs + cost sheet per colour (ADR-052) (A) 82bfaa0 [x]
 - S5.7a AQL 4.0 small-lot rows corrected from ENZI-ERP-V1 table (ADR-049 addendum 1) (B) f574ae8 [x]
 - S5.7b Port inspection judgement (suggested result, missing items) from ENZI-ERP-V1 (B) 520a63f [x]
-- S5.19 E2E Making (test writer) (writing; full gate on main running) [.]
-- S5.20 Republish Pages + user approval [ ]
+- S5.19 E2E Making (test writer) f32df57 [x]
+- S5.20 Republish Pages + user approval (publishing) [.]
 
 ## Phase 6 — Finance (plan from docs/benchmark/census/finance.md)
 - Plan Phase 6 tasks [ ]
