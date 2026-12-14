@@ -262,7 +262,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.4 Journal core (A) e6068e6 [x]
 - S6.5 Landed cost allocation (B) 2dd14bd [x]
 - S6.6 Stock valuation and COGS (B) 2db6199 [x]
-- S6.7 Posting rules: buying (A) (queued; worktree ready) [ ]
+- S6.7 Posting rules: buying (A) dee7856 [x]
 - S6.8 Posting rules: selling (C) f8bf7c7 [x]
 - S6.9 Posting rules: stock and intercompany (B) (developing) [.]
 - S6.10 Payables and payment-run domain (C) (developing) [.]
