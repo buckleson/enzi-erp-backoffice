@@ -79,7 +79,7 @@ export type PostingData = {
 
 /** A journal ready to number: `postJournals` needs `by` and `at` added. */
 export type PendingDraft = JournalDraft;
-export type PostingException = { sourceType: string; sourceId: string; label: string; reason: string; href?: string };
+export type PostingException = { sourceType: string; sourceId: string; label: string; reason: string; href?: string; /** The source book and its date, so a period can count its exceptions. */ companyId?: string; date?: string };
 export type Pending = { drafts: PendingDraft[]; exceptions: PostingException[]; /** Events before each book's ledger start, by company: opening history, not posted. */ earlier?: Record<string, number> };
 
 const HREF_KIND: Record<string, RecordKind> = {
@@ -262,7 +262,7 @@ function finish(data: PostingData, sources: readonly Source[]): Pending & { earl
   const exceptions: PostingException[] = [];
   const known = new Set(data.journals.flatMap((j) => (j.source === "manual" ? [] : [j.source.key])));
   for (const s of sources) {
-    const refuse = (reason: string) => exceptions.push({ sourceType: s.type, sourceId: s.id, label: s.label, reason, href: sourceHref(s.type, s.id) });
+    const refuse = (reason: string) => exceptions.push({ sourceType: s.type, sourceId: s.id, label: s.label, reason, href: sourceHref(s.type, s.id), companyId: s.companyId, date: s.date });
     if (!s.out) continue;
     const goLive = goLiveOf(data.periods, s.companyId, data.journals);
     if (goLive !== undefined && s.date < goLive) {

@@ -34,6 +34,8 @@ describe("AC1/AC5 pendingPostings on seed (go-live, earlier events, one exceptio
       label: "Till close ses-seed-13",
       reason: expect.stringMatching(/cash is below the float/),
       href: "/selling/till-sessions/view?id=ses-seed-13",
+      companyId: "co-in",
+      date: "2026-12-10",
     });
   });
 
