@@ -769,3 +769,205 @@ Spec changes for the test writer: S5.1 access matrix (auditor in making); S5.4 f
 
 ### Out of scope (YAGNI)
 Cut plans/markers/lays/bundles (ADR-036 add. 1); routing, work centres, OEE, shop floor, SAH, piece-rate (external factories, 4.5); factory subcontracting (4.4); ECO diff/BOM compare; fit comments with photos (P2); raise purchase from WO requirement (P2); factory load / what-if; split/merge orders; consumption adjustment on receipt, CMT per style (P2); leftover return and waste %/yield (4.2/4.3 undecided); separate WIP reports; quality alerts/CAPA/heat maps; QMS/compliance audits; landed cost, standard vs actual, WIP valuation (Phase 6); roll-to-garment trace, factory portal, line plan, design library, AI helpers, multi-level BOM, sample-making issue (P3); ledger writes from mill/incoming/warehouse inspections (stock inspection release stays the path); receipt size split from the ratio.
+
+## Phase 6 — Finance ("Money")
+Planned 2026-12-14 (lean-planner) from docs/benchmark/census/finance-topup.md §4 P1, finance.md, discovery answers 1.x/5.x/7.x/8.7/9.6/11.7/11.9/13.x, ENZI-ERP-V1 E1 (ADR-052 add. 1: pure logic ported, rewritten to our types). ADR-053..061.
+Done = every P1 flow works on seed data in two live books (SG, IN) and one draft book; every money event from Buying, Stock, Making and Selling turns into a balanced, immutable journal; closed periods refuse postings; a payment run goes from maker to approver to a bank list CSV (nobody pays from the app); edge tests and e2e are green; Pages is republished; the user approves.
+"+ std" = `pnpm --filter web lint && pnpm turbo run typecheck --concurrency=1`. "+ dstd" = `pnpm --filter @enzi/domain lint && pnpm turbo run typecheck --concurrency=1`. Thin route files under `app/(console)/money/` and a developer's own `*.test.*` files do not count toward the 5-file limit. Developers never edit `*.edge.test.*`. Model: sonnet developers, Opus test writer, Haiku runner. No new dependencies.
+
+### Principles
+- **The ledger comes from the source documents.** Approved modules keep their write paths. A posting runner turns source events (receipts, approved invoices, acknowledged debit notes, POS and web tax invoices, web payments, credit notes, store-credit issues, points, till closes, sale, return and consumption movements, customs owner changes) into journals. Each journal has one source key (`<type>:<id>[:step]`), so a second run posts nothing. Actions that start in Money (payment paid, landed cost, deposit, settlement, manual journal) post at once through the same `postJournals`.
+- **Money is held in integer minor units.** Journal lines store paise or cents as safe integers in the book's currency. Elsewhere the repo uses rupees with `round2` (`procurement/purchase-order.ts:180`); we convert only where a value enters the ledger. AP and GRNI lines also keep the foreign amount.
+- **Posted means frozen.** A correction is a reversal journal. The link to the original lives on the new journal, so a posted journal is never updated. The journals store refuses update and remove.
+- **Each charge goes to the payer's book.** Singapore holds payables to factories and international freight. India holds duty, stores, the web shop and liabilities (answers 1.9, 5.2, 5.3).
+- **Placeholders stay visible.** The transfer markup and recoverable import IGST are book settings marked `placeholder` until an adviser confirmation is recorded (BR-E1-10). Journals that use a placeholder carry a flag, and the period cannot close while the setting is still a placeholder.
+- **Audit is automatic** (ADR-043) for every new `createLocalRepository` store.
+
+### Domain model (`packages/domain/src/finance/`, exported `@enzi/domain/finance/*`)
+- **Book**: companyId, currency, fiscalStartMonth (4), status active | draft, settings `[{key: transferMarkupPct | importIgstRecoverable, value, status placeholder|confirmed, confirmedBy?, confirmedOn?, note?}]`. The starter chart `STARTER_CHART` is the same in every book (codes below).
+- **Period**: `<co>-<FY>-<nn>`, start, end, status open | closed, closedBy/At, reopen history with reason.
+- **Journal** (`JE-<SG|IN>-<FY>-000001`): companyId, date, periodId, source `{type,id,key}` or `manual`, memo, lines `[{account, debit, credit, fx?:{currency, amount}, memo?}]`, placeholder?, reversalOf?, by, at. A manual draft is a separate editable record until it is posted.
+- **LandedCost** (`LC-`): receiptId, charges `[{kind freight|insurance|duty|other|import-igst, amount, currency, payerCompanyId}]`, line weights (kg), status draft → posted.
+- **PaymentRun** (`PMT-<SG|IN>-0001`): companyId, currency, payDate, items `[{supplierId, invoiceIds, creditNoteIds, amount, ref}]`, status draft → approved → file-generated → paid | cancelled; maker, approver, generatedAt/By, paidOn.
+- **Settlement** (`STL-`): rows `{ref (DEMO-PAY-… or till session id), gross, fee, feeGst, net, payoutOn}`, matched or unmatched per row. **Deposit** (`DEP-`): store, sessions, amount, on.
+- **Supplier.bank** + `swift?` (IFSC or SWIFT required), `changedBy/At`, `verifiedBy/At`.
+
+**Starter chart** (both books): 1100 Bank · 1110 Cash in transit · 1120 Till cash · 1130 Card/UPI clearing · 1140 Gateway clearing · 1250 IC receivable · 1300 Inventory finished goods · 1310 Inventory raw materials · 1320 Goods in transit (SG) · 1400 GST input · 1410 Import IGST recoverable · 2000 Trade payables · 2100 GRNI · 2150 Accrued freight · 2160 Customs duty payable · 2200 CGST output · 2210 SGST output · 2220 IGST output · 2300 Customer advances · 2400 Store credit liability · 2410 Points liability · 2500 IC payable · 3000 Share capital · 3100 Retained earnings · 4000 Sales store · 4010 Sales online · 4050 Sales returns · 4100 IC sales · 4200 Penalty and claims income · 4900 Exchange gain · 5000 COGS · 5010 IC cost of sales · 5100 Purchase price variance · 6000 Loyalty points expense · 6100 Gateway fees · 6200 Cash over/short · 6900 Exchange loss.
+
+**Posting rules** (date = event date; book = owner or PO company; converted with `rateOn(from, bookCcy, date)`)
+| Event (source) | Dr | Cr |
+|---|---|---|
+| Receipt line posted (goods / job-work) | 1310 (material), 1300 (garment, IN), 1320 (garment, SG): qty × PO net rate | 2100 GRNI (fx kept) |
+| Supplier invoice approved | 2100 at its booked value for the matched qty; 1400 tax; 5100 billed-vs-PO rate difference; 4900/6900 rate drift on GRNI | 2000 AP at the invoice-date rate (fx kept) |
+| Debit note acknowledged | 2000 | goods-return: inventory account; penalty lines: 4200; other: 5100; tax: 1400 |
+| Payment run paid (per supplier) | 2000 at booked value (net of applied notes) | 1100 at the payment-date rate; difference to 4900/6900 |
+| Landed cost posted | freight/insurance (SG PO): 1320 in SG; duty: 1300 in IN; import IGST: 1410 (placeholder flag) | 2150 (freight/insurance); 2160 (duty, IGST) |
+| POS tax invoice + tenders | 1120 cash − change; 1130 card+UPI; 2400 store-credit tender; 2410 points tender | 4000 taxable; 2200/2210/2220 |
+| Web order paid | 1140 (or 2400 when paid by credit) | 2300 |
+| Web tax invoice (shipment) | 2300 | 4010; GST output |
+| Credit note (refund) | 4050 taxable; GST output | 2400 credit issued for the refund; 2410 restored points × value |
+| Store credit issued with no credit note (pre-dispatch cancel/RTO) | 2300 | 2400 |
+| Points earn / reverse | 6000 / 2410 | 2410 / 6000 (× `LOYALTY_RULES.pointValue`) |
+| Till session closed | 1110 counted cash − float; 6200 short | 1120 expected cash − float; 6200 over (card/UPI differences against 1130) |
+| Bank deposit | 1100 | 1110 |
+| Settlement row matched | 1100 net; 6100 fee; 1400 fee GST | 1140 (web) or 1130 (till session): gross |
+| Sale movement (refType pos-sale / sales-order) | 5000 qty × average cost | 1300 |
+| Sale-return movement (customer-return) | 1300 | 5000 |
+| Consumption at close-out | 1300 (IN) or 1320 (SG) | 1310 at the material's average cost |
+| Customs owner change co-sg → co-in | SG: 1250 transfer price; 5010 SG average cost | SG: 4100; 1320 |
+| ″ | IN: 1300 transfer price (SGD → INR) | IN: 2500 |
+
+### ADR candidates
+- **ADR-053 Money module shape.** Books per company (SG, IN live; third country is a draft book). Journals come from source documents through an idempotent runner. Routes sit under `/money`. New actions: `money.post`, `period.close`, `period.reopen` (founder), `payment.prepare`, `payment.approve`, `bank.verify`, `adviser.confirm`. The auditor reads only.
+- **ADR-054 Integer minor units.** Journal amounts are safe-integer paise/cents in the book's currency, and the foreign amount is kept on AP/GRNI lines. Ported fx.ts rounds half away from zero and spreads remainders by largest remainder. The rate is the latest one on or before the date, direct or inverse; there are no cross rates.
+- **ADR-055 Posting rules and starter chart.** As in the tables above; changes go through a new ADR.
+- **ADR-056 Immutability and retention.** No edit or delete. Correct by reversal (dated in an open period). The store is append-only. Export is CSV per company × FY (8 years, answer 11.7). Demo reset is the only clear.
+- **ADR-057 Periods.** Monthly per book, FY April to March in both books (SG to confirm). Close blockers (from V1 `closeBlockers`): an earlier period is open; the period has not ended; unposted events; draft journals; posting exceptions; or placeholder journals while the setting is unconfirmed. Reopen is founder only, with a reason, and only while no later period is closed. A post into a closed period is refused; a late source event becomes an exception.
+- **ADR-058 Payables.** AP sits in the PO company's book. Due dates come from the invoice due date. Acknowledged debit notes are open credits, netted in runs. Maker ≠ approver. The bank list CSV is generated once and never executed. An invoice becomes paid only through a run; the Buying "Mark paid" action is removed. FX is realised at the payment-date rate (answers 1.8–1.10). A changed bank detail needs a second person to verify it before it can be paid.
+- **ADR-059 Landed cost and valuation.** Costs are spread per receipt: freight by typed line weight; insurance, duty and other by value. Import IGST is kept out of cost (placeholder). Cost is a moving average per company × SKU. Seed stock with no cost-in falls back to `Style.cost`, flagged "standard". Standard vs actual is shown per style. Posted COGS is never restated (true-up is P2).
+- **ADR-060 Intercompany.** The customs owner change (co-sg → co-in) is the title-transfer trigger (answer 1.3). Transfer price = SG average cost × (1 + placeholder 10 %) in SGD, converted at SGD-INR. Journals are flagged until the adviser confirms (answer 1.5, 1.7).
+- **ADR-061 Store money and liabilities.** Web payments are customer advances until the tax invoice. A till close posts cash in transit and differences to over/short; the float stays in the till. A deposit is a Money action. The gateway settlement file is a provider-neutral demo CSV matched by gateway ref or till session; unmatched rows become exceptions. Store credit and points are GL liabilities (expense approach, ₹1/point) reconciled to the subledgers. Expiry breakage is P2.
+
+### Sub-tasks
+**S6.1 Money access, nav, links, attention kinds, domain export (A, S).** Deps none. Files: packages/domain/src/access.ts, activity.ts, apps/web/src/shell/nav.ts, shell/links.ts, packages/domain/package.json.
+AC: 1. The ADR-053 actions are in the matrix with these roles: money.post, period.close, payment.prepare, bank.verify, adviser.confirm → finance, founder; period.reopen → founder; payment.approve → founder, finance. The finance description mentions books, periods and payment runs. 2. Money nav: Overview `/money`, Journals, Periods, Books, Payables, Payment runs, Landed cost, Intercompany, Store money, Reports (all `/money/<x>`). Missing pages fall back to the `[...slug]` placeholder. 3. `recordHref("journals"|"payment-runs"|"landed-costs", id)` → `/money/<kind>/view?id=`. 4. ATTENTION_KINDS gains `payment-approval`, `payment-overdue`, `posting-exception`, `bank-unverified`. 5. `@enzi/domain/finance/*` resolves.
+Verify: `cd packages/domain && npx vitest run src/access src/activity && cd ../../apps/web && npx vitest run src/shell src/data/domain-subpaths "app/(console)/[...slug]" src/modules/settings` + std + dstd
+
+**S6.2 Money units and FX (B, M).** Deps none. Port: V1 `packages/finance/src/fx.ts` (`minorUnits` l.55, `convertUnits` l.83, `allocateUnits` l.94, `fxDifference` l.133) and its `test/fx.test.ts` cases, rewritten from BigInt to number. Files: new finance/money.ts, apps/web/src/data/seed/fx.json.
+AC: 1. `toMinor`/`fromMinor`/`formatMinor` for INR, SGD, USD, EUR, CNY (2 decimals); an unknown currency and a non-finite or non-safe value are refused. 2. `convertUnits` rounds half away from zero; `allocateUnits(parts, total)` uses largest remainder, the sum is exact, zero weights are allowed, and all-zero weights are refused. 3. `fxDifference(foreign, bookedRate, payRate)` gives the signed book-currency difference. 4. `rateOn(rates, from, to, date)`: same currency → 1; otherwise the latest direct rate on or before the date, else the inverse, else undefined. 5. The seed adds 2026-11-01 rows for every pair plus EUR-SGD, so every PO currency × book pair resolves from 2026-11-01. The latest-rate results stay the same.
+Verify: `cd packages/domain && npx vitest run src/finance/money src/procurement/purchase-order && cd ../../apps/web && npx vitest run src/data src/modules/buying` + std + dstd
+
+**S6.3 Books, chart, fiscal calendar, period rules (C, L).** Deps none. Port: V1 `calendar.ts` `fiscalYearPeriods` l.30 + `test/calendar.test.ts`; `periods.ts` `closeBlockers` l.254 + `test/periods.test.ts` (rules only); `statutory.ts` (idea). Files: new finance/books.ts, finance/calendar.ts, finance/periods.ts.
+AC: 1. `BookSchema` and `STARTER_CHART` (codes, names, type asset|liability|equity|income|expense, normal side); `account(code)` refuses unknown codes. A draft book gives `bookProblem` → "not set up". 2. `confirmSetting(book, key, value, user, note, on)` needs `adviser.confirm`, a note and a real date; it sets confirmed. 3. `fiscalYearPeriods(startMonth, fy)` gives 12 periods with correct month ends (leap February); `periodOf(periods, date)`. 4. `closeBlockers(period, all, {today, pending, drafts, exceptions, placeholders})` lists in plain words: earlier open period, period not ended, each count > 0. 5. `reopenProblem` refuses when a later period is closed or the reason is empty. `postingRefusal(periods, companyId, date)` names the closed period, and a date with no period is refused.
+Verify: `cd packages/domain && npx vitest run src/finance/books src/finance/calendar src/finance/periods` + dstd
+
+**S6.4 Journal core (A, L).** Deps S6.2, S6.3. Port: V1 `journals.ts` balance rules, `parseMoney`/`formatMoney` l.93/l.100, `trialBalance` + `test/journals.test.ts`. File: new finance/journal.ts.
+AC: 1. `validateJournal` refuses: fewer than 2 lines, a line with both or neither side, non-positive or non-integer amounts, an unknown or wrong-type account, debits ≠ credits, a draft book. 2. `nextJournalNumber(co, fy, existing)` → `JE-IN-2627-000001`, per company × FY. 3. `reverseJournal(j, date, by, reason)` swaps sides and sets `reversalOf`. It is refused for a reversal or for an already reversed journal (`isReversed` computed from others), and a reason is required. 4. `trialBalance(journals, {companyId, from, to})` gives opening, movement and closing per account; total Dr = total Cr; an empty range gives an empty array. 5. `sourceKey` is unique per journal; `findBySource`.
+Verify: `cd packages/domain && npx vitest run src/finance/journal` + dstd
+
+**S6.5 Landed cost allocation (B, M).** Deps S6.2. Source: V1 `docs/design/fn8-fn9-landed-cost-costing.md` (rules only; no V1 code). File: new finance/landed-cost.ts.
+AC: 1. `LandedCostSchema` per model; the charge kinds and the payer company are required. 2. `allocate(receiptLines(value, weightKg, skus qty), charges)`: freight by weight; insurance, duty and other by value; each in minor units with an exact sum (allocateUnits); then per SKU by quantity. 3. Import IGST is never added to cost; it is returned separately. 4. Freight with every weight 0 or missing is refused ("Enter the weight of each line"); a charge ≤ 0 is refused. 5. A posted landed cost cannot be edited; one landed cost per receipt.
+Verify: `cd packages/domain && npx vitest run src/finance/landed-cost` + dstd
+
+**S6.6 Stock valuation and COGS (B, L).** Deps S6.5. Source: V1 `docs/design/fn6b-match-grni.md`, `fn10-cost-revaluation.md` (ideas). File: new finance/valuation.ts.
+AC: 1. `averageCosts(costEvents, {companyId, asOf})` gives a moving average per SKU. Cost events: receipt (qty × PO net rate in book ccy), landed cost (adds value, no qty), close-out capitalisation (spread over the PO line's received SKUs by qty), IC transfer-in (transfer price). 2. A SKU with no cost-in uses `Style.cost` with the flag `standard`; a material with no cost-in gives undefined and is flagged. 3. `cogs(sku, qty, companyId, date)` uses the average on that date; a later cost event never changes an earlier result. 4. `stockValue(movements, averages, companyId)` = qty on hand × average, ignoring states other than ready/reserved/awaiting-inspection/rework. 5. `standardVsActual(styles, averages)` gives style, standard, actual, variance %; no actual → "—".
+Verify: `cd packages/domain && npx vitest run src/finance/valuation` + dstd
+
+**S6.7 Posting rules: buying (A, L).** Deps S6.4, S6.5. File: new finance/post-buying.ts.
+AC: 1. `postReceipt`, `postSupplierInvoice`, `postDebitNote`, `postPayment`, `postLandedCost` each return `{draft}` or `{refusal}` exactly as in the posting table, with source keys. 2. Invoice: GRNI is cleared at its booked value per PO line in proportion to qty; the price difference goes to 5100; rate drift goes to 4900/6900; the draft balances to the minor unit. 3. Payment: the AP line is at the booked value, the bank line at the payment-date rate, and the difference goes to 4900 (gain) or 6900 (loss). An INR invoice in the IN book has no FX line. 4. Each landed-cost charge posts in its payer's book (SG and IN drafts from one record). The IGST line carries `placeholder` while the setting is a placeholder. 5. A missing rate is refused with "Add the USD→SGD rate for 2026-11-25"; a zero-value receipt gives no draft.
+Verify: `cd packages/domain && npx vitest run src/finance/post-buying` + dstd
+
+**S6.8 Posting rules: selling (C, L).** Deps S6.4. File: new finance/post-selling.ts.
+AC: 1. `postPosInvoice(invoice, sale)`: tenders map to 1120/1130/2400/2410, cash net of change; taxable and GST come from the invoice totals. When tenders ≠ invoice total it is refused. 2. `postWebPayment`, `postWebInvoice`, `postCreditNote(note, creditIssued, pointsRestored)`, `postCreditIssueWithoutNote` follow the table; a credit note's remainder mismatch is refused. 3. `postPoints(entry)` handles earn and reverse only (redeem comes through tenders, restore through credit notes); the value is `LOYALTY_RULES.pointValue`. 4. `postTillClose(session)` covers expected vs counted per method minus the float; a zero difference gives no 6200 line. `postDeposit`. 5. `postSettlementRow(row, clearingAccount)`: net + fee + feeGst must equal gross, otherwise it is refused.
+Verify: `cd packages/domain && npx vitest run src/finance/post-selling` + dstd
+
+**S6.9 Posting rules: stock and intercompany (B, L).** Deps S6.4, S6.6. Source: V1 `docs/design/fn11-sc19-title-transfer.md`; `statutory.ts` (placeholder idea). Files: new finance/post-stock.ts, finance/intercompany.ts.
+AC: 1. `postCogs(movements by refId)` covers only `sale` rows with refType pos-sale or sales-order, plus `sale-return` rows with refType customer-return. Seeded history rows with no refType give nothing. 2. `postCapitalisation(consumption movements)`: Dr 1300 or 1320 by owner, Cr 1310 at the material average; no average → refused. 3. `transferPrice(avgCost, book)` = cost × (1 + transferMarkupPct). `postCustomsTransfer(ownerChangePair)` gives an SG draft and an IN draft (SGD → INR at the date's rate), both flagged `placeholder` while the setting is unconfirmed. 4. Only owner changes co-sg → co-in post; other owner pairs are refused. 5. All drafts balance; a missing rate or cost is refused with a plain message.
+Verify: `cd packages/domain && npx vitest run src/finance/post-stock src/finance/intercompany` + dstd
+
+**S6.10 Payables and payment-run domain (C, L).** Deps S6.2, S6.15 (bank fields, passed as plain values). Port: V1 `payment-runs.ts` `unselectableReason` l.100, `payeeProblem` l.144, `itemReference` l.218 + `test/payment-runs.test.ts`. Files: new finance/payables.ts, finance/payment-run.ts.
+AC: 1. `paymentsDue(invoices, runs, today)` lists approved invoices not in a live run, overdue first. `openCredits(notes, runs)` lists acknowledged debit notes not yet applied. 2. `apAgeing(asOf)` buckets not due / 1–30 / 31–60 / 61–90 / 90+ by due date, per supplier, with credits shown negative. 3. `makeRun` refuses: no `payment.prepare`, an invoice on hold or in another run, a currency or company mismatch, an inactive supplier, a bank missing or unverified (payeeProblem), a supplier net ≤ 0. Credits are netted per supplier. 4. `approveRun` needs `payment.approve` and approver ≠ maker. `generateBankList` returns the CSV (payee, account name, account no, IFSC/SWIFT, amount, currency, ref `PMT-SG-0001-1`) once and refuses a second time. 5. `markPaid(run, payDate)` is only allowed after the file exists; `cancelRun` only from draft or approved.
+Verify: `cd packages/domain && npx vitest run src/finance/payables src/finance/payment-run` + dstd
+
+**S6.11 Money data layer, books screens, seeds (A, M).** Deps S6.1, S6.3, S6.4. Files: new apps/web/src/modules/money/data.ts, money/books/list.tsx, books/detail.tsx, seed/money/books.json, seed/money/periods.json.
+AC: 1. Repos: books, periods, journals (the wrapper throws on update/remove), manual drafts. 2. `postJournals(drafts)` runs in a serial queue: it validates, checks `postingRefusal` and `bookProblem`, numbers the journals, writes all or nothing, and a double click writes once. 3. Books list (SG, IN, Third country "not set up"); detail shows currency, fiscal year, chart and settings with placeholder/confirmed chips (read-only). 4. Seed periods FY 2026-27 for both books: Apr–Oct 2026 closed, Nov 2026–Mar 2027 open. 5. Auditor read-only; Money hidden from roles outside the area.
+Verify: `cd apps/web && npx vitest run src/modules/money src/data` + std
+
+**S6.12 Journals screens and trial balance (A, L).** Deps S6.11. Files: new money/journals/list.tsx, detail.tsx, manual-form.tsx, reverse-dialog.tsx, trial-balance.tsx.
+AC: 1. List filters: company, period, source type; "Reversed" chip; amounts formatted from minor units. 2. Detail shows lines, a source link (recordHref when known), and a reversal link either way. 3. Manual journal: draft save/edit/delete, live Dr/Cr totals; Post is refused until balanced or when the period is closed (`money.post`). 4. The reverse dialog needs a reason and an open-period date (default today); the original stays unchanged. 5. Trial balance per company × period or FY to date; the totals row matches.
+Verify: `cd apps/web && npx vitest run src/modules/money/journals` + std
+
+**S6.13 Posting runner, exceptions, Money overview (B, L).** Deps S6.7, S6.8, S6.9, S6.11. Files: new money/posting.ts, money/overview.tsx, money/exceptions.tsx.
+AC: 1. `pendingPostings()` reads (read-only) receipts, invoices, debit notes, POS sales + tax invoices, orders, web tax invoices, credit notes, credit entries, points, till sessions and the stock ledger, and returns drafts and refusals for sources with no journal. 2. "Post new events" (`money.post`) posts in date order per company, so numbering is stable; a second run posts 0. 3. Refusals (closed period, missing rate or cost, mismatch) are listed as exceptions with the reason and a source link; they are not stored. 4. The overview per book shows pending count, last posted time, payments due this week, overdue, runs awaiting approval, open periods. 5. On seed data the first run posts with 0 exceptions except the seeded unmatched settlement row; trial balance Dr = Cr per book.
+Verify: `cd apps/web && npx vitest run src/modules/money` + std
+
+**S6.14 Periods screen (C, M).** Deps S6.3, S6.11, S6.13. Files: new money/periods/page.tsx, periods/close-dialog.tsx.
+AC: 1. Periods per book × FY with status. 2. Close (`period.close`) shows `closeBlockers` with links and is disabled while any remain. 3. Reopen (founder) needs a reason and is refused when a later period is closed. 4. After close, a manual post or reversal dated in the period is refused with the period's name.
+Verify: `cd apps/web && npx vitest run src/modules/money/periods` + std
+
+**S6.15 Supplier bank verification (A, M).** Deps S6.1. Files: packages/domain/src/masters.ts, apps/web/src/modules/buying/suppliers/data.ts, supplier-form.tsx, supplier-detail.tsx, seed/suppliers.json.
+AC: 1. Bank needs IFSC or SWIFT (both formats checked); `swift`, `changedBy/At`, `verifiedBy/At` are optional, and old records load. 2. Saving a changed bank clears verification and stamps the changer. 3. "Verify bank details" needs `bank.verify` and a user ≠ the changer. 4. The detail shows Verified by X on date or an amber "Not verified". 5. Seed: foreign factories get SWIFT and every bank is verified, except one supplier changed by finance and left unverified.
+Verify: `cd packages/domain && npx vitest run src/masters && cd ../../apps/web && npx vitest run src/modules/buying/suppliers` + std + dstd
+
+**S6.16 Payables screen: due, ageing, credits, GRNI (C, M).** Deps S6.10, S6.11. Files: new money/payables/page.tsx, payables/ageing.tsx, payables/grni.tsx, money/payment-runs/data.ts, seed/money/payment-runs.json.
+AC: 1. Tabs: Payments due (company, currency, overdue flag), AP ageing (buckets per supplier, totals), Open credits, GRNI (received not invoiced per PO line, value in book ccy). 2. Payment-runs repo; the seeded paid runs cover all 4 seeded paid invoices (2 SG, 2 IN). 3. Invoices in a live run are not shown as due.
+Verify: `cd apps/web && npx vitest run src/modules/money/payables src/modules/money/payment-runs` + std
+
+**S6.17 Payment runs screens (C, L).** Deps S6.10, S6.15, S6.16, S6.7. Files: new money/payment-runs/list.tsx, detail.tsx, make-dialog.tsx, apps/web/src/modules/buying/invoices/invoice-detail.tsx.
+AC: 1. Make run: company, currency, pay date; pick due items; credits netted; every refusal message shown. 2. Approve only for a different user with `payment.approve`; the maker sees "Waiting for someone else to approve". 3. "Download bank list (CSV)" works once, then shows "Generated by X at T". 4. "Mark paid" posts payment journals per supplier (realised FX), sets invoices to paid and applied notes to settled, all or nothing; a missing rate or closed period writes nothing. 5. The Buying invoice detail no longer has "Mark paid"; it links to the run when paid.
+Verify: `cd apps/web && npx vitest run src/modules/money/payment-runs src/modules/buying/invoices` + std
+
+**S6.18 Landed cost and stock value screens (B, L).** Deps S6.5, S6.6, S6.7, S6.11. Files: new money/landed-costs/data.ts, landed-costs/list.tsx, landed-costs/form.tsx, landed-costs/stock-value.tsx, seed/money/landed-costs.json.
+AC: 1. Create from a receipt: charges with payer (freight/insurance → SG for SG POs, duty → IN), line weights, live allocation per line and SKU. 2. Post (`money.post`) writes the drafts for both books in one queue; then read-only. 3. Stock value per book: SKU, qty, average, value, standard/actual flag; the GL inventory balance vs the subledger with the difference shown. 4. Standard vs actual per style. 5. Seed: one posted landed cost for the received SG USD PO, one draft for the SG EUR PO.
+Verify: `cd apps/web && npx vitest run src/modules/money/landed-costs` + std
+
+**S6.19 Intercompany screen, adviser confirmation, customs seed (B, M).** Deps S6.9, S6.13. Files: new money/intercompany/page.tsx, intercompany/confirm-dialog.tsx, seed/stock/customs-movements.json, apps/web/src/modules/stock/ledger/data.ts.
+AC: 1. List of customs transfers: date, SKUs, qty, SG cost, transfer price, SG and IN journal links, "Placeholder – adviser to confirm" badge. 2. The confirm dialog (`adviser.confirm`) records value, note (e.g. "Sathguru"), date; later IC journals carry no flag. 3. Period close blocker clears once confirmed. 4. Seed: one co-sg → co-in owner change for goods received on the SG USD PO, after its landed cost date.
+Verify: `cd apps/web && npx vitest run src/modules/money/intercompany src/modules/stock/ledger src/modules/stock/overview` + std
+
+**S6.20 Store money: day close, deposits, gateway settlement (C, L).** Deps S6.8, S6.11. Files: new finance/settlement.ts, money/store-money/data.ts, store-money/day-close.tsx, store-money/settlements.tsx, seed/money/settlements.json.
+AC: 1. Day close per store × day: sessions with expected, counted and difference (reason), posted state, cash in transit. "Record bank deposit" (`money.post`) posts once per selection. 2. `parseSettlementCsv` refuses bad headers or rows with a plain message; `matchRows` matches by `DEMO-PAY-…` order ref or till session id; a gross mismatch or unknown ref → unmatched. 3. Import posts matched rows; unmatched rows stay as exceptions owned by finance. 4. "Load demo settlement file" builds rows for seeded web orders (fee 2 %, GST 18 % on the fee). 5. Seed: one settlement with one unmatched row.
+Verify: `cd packages/domain && npx vitest run src/finance/settlement && cd ../../apps/web && npx vitest run src/modules/money/store-money` + std + dstd
+
+**S6.21 Statements: P&L pack, balance sheet, scheduled report (A, L).** Deps S6.4, S6.11, S6.13. Files: new finance/statements.ts, money/reports/page.tsx, reports/pnl.tsx, reports/balance-sheet.tsx, apps/web/src/modules/reports/scheduled-reports.tsx.
+AC: 1. `profitAndLoss(tb)`: revenue (4000+4010+4100−4050), COGS (5000+5010), gross margin %, PPV, expenses, FX net, other income, result. 2. P&L pack per book: this month, last month, FY to date, each with period and "posted up to" time (BR-E1-19). 3. Balance sheet: assets = liabilities + equity + current-year result; any difference shown. 4. Scheduled "Monthly P&L pack" can run now: one outbox row to founder and finance with revenue, margin and result, linking `/money/reports?report=pnl`. 5. Empty period → zeros, no NaN.
+Verify: `cd packages/domain && npx vitest run src/finance/statements && cd ../../apps/web && npx vitest run src/modules/money/reports src/modules/reports` + std + dstd
+
+**S6.22 Liabilities and retention export (A, M).** Deps S6.12, S6.21. Port: V1 `batches.ts` `summariseLines` l.100 + `test/batches.test.ts`. Files: new finance/liabilities.ts, finance/export.ts, money/reports/liabilities.tsx, money/reports/page.tsx, money/journals/list.tsx.
+AC: 1. Store credit: GL 2400 vs Σ `creditBalance`; points: GL 2410 vs Σ balance × pointValue; difference shown. 2. Points expiring within 30/60/90 days and later (`expiringWithin`). 3. Export per book × FY: line CSV (number, date, account, Dr, Cr, fx, source key, reversalOf, placeholder) and a monthly summary CSV per account (summariseLines) labelled "for the accounting package". 4. Journals list shows "Kept 8 years (until <FY end + 8>); posted entries cannot be edited or deleted".
+Verify: `cd packages/domain && npx vitest run src/finance/liabilities src/finance/export && cd ../../apps/web && npx vitest run src/modules/money/reports src/modules/money/journals` + std + dstd
+
+**S6.23 Money attention items and search (B, M).** Deps S6.13, S6.15, S6.16, S6.17. Files: new attention/money-items.ts, attention/engine.ts, attention/use-attention.ts, search/search.ts, search/global-search.tsx.
+AC: 1. payment-approval → founder (not to the maker). 2. payment-overdue → finance; critical past 30 days. 3. posting-exception (one per refusal) → finance. 4. bank-unverified → active finance users other than the changer, else founder. 5. The seed gives one of each. Search finds JE-, PMT- and LC- numbers and respects canSee(money); an empty query gives nothing.
+Verify: `cd apps/web && npx vitest run src/modules/attention src/modules/search` + std
+
+**S6.24 E2E Money (test writer).** Deps all. Flows: post new events (0 on rerun); trial balance balances; manual journal → reverse; close Nov blocked by blockers → clear → close → back-dated post refused; founder reopens; landed cost on the SG receipt → stock value; customs transfer → IC journals flagged → adviser confirm; finance makes run with a debit-note credit → finance cannot approve → founder approves → CSV once → mark paid with FX gain/loss; unverified bank refused; till close → deposit; demo settlement import with an unmatched row → attention; credit note → store-credit liability matches the subledger; P&L pack run now → outbox; auditor read-only; audit row. Verify: `cd apps/web && pnpm e2e`
+
+**S6.25 Republish Pages + user approval (orchestrator).** Deps S6.24.
+
+### Waves (3 developers)
+| Wave | Dev A | Dev B | Dev C |
+|---|---|---|---|
+| 1 | S6.1 → S6.15 | S6.2 → S6.5 | S6.3 |
+| 2 | S6.4 (after 6.2, 6.3) | S6.6 | S6.10 (after 6.2, 6.15) |
+| 3 | S6.7, S6.11 | S6.9 (after 6.4) | S6.8 (after 6.4) |
+| 4 | S6.12 | S6.13 (after 6.7–6.9, 6.11) | S6.16, S6.17 |
+| 5 | S6.21 | S6.18, S6.19 | S6.14 (after 6.13), S6.20 |
+| 6 | S6.22 | S6.23 | — |
+Points: A 19 (1+2+3+3+2+3+3+2) · B 20 (2+2+3+3+3+3+2+2) · C 19 (3+3+3+3+2+3+2).
+Soft-rule cross-dev deps (each starts only after its dep is green on main): S6.10 needs S6.15 bank fields (A); S6.13 needs S6.7/S6.8 rules (A, C); S6.17 needs S6.7 `postPayment` (A); S6.18 needs S6.7 `postLandedCost` (A); S6.14 needs S6.13 `pendingPostings` (B).
+Shared-file owners: **A** access.ts, activity.ts, nav.ts, links.ts, domain package.json, masters.ts, buying/suppliers/*, seed suppliers.json, finance/journal.ts, post-buying.ts, statements.ts, liabilities.ts, export.ts, money/data.ts, money/books/*, money/journals/*, money/reports/*, seed money/books.json + periods.json, reports/scheduled-reports.tsx. **B** finance/money.ts, landed-cost.ts, valuation.ts, post-stock.ts, intercompany.ts, seed fx.json, money/posting.ts, overview.tsx, exceptions.tsx, money/landed-costs/*, money/intercompany/*, seed money/landed-costs.json, seed stock/customs-movements.json, stock/ledger/data.ts, attention engine/use-attention/money-items, search. **C** finance/books.ts, calendar.ts, periods.ts, post-selling.ts, payables.ts, payment-run.ts, settlement.ts, money/periods/*, money/payables/*, money/payment-runs/*, buying/invoices/invoice-detail.tsx, money/store-money/*, seed money/payment-runs.json + settlements.json.
+No money module shares `money/data.ts` edits: each screen sub-task owns its own repo file; only A edits `money/data.ts`.
+Merge order: S6.1 first. After every seed-changing merge (S6.2, S6.11, S6.15, S6.16, S6.18, S6.19, S6.20), rebase and re-gate. S6.19 goes after the S6.18 seed is on main (the customs date follows the landed cost).
+Spec changes for the test writer: S6.1 access matrix (new actions, finance description); S6.2 fx seed rows (tests that count fx rows); S6.15 IFSC optional with SWIFT, bank edits clear verification (masters*.edge, suppliers*.edge); S6.17 Buying "Mark paid" removed (invoices.test.tsx:122, invoices.edge.test.tsx:133, buying invoice e2e); S6.19 customs owner change moves SG stock to IN (stock overview/levels tests on that PO's SKUs); S6.21 monthly-pnl now runs (scheduled-reports tests expecting "Comes with Finance (Phase 6)").
+
+### Demo defaults (open client questions)
+| # | Question | Default until answered |
+|---|---|---|
+| 1 | Accounting package (1.6) | CSV export only (lines + monthly summary per account); no sync |
+| 2 | Third country (1.1) | Draft book "Third country – not set up"; refuses postings |
+| 3 | SG fiscal year | April–March like India |
+| 4 | Chart of accounts | Fixed starter chart, same codes in both books; not editable |
+| 5 | Import IGST recoverable (5.7) | Placeholder "yes", kept out of cost, flagged |
+| 6 | Transfer price (1.5, C-3) | Cost-plus 10 % placeholder; finance or founder records the adviser confirmation (note + date) |
+| 7 | Who pays domestic Indian suppliers (1.9 says SG pays suppliers) | The PO company pays: SG for SG POs, IN for INR POs |
+| 8 | FX source / unrealised FX (1.8) | Manual rate table; payment-date rate; realised only, no revaluation |
+| 9 | Payment terms, advances (2.7, 4.8) | Invoice due date only; no advance schedule |
+| 10 | Bank file (1.10) | Plain CSV; generated once |
+| 11 | Payment run approver | Finance prepares, founder approves; maker ≠ approver |
+| 12 | Gateway (7.2) | Demo settlement CSV, fee 2 % + 18 % GST on the fee |
+| 13 | Points value (13.3) | ₹1 per point (`LOYALTY_RULES.pointValue`), expense approach |
+| 14 | Insurance spread | By value, like duty |
+| 15 | Goods-return / penalty debit notes | Goods return credits inventory at note value; penalty to other income, GST 0 (ADR-041); other to PPV |
+| 16 | Closed periods | Apr–Oct 2026 closed; Nov 2026 onward open |
+| 17 | Till float | Stays in the till; only sales cash goes to cash in transit |
+| 18 | Retention (11.7) | Posted entries immutable; export per FY; demo reset is the only clear |
+
+### Out of scope (YAGNI)
+Bank statement import and reconciliation; bank API or payment execution; unrealised FX revaluation; journal batches with approval and push to Tally/Zoho/Xero; IC reconciliation, elimination and consolidated P&L; commitments vs budget; shrinkage, scrap and count-difference journals; dimensions (store, channel, season) and per-store P&L; manual-journal approvals; e-invoice IRN, e-way bill, GST returns, TDS/TCS, Singapore GST/InvoiceNow; expense claims and the payroll journal (Phase 7); voyage landed-cost true-up and COGS restatement; points expiry breakage and deferred revenue; PO advance/payment schedules; payment-run void and reissue; fixed assets, budgets, cash flow, report designer, bill OCR, opening balance import; COD (prepaid only, answer 7.6); a live FX feed.
+
+### Notes for the orchestrator
+- The repo's money convention is decimal rupees with `round2` (`packages/domain/src/procurement/purchase-order.ts:180`). Finance adds integer minor units at the ledger boundary (ADR-054).
+- Seed facts behind the plan: POs are 25 co-in INR and 11 co-sg (USD/EUR); invoices include 4 paid (2 co-in, 2 co-sg); FX starts 2026-12-01 while events start 2026-11-24, hence the Nov rows in S6.2. The seeds have no owner-change or consumption movements, hence the S6.19 customs seed; consumption appears through e2e close-out. Sales-history sale rows have no refType and must be excluded from COGS.
+- The supplier bank schema is IFSC-only today (`masters.ts:94`), so foreign factories cannot have bank details yet. S6.15 fixes this.
+- V1 ports (clone at C:\Users\vijay\AppData\Local\Temp\claude\s\629899816019\scratchpad\enzi-erp-v1\packages\finance): src/fx.ts, src/calendar.ts, src/periods.ts, src/journals.ts, src/payment-runs.ts, src/batches.ts, with tests in test/*.test.ts. They are rewritten from BigInt/DB to pure number functions.

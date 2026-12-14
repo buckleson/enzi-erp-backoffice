@@ -296,3 +296,30 @@ Cross-checked against the user's own ENZI-ERP-V1 `scqc.aql_table` (ISO 2859-1 Ta
 Kept as approved: no offline billing (answer 8.4), refunds as store credit only (9.6), our invoice number format `<state>-<series>-<FY>-<seq>` (16 characters, per GSTIN × FY × series; adviser confirms, 8.6). The user chose to keep typing a SKU code at the till allowed (scan or type + Enter), not ENZI-ERP-V1's scan-only rule.
 
 The user approved Phase 5 Production and Quality ("Approve, continue") after publishing (gh-pages f4421d9, 2026-12-14). Phase 6 Finance planning starts next.
+
+### ADR-053 — Money module shape (2026-12-14)
+Books per company (SG, IN live; third country a draft book that refuses postings). Journals come from source documents through an idempotent posting runner (one source key per journal). Routes under `/money`. New actions: money.post, period.close, payment.prepare, bank.verify, adviser.confirm (finance, founder); period.reopen (founder); payment.approve (founder, finance). The auditor reads only.
+
+### ADR-054 — Integer minor units at the ledger boundary (2026-12-14)
+Journal amounts are safe-integer paise/cents in the book currency; AP/GRNI lines also keep the foreign amount. The rest of the repo keeps decimal rupees with round2. FX ported from ENZI-ERP-V1 fx.ts: round half away from zero, remainders spread by largest remainder; the rate is the latest on or before the date, direct or inverse, no cross rates.
+
+### ADR-055 — Posting rules and starter chart (2026-12-14)
+Fixed starter chart, same codes in both books; posting rules per docs/plan.md "Phase 6 — Finance" (receipt → inventory/GRNI; invoice → GRNI/GST/PPV vs AP; debit note; payment with realised FX; landed cost by payer book; POS/web sales, advances, credit notes, store credit, points; till close and deposits; settlements; COGS and returns; close-out capitalisation; SG→IN customs transfer). Changes go through a new ADR.
+
+### ADR-056 — Immutability and retention (2026-12-14)
+Posted journals cannot be edited or deleted; corrections are reversals dated in an open period. Export per company × FY (lines and monthly summary) for 8 years (answer 11.7). Demo reset is the only clear.
+
+### ADR-057 — Periods (2026-12-14)
+Monthly per book, FY April–March in both books (SG to confirm). Close blockers (ported from ENZI-ERP-V1 closeBlockers): earlier period open, period not ended, unposted events, draft journals, posting exceptions, unconfirmed placeholder journals. Reopen founder only, with a reason, only while no later period is closed. Posting into a closed period is refused; late source events become exceptions.
+
+### ADR-058 — Payables and payment runs (2026-12-14)
+AP sits in the PO company's book (demo default: SG pays SG POs, IN pays INR POs — answer 1.9 says SG pays suppliers; to confirm). Due dates from the invoice. Acknowledged debit notes are open credits netted in runs. Maker ≠ approver; bank list CSV generated once, never executed (answer 1.10). An invoice becomes paid only through a run (Buying "Mark paid" removed). FX realised at the payment-date rate. A changed bank detail needs a second person's verification before payment (BR-E1-06).
+
+### ADR-059 — Landed cost and stock valuation (2026-12-14)
+Per receipt: freight by line weight; insurance, duty and other by value; import IGST kept out of cost (placeholder). Moving average cost per company × SKU; seed stock with no cost-in uses Style.cost flagged "standard". Standard vs actual per style. Posted COGS is never restated (true-up is P2).
+
+### ADR-060 — Intercompany SG → IN (2026-12-14)
+The customs owner change co-sg → co-in is the title transfer (answer 1.3). Transfer price = SG average cost × (1 + 10 % placeholder markup) in SGD, converted at SGD→INR. Journals are flagged until finance/founder records the adviser confirmation (answers 1.5, 1.7; BR-E1-10).
+
+### ADR-061 — Store money and liabilities (2026-12-14)
+Web payments are customer advances until the tax invoice. Till close posts cash in transit and over/short; the float stays in the till; deposits are a Money action. Gateway settlement is a provider-neutral demo CSV matched by gateway ref or till session; unmatched rows become exceptions. Store credit and points (₹1/point, expense approach) are GL liabilities reconciled to the subledgers; breakage is P2.
