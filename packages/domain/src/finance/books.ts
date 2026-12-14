@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { can } from "../access";
 import { isRealDate } from "../dates";
 import type { Actor, Result } from "../procurement/requisition";
 
@@ -90,9 +91,6 @@ export function bookProblem(book: Book): string | undefined {
   return book.status === "draft" ? "This book is not set up." : undefined;
 }
 
-/** Who may confirm a placeholder setting (the adviser.confirm action: finance, founder). */
-const canConfirm = (user: Actor) => user.role === "finance" || user.role === "founder";
-
 /** Confirms one setting with a note and a date; returns the new settings list. */
 export function confirmSetting(
   book: Book,
@@ -102,7 +100,7 @@ export function confirmSetting(
   note: string,
   on: string,
 ): Result<{ settings: BookSetting[] }> {
-  if (!canConfirm(user)) return { ok: false, error: "Only finance or the founder can confirm a setting." };
+  if (!can(user, "adviser.confirm")) return { ok: false, error: "Only finance or the founder can confirm a setting." };
   if (!note.trim()) return { ok: false, error: "Say what the adviser confirmed." };
   if (!isRealDate(on)) return { ok: false, error: "Give the confirmation date as YYYY-MM-DD." };
   if (!SETTING_KEYS.includes(key)) return { ok: false, error: `${key} is not a book setting.` };

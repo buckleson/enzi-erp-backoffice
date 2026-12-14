@@ -1,3 +1,4 @@
+import { can } from "../access";
 import { isRealDate } from "../dates";
 import type { Actor } from "../procurement/requisition";
 import { periodOf, type Period } from "./calendar";
@@ -35,7 +36,7 @@ export function closeBlockers(period: Period, all: readonly Period[], facts: Clo
 
 /** One sentence when the period cannot be reopened, else undefined. Reopening is for the founder. */
 export function reopenProblem(period: Period, all: readonly Period[], reason: string, user: Actor): string | undefined {
-  if (user.role !== "founder") return "Only the founder can reopen a period.";
+  if (!can(user, "period.reopen")) return "Only the founder can reopen a period.";
   if (period.status !== "closed") return `${period.id} is not closed.`;
   if (!reason.trim()) return "Say why the period is being reopened.";
   const later = all.find((p) => p.companyId === period.companyId && p.start > period.start && p.status === "closed");
