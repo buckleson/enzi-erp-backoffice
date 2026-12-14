@@ -267,7 +267,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.9 Posting rules: stock and intercompany (B) 366b224 [x]
 - S6.10 Payables and payment-run domain (C) 26afe90 [x]
 - S6.11 Money data layer, books screens, seeds (A) 84779ae [x]
-- S6.12 Journals screens and trial balance (A) (developing) [.]
+- S6.12 Journals screens and trial balance (A) 9e02424 [x]
 - S6.13 Posting runner, exceptions, Money overview (B) (developing) [.]
 - S6.14 Periods screen (C) [ ]
 - S6.15 Supplier bank verification (A) 401de4f [x]
