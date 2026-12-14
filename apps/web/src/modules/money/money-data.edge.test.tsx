@@ -11,6 +11,7 @@ import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import { AppProviders } from "@/src/data/providers";
 import { SESSION_KEY } from "@/src/data/session";
 import { AreaGuard } from "@/src/shell/area-guard";
+import { nav as menu } from "@/src/shell/nav";
 
 import { STARTER_CHART } from "@enzi/domain/finance/books";
 import { JournalSchema, sourceKey, type NewJournal } from "@enzi/domain/finance/journal";
@@ -369,12 +370,14 @@ describe("books routes", () => {
   it("the catch-all no longer lists /money/books or any child of it, but still lists other money pages", () => {
     const paths = generateStaticParams().map((p) => `/${p.slug.join("/")}`);
     expect(paths.filter((p) => p.startsWith("/money/books"))).toEqual([]);
-    // S6.16/S6.17: payables, journals and payment runs have their own pages; the still-unbuilt money pages stay listed.
-    for (const p of ["/money/payables", "/money/journals", "/money/payment-runs"]) {
-      expect(paths.filter((x) => x === p || x.startsWith(`${p}/`))).toEqual([]);
-    }
-    for (const p of ["/money/periods", "/money/landed-costs", "/money/intercompany", "/money/store-money", "/money/reports"]) {
-      expect(paths).toContain(p);
+    // Derived from the route folders, so it holds as each money page lands: built → not listed, unbuilt → listed.
+    const money = menu.find((i) => i.href === "/money")!;
+    const hrefs = [...new Set([money.href, ...(money.children ?? []).map((c) => c.href)])];
+    expect(hrefs.length).toBeGreaterThan(1);
+    for (const href of hrefs) {
+      const built = existsSync(join(process.cwd(), "app", "(console)", ...href.slice(1).split("/"), "page.tsx"));
+      if (built) expect(paths, href).not.toContain(href);
+      else expect(paths, href).toContain(href);
     }
   });
 

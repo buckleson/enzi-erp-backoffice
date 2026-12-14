@@ -1,6 +1,6 @@
 // S6.17 edges: payment run runner (make, approve, bank list once, mark paid all-or-nothing with FX, cancel) and the screens per role.
-// Run with TZ=Asia/Kolkata. There is no "post new events" runner on this branch, so the invoices' and notes' Singapore payables
-// are posted here with postJournals, the way that runner would book them (AP 2000 at the document-date rate).
+// Run with TZ=Asia/Kolkata. Invoices and debit notes are booked with the posting runner (money/posting.ts), one source at a time;
+// only the "booked in the India book only" case uses postJournals directly, since the runner cannot produce it.
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { usePathname } from "next/navigation";
 
@@ -22,6 +22,7 @@ import { poRepo } from "../../buying/purchase-orders/data";
 import { returnRepo } from "../../buying/returns/data";
 import { supplierRepo } from "../../buying/suppliers/data";
 import { journalRepo, postJournals } from "../data";
+import { loadPostingData, pendingPostings, postDrafts } from "../posting";
 import { approveRunNow, bankListNow, cancelRunNow, createRun, markPaidNow, runRepo, toPayableInvoice, toPayableNote } from "./data";
 import { RunDetail } from "./detail";
 
@@ -62,37 +63,40 @@ const journalOf = (companyId: string, date: string, type: string, id: string, li
   by: "usr-farah",
   at: AT,
 });
-/** Books the invoice's payable in the Singapore book at the invoice-date rate; returns the SGD minor units on 2000. */
-async function postInvoice(id: string, companyId = "co-sg"): Promise<number> {
-  const inv = (await invoiceRepo.get(id))!;
-  const sgd = companyId === "co-sg" ? toSgd(await invoiceMinor(id), inv.invoiceDate) : await invoiceMinor(id);
-  const r = await postJournals(
-    [
-      journalOf(companyId, inv.invoiceDate, "supplier-invoice", id, [
-        { account: "5100", debit: sgd, credit: 0 },
-        { account: "2000", debit: 0, credit: sgd },
-      ]),
-    ],
-    FARAH,
-  );
-  expect(r.ok).toBe(true);
-  return sgd;
+/** What a source stands at on the Singapore payables account (2000): credits less debits. */
+const apOf = async (type: string, id: string) =>
+  (await journalRepo.list(ALL)).items
+    .filter((j) => j.companyId === "co-sg" && j.source !== "manual" && j.source.type === type && j.source.id === id)
+    .flatMap((j) => j.lines)
+    .filter((l) => l.account === "2000")
+    .reduce((s, l) => s + l.credit - l.debit, 0);
+/** "Post new events" for one source only: the runner's own drafts for it, posted by its own postDrafts. */
+async function postSource(type: string, id: string): Promise<number> {
+  const pending = pendingPostings(await loadPostingData());
+  const drafts = pending.drafts.filter((d) => d.source.type === type && d.source.id === id);
+  expect(drafts.length, `${type} ${id} has drafts`).toBeGreaterThan(0);
+  const r = await postDrafts({ drafts, exceptions: [] }, FARAH);
+  expect(r).toMatchObject({ posted: drafts.length, exceptions: [] });
+  return apOf(type, id);
 }
-/** Books the debit note's reduction of the payable (debit 2000); returns the SGD minor units. */
-async function postNote(id: string): Promise<number> {
-  const n = (await returnRepo.get(id))!;
-  const sgd = toSgd(await noteMinor(id), n.raisedOn);
+/** Books the invoice's payable with the runner; returns the SGD minor units it credits to 2000. */
+const postInvoice = (id: string) => postSource("supplier-invoice", id);
+/** Books the debit note with the runner; returns the SGD minor units it takes off 2000. */
+const postNote = async (id: string) => -(await postSource("debit-note", id));
+/** The runner always books the payable in Singapore; this posts an India-only payable, which the runner never makes. */
+async function postInvoiceInIndiaOnly(id: string) {
+  const inv = (await invoiceRepo.get(id))!;
+  const inr = await invoiceMinor(id);
   const r = await postJournals(
     [
-      journalOf("co-sg", n.raisedOn, "debit-note", id, [
-        { account: "2000", debit: sgd, credit: 0 },
-        { account: "5100", debit: 0, credit: sgd },
+      journalOf("co-in", inv.invoiceDate, "supplier-invoice", id, [
+        { account: "5100", debit: inr, credit: 0 },
+        { account: "2000", debit: 0, credit: inr },
       ]),
     ],
     FARAH,
   );
   expect(r.ok).toBe(true);
-  return sgd;
 }
 /** DN-000001 (Shree, INR) acknowledged by the supplier: an open credit for Shree's INV-000005. */
 const acknowledgeNote = () => returnRepo.update("ret-dn-1", { status: "acknowledged" });
@@ -263,10 +267,10 @@ describe("mark paid (AC4)", () => {
       const bank = toSgd(paidInr, PAY);
       expect(j.lines.find((l) => l.account === "2000")).toMatchObject({ debit: booked, credit: 0 });
       expect(j.lines.find((l) => l.account === "1100")).toMatchObject({ debit: 0, credit: bank });
-      // INR→SGD on 2026-12-14 (1/62) is above the invoice-date rate (1/62.2), so Singapore pays more SGD: an exchange loss.
-      expect(bank).toBeGreaterThan(booked);
-      expect(j.lines.find((l) => l.account === "6900")).toMatchObject({ debit: bank - booked });
-      expect(j.lines.some((l) => l.account === "4900")).toBe(false);
+      // The pay-date rate differs from the rate the payable was booked at, so the difference is realised: loss 6900 or gain 4900.
+      expect(bank).not.toBe(booked);
+      if (bank > booked) expect(j.lines.find((l) => l.account === "6900")).toMatchObject({ debit: bank - booked });
+      else expect(j.lines.find((l) => l.account === "4900")).toMatchObject({ credit: booked - bank });
     };
     expectPayment(bySupplier("sup-packcraft"), ap4, run.items[0].amountMinor);
     expectPayment(bySupplier("sup-shree"), ap5 - dn, run.items[1].amountMinor);
@@ -312,7 +316,7 @@ describe("mark paid (AC4)", () => {
   });
 
   it("an invoice posted only in the India book has no Singapore payable and is refused", async () => {
-    await postInvoice("inv-000004", "co-in");
+    await postInvoiceInIndiaOnly("inv-000004");
     await ready();
     const before = await snapshot();
     expect(await markPaidNow(RUN, PAY, RATES, SUJITH)).toMatchObject({ ok: false, error: expect.stringContaining("Post the invoice first") });

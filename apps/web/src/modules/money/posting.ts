@@ -1,12 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { createLocalRepository } from "@/src/data/local-store";
-import fxSeed from "@/src/data/seed/fx.json";
 import { recordHref, type RecordKind } from "@/src/shell/links";
 
 import { can } from "@enzi/domain/access";
 import { localToday } from "@enzi/domain/dates";
-import { FxRateSchema, type Material } from "@enzi/domain";
+import type { Material } from "@enzi/domain";
 import { bookProblem, type Book } from "@enzi/domain/finance/books";
 import type { Period } from "@enzi/domain/finance/calendar";
 import { sourceKey, validateJournal, type Journal, type NewJournal } from "@enzi/domain/finance/journal";
@@ -41,6 +39,7 @@ import { lineSkuIds } from "@enzi/domain/stock/receipt-stock";
 
 import { invoiceRepo } from "../buying/invoices/data";
 import { materialRepo } from "../buying/materials/data";
+import { fxRepo } from "../buying/masters";
 import { poRepo } from "../buying/purchase-orders/data";
 import { receiptRepo } from "../buying/receipts/data";
 import { returnRepo } from "../buying/returns/data";
@@ -53,9 +52,6 @@ import { ledgerRepo } from "../stock/ledger/data";
 import { styleRepo } from "../stock/styles/data";
 import { bookRepo, journalRepo, periodRepo, postJournals } from "./data";
 import { companyCode } from "./data";
-
-/** Same store as the rates the Buying masters read (no screen edits them yet). */
-const fxRepo = createLocalRepository<RateRow & { id: string; createdAt: string; updatedAt: string }>({ name: "fx", schema: FxRateSchema as never, seed: fxSeed as never, version: 1 });
 
 export type PostingData = {
   books: readonly Book[];
