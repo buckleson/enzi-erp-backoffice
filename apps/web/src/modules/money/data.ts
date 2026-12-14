@@ -6,7 +6,7 @@ import periodsSeed from "@/src/data/seed/money/periods.json";
 import { can } from "@enzi/domain/access";
 import { bookProblem, BookSchema } from "@enzi/domain/finance/books";
 import { periodOf, PeriodSchema } from "@enzi/domain/finance/calendar";
-import { findBySource, JournalLineSchema, JournalSchema, nextJournalNumber, validateJournal, type Journal, type NewJournal } from "@enzi/domain/finance/journal";
+import { findBySource, isReversed, JournalLineSchema, JournalSchema, nextJournalNumber, validateJournal, type Journal, type NewJournal } from "@enzi/domain/finance/journal";
 import { postingRefusal } from "@enzi/domain/finance/periods";
 import type { Ctx } from "@enzi/domain/procurement/requisition";
 import { z } from "zod";
@@ -98,6 +98,11 @@ export function postJournals(drafts: readonly NewJournal[], ctx: Ctx): Promise<P
       if (!book) return refuse(`No book exists for ${d.companyId}.`);
       const problem = bookProblem(book) ?? validateJournal(d, book) ?? postingRefusal(periods.items, d.companyId, d.date);
       if (problem) return refuse(problem);
+      if (d.reversalOf) {
+        const original = all.find((j) => j.companyId === d.companyId && j.number === d.reversalOf);
+        if (original?.reversalOf) return refuse(`${original.number} is itself a reversal; it cannot be reversed.`);
+        if (original && isReversed(original, all)) return refuse(`${original.number} is already reversed.`);
+      }
       if (d.source !== "manual" && findBySource(all, d.source.key)) return void skipped.push(d);
       const period = periodOf(periods.items.filter((p) => p.companyId === d.companyId), d.date)!;
       const number = nextJournalNumber(companyCode(d.companyId), fiscalYearCode(period.fiscalYear), numbers);
