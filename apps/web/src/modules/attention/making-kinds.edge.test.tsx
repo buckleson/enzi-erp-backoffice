@@ -45,7 +45,11 @@ describe("Making attention kinds in the What filter (AC 4)", () => {
     }
   });
 
-  it("the four Making labels come last, in kind order", async () => {
-    expect((await kindOptions()).slice(-4)).toEqual(NEW.map(([, l]) => l));
+  // Kinds are append-only: the Money labels (S6.1) follow the Making ones.
+  it("the four Making labels sit together in kind order, right before the Money labels", async () => {
+    const opts = await kindOptions();
+    const at = opts.indexOf(NEW[0][1]);
+    expect(opts.slice(at, at + 4)).toEqual(NEW.map(([, l]) => l));
+    expect(opts[at + 4]).toBe("Payments to approve");
   });
 });

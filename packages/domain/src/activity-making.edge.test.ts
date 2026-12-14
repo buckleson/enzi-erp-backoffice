@@ -13,9 +13,12 @@ describe("Making attention kinds (AC 4)", () => {
     expect(new Set(ATTENTION_KINDS).size).toBe(ATTENTION_KINDS.length);
   });
 
-  it("the four new kinds sit at the end, in spec order, after the warehouse kinds", () => {
-    expect(ATTENTION_KINDS.slice(-4)).toEqual([...NEW]);
-    expect(ATTENTION_KINDS.indexOf("arrival-documents-missing")).toBe(ATTENTION_KINDS.length - 5);
+  // Kinds are append-only: Making follows the warehouse kinds and the Money kinds (S6.1) follow Making.
+  it("the four new kinds sit in spec order, right after the warehouse kinds and right before the Money kinds", () => {
+    const at = ATTENTION_KINDS.indexOf(NEW[0]);
+    expect(ATTENTION_KINDS.slice(at, at + 4)).toEqual([...NEW]);
+    expect(ATTENTION_KINDS[at - 1]).toBe("arrival-documents-missing");
+    expect(ATTENTION_KINDS[at + 4]).toBe("payment-approval");
   });
 
   it("every kind is lower-kebab-case with no blanks (they become filter values and URL bits)", () => {

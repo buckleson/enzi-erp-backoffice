@@ -32,7 +32,10 @@ export type RecordKind =
   | "promotions"
   | "tech-packs"
   | "production-orders"
-  | "inspections";
+  | "inspections"
+  | "journals"
+  | "payment-runs"
+  | "landed-costs";
 
 const withId = (path: string, id: string) => `${path}?id=${encodeURIComponent(id)}`;
 
@@ -40,8 +43,9 @@ const STOCK_KINDS: readonly RecordKind[] = ["styles", "locations", "transfers"];
 const SELLING_KINDS: readonly RecordKind[] = ["orders", "shipments", "customer-returns", "customers", "cases", "sales", "till-sessions", "tax-invoices", "credit-notes", "promotions"];
 const WAREHOUSE_KINDS: readonly RecordKind[] = ["arrivals", "transfer-batches", "manifests"];
 const MAKING_KINDS: readonly RecordKind[] = ["tech-packs", "production-orders", "inspections"];
+const MONEY_KINDS: readonly RecordKind[] = ["journals", "payment-runs", "landed-costs"];
 const base = (kind: RecordKind) =>
-  STOCK_KINDS.includes(kind) ? "/stock" : SELLING_KINDS.includes(kind) ? "/selling" : WAREHOUSE_KINDS.includes(kind) ? "/warehouse" : MAKING_KINDS.includes(kind) ? "/making" : "/buying";
+  STOCK_KINDS.includes(kind) ? "/stock" : SELLING_KINDS.includes(kind) ? "/selling" : WAREHOUSE_KINDS.includes(kind) ? "/warehouse" : MAKING_KINDS.includes(kind) ? "/making" : MONEY_KINDS.includes(kind) ? "/money" : "/buying";
 
 export const recordHref = (kind: RecordKind, id: string) => withId(`${base(kind)}/${kind}/view`, id);
 export const editHref = (kind: RecordKind, id: string) => withId(`${base(kind)}/${kind}/edit`, id);

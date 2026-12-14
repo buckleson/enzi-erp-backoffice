@@ -84,8 +84,8 @@ describe("nav config", () => {
     ]);
   });
 
-  it("only Buying, Stock, Warehouse, Making and Selling have children", () => {
-    expect(nav.filter((i) => i.children).map((i) => i.label)).toEqual(["Buying", "Stock", "Warehouse", "Making", "Selling"]);
+  it("only Buying, Stock, Warehouse, Making, Selling and Money have children", () => {
+    expect(nav.filter((i) => i.children).map((i) => i.label)).toEqual(["Buying", "Stock", "Warehouse", "Making", "Selling", "Money"]);
   });
 
   it("every href starts with '/' and has no trailing slash or whitespace", () => {
@@ -103,7 +103,7 @@ describe("nav config", () => {
     expect(new Set(kids).size).toBe(kids.length);
   });
 
-  it("the only hrefs shared between an item and a child are the Buying, Stock, Warehouse, Making and Selling Overview aliases", () => {
+  it("the only hrefs shared between an item and a child are the Buying, Stock, Warehouse, Making, Selling and Money Overview aliases", () => {
     const items = new Set(nav.map((i) => i.href));
     const shared = nav.flatMap((i) => (i.children ?? []).filter((c) => items.has(c.href)));
     expect(shared).toEqual([
@@ -112,6 +112,7 @@ describe("nav config", () => {
       { label: "Overview", href: "/warehouse" },
       { label: "Production", href: "/making" },
       { label: "Overview", href: "/selling" },
+      { label: "Overview", href: "/money" },
     ]);
   });
 

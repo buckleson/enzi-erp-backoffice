@@ -11,6 +11,7 @@
     "./warehouse/*": "./src/warehouse/*.ts",
     "./stock/*": "./src/stock/*.ts",
     "./production/*": "./src/production/*.ts",
+    "./finance/*": "./src/finance/*.ts",
     "./activity": "./src/activity.ts",
     "./dates": "./src/dates.ts",
     "./access": "./src/access.ts"
