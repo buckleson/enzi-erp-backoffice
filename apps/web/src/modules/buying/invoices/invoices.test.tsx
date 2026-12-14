@@ -106,7 +106,7 @@ describe("InvoiceDetail", () => {
     expect(inv.resolution).toBe("Credit note comes next month");
   });
 
-  it("approves a matched invoice, holds with a reason, releases, and pays after confirming", async () => {
+  it("approves a matched invoice, holds with a reason and releases; paying is done in a payment run", async () => {
     renderAs(<InvoiceDetail id="inv-000006" />, FARAH);
     fireEvent.click(await screen.findByRole("button", { name: "Hold the payment" }));
     const dialog = await screen.findByRole("dialog");
@@ -117,9 +117,7 @@ describe("InvoiceDetail", () => {
     await waitFor(async () => expect(await status("inv-000006")).toBe("matched"));
     fireEvent.click(await screen.findByRole("button", { name: "Approve for payment" }));
     await waitFor(async () => expect(await status("inv-000006")).toBe("approved"));
-    fireEvent.click(await screen.findByRole("button", { name: "Mark as paid" }));
-    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Mark as paid" }));
-    await waitFor(async () => expect(await status("inv-000006")).toBe("paid"));
+    expect(screen.queryByRole("button", { name: "Mark as paid" })).not.toBeInTheDocument();
   });
 
   it("matches a draft as sourcing, and sourcing cannot approve", async () => {

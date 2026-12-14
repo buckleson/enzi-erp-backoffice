@@ -2,13 +2,22 @@ import { createEntityHooks } from "@/src/data/entity-hooks";
 import { createLocalRepository } from "@/src/data/local-store";
 import seed from "@/src/data/seed/money/payment-runs.json";
 
-import { toMinor } from "@enzi/domain/finance/money";
+import type { Journal } from "@enzi/domain/finance/journal";
+import { fromMinor, toMinor, type RateRow } from "@enzi/domain/finance/money";
 import type { PayableInvoice, PayableNote } from "@enzi/domain/finance/payables";
-import { RUN_STATUSES } from "@enzi/domain/finance/payment-run";
+import { approveRun, cancelRun, generateBankList, makeRun, markPaid, PAYING_COMPANY, RUN_STATUSES, type RunInput } from "@enzi/domain/finance/payment-run";
+import { postPayment } from "@enzi/domain/finance/post-buying";
 import { round2, type PurchaseOrder } from "@enzi/domain/procurement/purchase-order";
-import { returnTotals, type ReturnNote } from "@enzi/domain/procurement/return-note";
-import type { SupplierInvoice } from "@enzi/domain/procurement/supplier-invoice";
+import type { Ctx } from "@enzi/domain/procurement/requisition";
+import { returnTotals, settleReturn, type ReturnNote } from "@enzi/domain/procurement/return-note";
+import { transitionInvoice, type SupplierInvoice } from "@enzi/domain/procurement/supplier-invoice";
 import { z } from "zod";
+
+import { invoiceRepo } from "../../buying/invoices/data";
+import { poRepo } from "../../buying/purchase-orders/data";
+import { returnRepo } from "../../buying/returns/data";
+import { supplierRepo } from "../../buying/suppliers/data";
+import { bookRepo, journalRepo, postJournals } from "../data";
 
 const Who = z.object({ id: z.string().min(1), name: z.string().min(1) });
 const PaymentRunSchema = z.object({
@@ -82,4 +91,125 @@ export function toPayableNote(n: ReturnNote): PayableNote {
     currency: n.currency,
     totalMinor: toMinor(returnTotals(n).total, n.currency),
   };
+}
+
+const ALL = { pageSize: 10_000 } as const;
+type Done<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+
+/** One run action at a time, so a double click or two people at once cannot act on a stale run. Separate from the journal queue, which `postJournals` uses inside. */
+let tail: Promise<unknown> = Promise.resolve();
+function queued<T>(work: () => Promise<T>): Promise<T> {
+  const run = tail.then(work);
+  tail = run.catch(() => undefined);
+  return run;
+}
+
+const missing = (id: string): { ok: false; error: string } => ({ ok: false, error: `Payment run ${id} was not found.` });
+
+/** Makes a draft run from the chosen invoices and credits; a refused rule comes back as a sentence and nothing is saved. */
+export function createRun(input: RunInput, ctx: Ctx): Promise<Done<{ id: string }>> {
+  return queued(async () => {
+    const [invoices, pos, notes, suppliers, runs] = await Promise.all([invoiceRepo.list(ALL), poRepo.list(ALL), returnRepo.list(ALL), supplierRepo.list(ALL), runRepo.list(ALL)]);
+    const payInvoices = invoices.items.flatMap((i) => {
+      const po = pos.items.find((p) => p.id === i.poId);
+      return po ? [toPayableInvoice(i, po)] : [];
+    });
+    const made = makeRun(input, { invoices: payInvoices, notes: notes.items.map(toPayableNote), suppliers: suppliers.items, runs: runs.items }, ctx);
+    if (!made.ok) return made;
+    const { id, createdAt, ...rest } = made.patch;
+    void createdAt;
+    await runRepo.createWithId(id, rest as never);
+    return { ok: true, id };
+  });
+}
+
+export function approveRunNow(id: string, ctx: Ctx): Promise<Done> {
+  return queued(async () => {
+    const run = await runRepo.get(id);
+    if (!run) return missing(id);
+    const r = approveRun(run, ctx);
+    if (!r.ok) return r;
+    await runRepo.update(id, r.patch);
+    return { ok: true };
+  });
+}
+
+/** Makes the bank list once and saves that it was made; the CSV text is returned for the download and kept nowhere. */
+export function bankListNow(id: string, ctx: Ctx): Promise<Done<{ csv: string }>> {
+  return queued(async () => {
+    const run = await runRepo.get(id);
+    if (!run) return missing(id);
+    const r = generateBankList(run, (await supplierRepo.list(ALL)).items, ctx);
+    if (!r.ok) return r;
+    const { csv, ...patch } = r.patch;
+    await runRepo.update(id, patch);
+    return { ok: true, csv };
+  });
+}
+
+export function cancelRunNow(id: string, ctx: Ctx): Promise<Done> {
+  return queued(async () => {
+    const run = await runRepo.get(id);
+    if (!run) return missing(id);
+    const r = cancelRun(run, ctx);
+    if (!r.ok) return r;
+    await runRepo.update(id, r.patch);
+    return { ok: true };
+  });
+}
+
+/** What the Singapore book holds on the payables account (2000) for one source: credits less debits, or undefined when nothing was posted yet. */
+function apBooked(journals: readonly Journal[], type: string, id: string): number | undefined {
+  const own = journals.filter((j) => j.companyId === PAYING_COMPANY && j.source !== "manual" && j.source.type === type && j.source.id === id);
+  if (own.length === 0) return undefined;
+  return own.flatMap((j) => j.lines).filter((l) => l.account === "2000").reduce((sum, l) => sum + l.credit - l.debit, 0);
+}
+
+/**
+ * Marks a run paid: posts one payment journal per supplier (all or nothing), then sets the run paid, its invoices paid and
+ * its applied debit notes settled. Everything is checked before anything is written, so a refusal writes nothing.
+ */
+export function markPaidNow(id: string, payDate: string, rates: readonly RateRow[], ctx: Ctx): Promise<Done> {
+  return queued(async () => {
+    const run = await runRepo.get(id);
+    if (!run) return missing(id);
+    const paid = markPaid(run, payDate, ctx);
+    if (!paid.ok) return paid;
+    const [books, journals, invoices, notes] = await Promise.all([bookRepo.list(ALL), journalRepo.list(ALL), invoiceRepo.list(ALL), returnRepo.list(ALL)]);
+    const drafts: Parameters<typeof postJournals>[0][number][] = [];
+    const invoicePatches: { id: string; patch: Parameters<typeof invoiceRepo.update>[1] }[] = [];
+    const notePatches: { id: string; patch: Parameters<typeof returnRepo.update>[1] }[] = [];
+    for (const it of run.items) {
+      let booked = 0;
+      for (const invoiceId of it.invoiceIds) {
+        const inv = invoices.items.find((i) => i.id === invoiceId);
+        if (!inv) return { ok: false, error: `Invoice ${invoiceId} was not found.` };
+        const ap = apBooked(journals.items, "supplier-invoice", invoiceId);
+        if (ap === undefined) return { ok: false, error: `Post the invoice first (Money › Overview → Post new events): ${inv.number} has no payable in the books.` };
+        booked += ap;
+        const t = transitionInvoice(inv, "paid", ctx);
+        if (!t.ok) return t;
+        invoicePatches.push({ id: invoiceId, patch: t.patch });
+      }
+      for (const noteId of it.creditNoteIds) {
+        const n = notes.items.find((x) => x.id === noteId);
+        if (!n) return { ok: false, error: `Credit ${noteId} was not found.` };
+        const ap = apBooked(journals.items, "debit-note", noteId);
+        if (ap === undefined) return { ok: false, error: `Post the debit note first (Money › Overview → Post new events): ${n.number} has no entry in the books.` };
+        booked += ap;
+        const s = settleReturn(n, ctx);
+        if (!s.ok) return s;
+        notePatches.push({ id: noteId, patch: s.patch });
+      }
+      const posted = postPayment({ runId: run.id, supplierId: it.supplierId, payDate, currency: run.currency, amount: fromMinor(it.amountMinor, run.currency), bookedMinor: booked, rates, books: books.items });
+      if ("refusal" in posted) return { ok: false, error: posted.refusal };
+      for (const d of posted.drafts) drafts.push({ ...d, by: ctx.user.id, at: ctx.at });
+    }
+    const result = await postJournals(drafts, ctx);
+    if (!result.ok) return { ok: false, error: result.refusals.map((r) => r.error).join(" ") };
+    await runRepo.update(id, paid.patch);
+    for (const p of invoicePatches) await invoiceRepo.update(p.id, p.patch);
+    for (const p of notePatches) await returnRepo.update(p.id, p.patch);
+    return { ok: true };
+  });
 }

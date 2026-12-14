@@ -152,7 +152,7 @@ describe("Invoice detail: on-hold release returns to the right status", () => {
     expect(after.holdReason).toBeUndefined();
   });
 
-  it("an approved invoice held and released is approved again and can be paid", async () => {
+  it("an approved invoice held and released is approved again; paying happens in a payment run, not here", async () => {
     renderAs(<InvoiceDetail id="inv-000004" />, FARAH);
     fireEvent.click(await screen.findByRole("button", { name: "Hold the payment" }));
     const dialog = await screen.findByRole("dialog");
@@ -161,7 +161,9 @@ describe("Invoice detail: on-hold release returns to the right status", () => {
     await waitFor(async () => expect(await status("inv-000004")).toBe("on-hold"));
     fireEvent.click(await screen.findByRole("button", { name: "Release the hold" }));
     await waitFor(async () => expect(await status("inv-000004")).toBe("approved"));
-    expect(await screen.findByRole("button", { name: "Mark as paid" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Hold the payment" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark as paid" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Paid in")).not.toBeInTheDocument();
   });
 
   it("the seeded MK-0615 hold is released back to matched", async () => {

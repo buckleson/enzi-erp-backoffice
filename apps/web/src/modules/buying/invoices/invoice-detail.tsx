@@ -15,7 +15,6 @@ import { canRaiseReturn } from "@enzi/domain/procurement/return-note";
 import {
   Button,
   Card,
-  ConfirmDialog,
   DataTable,
   DetailPanel,
   Dialog,
@@ -45,6 +44,7 @@ import { useMasters } from "../masters";
 import { poHooks } from "../purchase-orders/data";
 import { formatRate } from "../purchase-orders/format";
 import { Money, swatchOf, type Columns } from "../purchase-orders/ui";
+import { runHooks } from "../../money/payment-runs/data";
 import { invoiceHooks } from "./data";
 import { InvoiceStatusPill } from "./ui";
 import { recordHref } from "@/src/shell/links";
@@ -66,7 +66,7 @@ export function InvoiceDetail({ id }: { id: string }) {
   const update = invoiceHooks.useUpdate();
   const [ask, setAsk] = useState<Ask | null>(null);
   const [text, setText] = useState("");
-  const [paying, setPaying] = useState(false);
+  const runs = runHooks.useList({ pageSize: 10_000 });
   const back = { label: "Buying · Supplier invoices", href: "/buying/invoices" };
 
   if (isLoading || m.loading || (invoice && !po)) return <Skeleton className="h-40 w-full" aria-busy />;
@@ -100,7 +100,8 @@ export function InvoiceDetail({ id }: { id: string }) {
     toast(message);
   };
 
-  const decide = (to: "approved" | "paid", message: string, note?: string) => void save(transitionInvoice(invoice, to, ctx(), { note }), message);
+  const decide = (message: string, note?: string) => void save(transitionInvoice(invoice, "approved", ctx(), { note }), message);
+  const paidIn = runs.data?.items.find((r) => r.status === "paid" && r.items.some((i) => i.invoiceIds.includes(invoice.id)));
 
   const columns: Columns<LineMatch> = [
     {
@@ -167,8 +168,7 @@ export function InvoiceDetail({ id }: { id: string }) {
                 Match it to the order
               </Button>
             ) : null}
-            {invoice.status === "matched" && decider ? <Button onClick={() => decide("approved", `${invoice.supplierRef} is approved for payment.`)}>Approve for payment</Button> : null}
-            {invoice.status === "approved" && decider ? <Button onClick={() => setPaying(true)}>Mark as paid</Button> : null}
+            {invoice.status === "matched" && decider ? <Button onClick={() => decide(`${invoice.supplierRef} is approved for payment.`)}>Approve for payment</Button> : null}
             {invoice.status === "on-hold" && decider ? (
               <Button onClick={() => void save(releaseInvoice(invoice, ctx()), `${invoice.supplierRef} is released.`)}>Release the hold</Button>
             ) : null}
@@ -237,6 +237,18 @@ export function InvoiceDetail({ id }: { id: string }) {
               { label: "Due", value: formatDate(invoice.dueDate) },
               { label: "Value", value: <Money amount={sub} currency={cur} fxRate={po.fxRate} /> },
               { label: "Tax", value: <Money amount={tax} currency={cur} fxRate={po.fxRate} /> },
+              ...(paidIn
+                ? [
+                    {
+                      label: "Paid in",
+                      value: (
+                        <Link href={recordHref("payment-runs", paidIn.id)} className="font-mono font-semibold text-primary-text underline">
+                          {paidIn.number}
+                        </Link>
+                      ),
+                    },
+                  ]
+                : []),
               ...(invoice.resolution ? [{ label: "Accepted", value: invoice.resolution }] : []),
             ]}
           />
@@ -262,7 +274,7 @@ export function InvoiceDetail({ id }: { id: string }) {
               disabled={text.trim() === ""}
               onClick={() => {
                 if (ask === "hold") void save(transitionInvoice(invoice, "on-hold", ctx(), { note: text }), `Payment of ${invoice.supplierRef} is held.`);
-                else decide("approved", `${invoice.supplierRef} is approved with the difference accepted.`, text);
+                else decide(`${invoice.supplierRef} is approved with the difference accepted.`, text);
                 setAsk(null);
                 setText("");
               }}
@@ -272,15 +284,6 @@ export function InvoiceDetail({ id }: { id: string }) {
           </div>
         </DialogContent>
       </Dialog>
-
-      <ConfirmDialog
-        open={paying}
-        onOpenChange={setPaying}
-        title={`Mark ${invoice.supplierRef} as paid?`}
-        description={`This records that ${formatMoney(sub, cur)} was paid to ${supplier}. It cannot be undone.`}
-        confirmLabel="Mark as paid"
-        onConfirm={() => decide("paid", `${invoice.supplierRef} is marked as paid.`)}
-      />
     </div>
   );
 }
