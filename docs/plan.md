@@ -963,6 +963,10 @@ Spec changes for the test writer: S6.1 access matrix (new actions, finance descr
 | 17 | Till float | Stays in the till; only sales cash goes to cash in transit |
 | 18 | Retention (11.7) | Posted entries immutable; export per FY; demo reset is the only clear |
 
+
+### Decision update (2026-12-14, ADR-058 addendum 1): Singapore pays all suppliers
+Demo default 7 is replaced: SG pays every supplier. Supplier AP and payment runs live only in the SG book. For IN purchase orders the receipt/GRNI stay in IN; on invoice approval IN posts GRNI/GST/PPV vs 2500 IC payable and SG posts 1250 IC receivable vs 2000 AP (INR foreign amount kept); debit notes mirror it. Affects S6.7 (postSupplierInvoice / postDebitNote / postPayment produce SG + IN drafts for IN POs), S6.10 (payables and runs company = SG only; currency per supplier), S6.16/S6.17 (screens show SG only; the company filter shows SG), S6.19 (Intercompany screen also lists 1250/2500 balances from supplier invoices).
+
 ### Out of scope (YAGNI)
 Bank statement import and reconciliation; bank API or payment execution; unrealised FX revaluation; journal batches with approval and push to Tally/Zoho/Xero; IC reconciliation, elimination and consolidated P&L; commitments vs budget; shrinkage, scrap and count-difference journals; dimensions (store, channel, season) and per-store P&L; manual-journal approvals; e-invoice IRN, e-way bill, GST returns, TDS/TCS, Singapore GST/InvoiceNow; expense claims and the payroll journal (Phase 7); voyage landed-cost true-up and COGS restatement; points expiry breakage and deferred revenue; PO advance/payment schedules; payment-run void and reissue; fixed assets, budgets, cash flow, report designer, bill OCR, opening balance import; COD (prepaid only, answer 7.6); a live FX feed.
 

@@ -323,3 +323,9 @@ The customs owner change co-sg → co-in is the title transfer (answer 1.3). Tra
 
 ### ADR-061 — Store money and liabilities (2026-12-14)
 Web payments are customer advances until the tax invoice. Till close posts cash in transit and over/short; the float stays in the till; deposits are a Money action. Gateway settlement is a provider-neutral demo CSV matched by gateway ref or till session; unmatched rows become exceptions. Store credit and points (₹1/point, expense approach) are GL liabilities reconciled to the subledgers; breakage is P2.
+
+#### ADR-058 addendum 1 — Singapore pays all suppliers (user, 2026-12-14)
+The user confirmed answer 1.9: ENZI Singapore pays every supplier, including Indian suppliers on INR purchase orders of ENZI India. So:
+- Supplier payables (2000) and payment runs live only in the SG book. Bank lists can be in the supplier's currency (INR, USD, EUR…); SG books the payment in SGD at the payment-date rate and realises FX in SG.
+- For an IN purchase order, the receipt and GRNI stay in the IN book. When the supplier invoice is approved: IN posts Dr 2100 GRNI (+ 1400 GST input, 5100 PPV) / Cr 2500 IC payable to SG; SG posts Dr 1250 IC receivable from IN / Cr 2000 AP (foreign amount kept, INR). Debit notes on IN purchase orders mirror this.
+- SG POs are unchanged (AP in SG). Intercompany balances 1250/2500 are shown on the Intercompany screen; settling them is out of scope for the demo.
