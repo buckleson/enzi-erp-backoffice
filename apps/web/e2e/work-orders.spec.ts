@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { currentStep, expect, localDate, pick, reload, signInAs, switchTo, test, viewRe, viewUrl } from "./flow";
+import { planFinal, recordPass } from "./making";
 
 // Plan Phase 1b SB2.1 / SB2.2 / SB3.1: work orders (job-work POs) — release, issue materials (capped at required + 5%),
 // start work, receive, and the printed work order. Demo rule: work orders from ₹1,00,000 need the founder.
@@ -41,6 +42,7 @@ test("a work order just under ₹1 lakh is released at once; one at ₹1 lakh wa
 });
 
 test("work order PO-IN-000222: warehouse issues in part, over-issue is refused, sourcing starts work, a delivery is recorded, and it prints", async ({ page }) => {
+  test.setTimeout(240_000);
   const main = page.getByRole("main");
   const woUrl = viewUrl("purchase-orders", "po-in-000222");
   const components = main.getByLabel("Materials supplied by ENZI", { exact: true });
@@ -97,8 +99,24 @@ test("work order PO-IN-000222: warehouse issues in part, over-issue is refused, 
   await reload(page);
   await expect(currentStep(page)).toHaveText("In progress");
 
+  // Nothing from a factory enters stock without a passed final inspection (S5.14, ADR-050): sourcing plans production on
+  // the line, the receipt is refused until QC passes the final, then warehouse records the delivery.
+  await page.goto("/making/production-orders/new");
+  await pick(page, "Job-work order line", /^PO-IN-000222 · /);
+  await main.getByRole("button", { name: "Plan production", exact: true }).click();
+  await expect(page).toHaveURL(/\/making\/production-orders\/view\/?\?id=/);
+  const prdId = new URL(page.url()).searchParams.get("id")!;
+  const prdNumber = (await main.getByRole("heading", { level: 1 }).textContent())!.trim();
+  await page.goto("/buying/receipts/new?po=po-in-000222");
+  await expect(main.getByText(`Final inspection has not passed for ${prdNumber}.`)).toBeVisible();
+  await expect(main.getByRole("button", { name: "Post this receipt" })).toBeDisabled();
+  await switchTo(page, "Meera Iyer");
+  await planFinal(page, prdId);
+  await recordPass(page);
+
   // Warehouse records the first 500 tees.
   await switchTo(page, "Rajesh Patil");
+  await page.goto(woUrl);
   await main.getByRole("link", { name: "Record a delivery" }).first().click();
   await expect(page).toHaveURL(/\/buying\/receipts\/new\?po=po-in-000222/);
   await page.getByLabel("Quantity received, line 1").fill("500");
