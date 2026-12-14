@@ -332,3 +332,6 @@ The user confirmed answer 1.9: ENZI Singapore pays every supplier, including Ind
 
 #### ADR-059 addendum 1 — insurance by weight (2026-12-14)
 Following the user's own ENZI-ERP-V1 rule RULE-B4-25 (design note fn8-fn9), insurance is spread by line weight like freight; duty and other charges by value; import IGST never enters cost. Replaces demo default 14 ("insurance by value").
+
+#### ADR-057 addendum 1 — ledger go-live and opening history (2026-12-14)
+Each book's ledger starts at the start of its earliest open period (2026-11-01 in the demo). Source events dated before that are opening history: the posting runner neither posts them nor lists them as exceptions, and the Money overview shows their count. Events on or after go-live that fall in a closed period are still exceptions. Customs-transfer source keys include the SKU so several SKUs under one receipt each post.
