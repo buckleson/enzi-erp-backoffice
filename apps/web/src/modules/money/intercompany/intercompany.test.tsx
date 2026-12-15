@@ -7,7 +7,7 @@ import type { Ctx } from "@enzi/domain/procurement/requisition";
 
 import { bookRepo, journalRepo } from "../data";
 import { closeCheck } from "../periods/data";
-import { postNewEvents } from "../posting";
+import { loadPostingData, pendingPostings, postNewEvents } from "../posting";
 import { confirmMarkup } from "./data";
 import { Intercompany } from "./page";
 
@@ -83,5 +83,15 @@ describe("intercompany screen", () => {
     const rows = await customs();
     expect(rows.length).toBe(2);
     expect(rows.some((j) => j.placeholder)).toBe(false);
+  });
+
+  it("on the real seed the customs transfer has an SG cost: no exception, and a draft in each book", async () => {
+    const p = pendingPostings(await loadPostingData());
+    expect(p.exceptions.filter((e) => e.sourceId.startsWith("cus-"))).toEqual([]);
+    const keys = p.drafts.map((d) => `${d.companyId} ${d.source.key}`);
+    expect(keys).toContain("co-sg customs-transfer:cus-000001:mat-twl-sage");
+    expect(keys).toContain("co-in customs-transfer-in:cus-000001:mat-twl-sage");
+    const sg = p.drafts.find((d) => d.source.key === "customs-transfer:cus-000001:mat-twl-sage")!;
+    expect(sg.lines.find((l) => l.account === "5010")!.debit).toBeGreaterThan(0);
   });
 });
