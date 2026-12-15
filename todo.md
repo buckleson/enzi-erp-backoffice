@@ -21,6 +21,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ## Phase 0 — Follow-ups
 - Demo seed: PO-IN-000224 shows "materials issued" though prd-000001 has stage reports (the app moves the PO on the first report entered in the app; changing the seed breaks 11 tests and the all-statuses seed check — needs another materials-issued PO first) [ ]
 - DataTable remounts its rows when a screen passes inline columns with cell functions, so an input above the table can detach row controls (found in S6.20 day close, fixed there with useMemo); check other screens or fix once in @enzi/ui [ ]
+- Demo seed: GRN-000012 (PO-SG-000001) has no stock movements, so posting draft LC-000002 raises SG GL inventory but not stock value (found in S6.24 e2e) [ ]
+- No UI makes a customs (owner-change) transfer; only the seeded 8 Dec one exists (found in S6.24 e2e) [ ]
 - Web unit tests time out at the 5 s default under full-run load (they pass alone, every gate); raise vitest testTimeout for apps/web or split the run [ ]
 - "Orders not shipped" tile (Today, Selling overview) counts all time but its report link defaults to the last 30 days; make the link open the same range [ ]
 - Promotion dates and style launchOn accept impossible dates (format-only check, promotion.ts:10, style.ts); validate real calendar dates 6bb4504 [x]
@@ -280,8 +282,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.21 Statements: P&L pack, balance sheet, scheduled report (A) a890043 [x]
 - S6.22 Liabilities and retention export (A) 9ffbf7b [x]
 - S6.23 Money attention items and search (B) a2a8603 [x]
-- S6.24 E2E Money (test writer) (writing) [.]
-- S6.25 Republish Pages + user approval [ ]
+- S6.24 E2E Money (test writer) 49af86f [x]
+- S6.25 Republish Pages + user approval (waiting for Pages deploy) [.]
 
 ## Phase 6c — Stock master top-up (user request 2026-12-15, ADR-062; after Finance approval, before HR)
 - Research item masters of Ginesys, Odoo, Zoho Inventory, Increff and ENZI-ERP-V1; adjust AC [ ]
