@@ -4,7 +4,7 @@ import { formatMinor, toMinor } from "@enzi/domain/finance/money";
 import { localToday } from "@enzi/domain/dates";
 import { Button, DataTable, ErrorState, Field, Input, StatusPill, formatDate, toast } from "@enzi/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentProps } from "react";
 
 import { useSession } from "@/src/data/session";
 
@@ -55,6 +55,36 @@ export function DayClose() {
     }
   };
 
+  const columns = useMemo<ComponentProps<typeof DataTable<DayCloseRow>>["columns"]>(
+    () => [
+      {
+        id: "pick",
+        header: "",
+        accessorFn: (r: DayCloseRow) => r.session.id,
+        cell: ({ row: { original: r } }) => (
+          <input type="checkbox" aria-label={`Select ${r.session.id}`} disabled={!r.inTransit} checked={picked.includes(r.session.id)} onChange={() => toggle(r.session.id)} />
+        ),
+      },
+      { id: "store", header: "Store", accessorFn: (r) => store(r.session.storeId) },
+      { id: "day", header: "Day", accessorFn: (r) => r.day, cell: ({ row: { original: r } }) => formatDate(r.day) },
+      { id: "session", header: "Session", accessorFn: (r) => r.session.id },
+      { id: "expected", header: "Expected cash", accessorFn: (r) => r.session.expected!.cash, cell: ({ row: { original: r } }) => inr(r.session.expected!.cash), meta: { numeric: true } },
+      { id: "counted", header: "Counted cash", accessorFn: (r) => r.session.counted!.cash, cell: ({ row: { original: r } }) => inr(r.session.counted!.cash), meta: { numeric: true } },
+      { id: "diff", header: "Difference", accessorFn: (r) => r.difference.cash + r.difference.card + r.difference.upi, cell: ({ row: { original: r } }) => signed(r.difference.cash + r.difference.card + r.difference.upi), meta: { numeric: true } },
+      { id: "reason", header: "Reason", accessorFn: (r) => r.session.differenceReason ?? "" },
+      {
+        id: "state",
+        header: "State",
+        accessorFn: (r) => (r.deposit ? "Deposited" : r.inTransit ? "In transit" : r.posted ? "Posted" : "Not posted"),
+        cell: ({ row: { original: r } }) => (
+          <StatusPill tone={r.deposit ? "green" : r.inTransit ? "amber" : "neutral"}>{r.deposit ? `Deposited ${r.deposit}` : r.inTransit ? "In transit" : r.posted ? "Posted" : "Not posted"}</StatusPill>
+        ),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [picked, location],
+  );
+
   if (sessions.isError) return <ErrorState message="The till sessions could not be loaded." onRetry={() => void sessions.refetch()} />;
   return (
     <section aria-labelledby="day-close-h" className="flex flex-col gap-4">
@@ -86,31 +116,7 @@ export function DayClose() {
         data={rows}
         loading={sessions.isPending}
         emptyText="No till session has been closed."
-        columns={[
-          {
-            id: "pick",
-            header: "",
-            accessorFn: (r: DayCloseRow) => r.session.id,
-            cell: ({ row: { original: r } }) => (
-              <input type="checkbox" aria-label={`Select ${r.session.id}`} disabled={!r.inTransit} checked={picked.includes(r.session.id)} onChange={() => toggle(r.session.id)} />
-            ),
-          },
-          { id: "store", header: "Store", accessorFn: (r) => store(r.session.storeId) },
-          { id: "day", header: "Day", accessorFn: (r) => r.day, cell: ({ row: { original: r } }) => formatDate(r.day) },
-          { id: "session", header: "Session", accessorFn: (r) => r.session.id },
-          { id: "expected", header: "Expected cash", accessorFn: (r) => r.session.expected!.cash, cell: ({ row: { original: r } }) => inr(r.session.expected!.cash), meta: { numeric: true } },
-          { id: "counted", header: "Counted cash", accessorFn: (r) => r.session.counted!.cash, cell: ({ row: { original: r } }) => inr(r.session.counted!.cash), meta: { numeric: true } },
-          { id: "diff", header: "Difference", accessorFn: (r) => r.difference.cash + r.difference.card + r.difference.upi, cell: ({ row: { original: r } }) => signed(r.difference.cash + r.difference.card + r.difference.upi), meta: { numeric: true } },
-          { id: "reason", header: "Reason", accessorFn: (r) => r.session.differenceReason ?? "" },
-          {
-            id: "state",
-            header: "State",
-            accessorFn: (r) => (r.deposit ? "Deposited" : r.inTransit ? "In transit" : r.posted ? "Posted" : "Not posted"),
-            cell: ({ row: { original: r } }) => (
-              <StatusPill tone={r.deposit ? "green" : r.inTransit ? "amber" : "neutral"}>{r.deposit ? `Deposited ${r.deposit}` : r.inTransit ? "In transit" : r.posted ? "Posted" : "Not posted"}</StatusPill>
-            ),
-          },
-        ]}
+        columns={columns}
       />
     </section>
   );
