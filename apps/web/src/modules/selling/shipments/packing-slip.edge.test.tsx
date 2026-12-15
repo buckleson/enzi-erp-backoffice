@@ -8,7 +8,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { usePathname } from "next/navigation";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import SlipPage from "@/app/(console)/selling/shipments/packing-slip/page";
 import { AppProviders } from "@/src/data/providers";
 import users from "@/src/data/seed/users.json";
@@ -156,13 +155,12 @@ describe("packing slip route", () => {
     expect(await screen.findByText("We can't find that shipment.")).toBeInTheDocument();
   });
 
-  it("is a client page through RecordRoute, has its own folder and is not claimed by the catch-all", () => {
+  it("is a client page through RecordRoute, has its own folder", () => {
     const file = join(process.cwd(), "app", "(console)", "selling", "shipments", "packing-slip", "page.tsx");
     expect(existsSync(file)).toBe(true);
     const src = readFileSync(file, "utf8");
     expect(src).toMatch(/^"use client";/);
     expect(src).toContain("RecordRoute");
-    expect(generateStaticParams().map((p) => p.slug.join("/"))).not.toContain("selling/shipments/packing-slip");
     expect(findNav(PATH)).toBeUndefined();
   });
 });

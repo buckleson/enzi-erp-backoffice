@@ -7,7 +7,6 @@ import { render, screen } from "@testing-library/react";
 import { AppProviders } from "@/src/data/providers";
 import { SESSION_KEY } from "@/src/data/session";
 
-import { generateStaticParams } from "../../[...slug]/page";
 import EditPage from "./edit/page";
 import ListPage from "./page";
 import ViewPage from "./view/page";
@@ -34,11 +33,6 @@ beforeEach(() => {
 describe("tech-pack routes", () => {
   it.each(["page.tsx", "view/page.tsx", "edit/page.tsx"])("%s exists as a static route file", (f) => {
     expect(existsSync(join(dir, f))).toBe(true);
-  });
-
-  it("the catch-all no longer claims /making/tech-packs or its children", () => {
-    const paths = generateStaticParams().map((p) => `/${p.slug.join("/")}`);
-    expect(paths.filter((p) => p.startsWith("/making/tech-packs"))).toEqual([]);
   });
 
   it("the list route renders", async () => {

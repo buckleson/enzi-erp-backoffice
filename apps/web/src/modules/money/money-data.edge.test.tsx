@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 
 import ViewPage from "@/app/(console)/money/books/view/page";
 import ListPage from "@/app/(console)/money/books/page";
-import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import { AppProviders } from "@/src/data/providers";
 import { SESSION_KEY } from "@/src/data/session";
 import { AreaGuard } from "@/src/shell/area-guard";
@@ -367,17 +366,12 @@ describe("books routes", () => {
     expect(existsSync(join(dir, f))).toBe(true);
   });
 
-  it("the catch-all no longer lists /money/books or any child of it, but still lists other money pages", () => {
-    const paths = generateStaticParams().map((p) => `/${p.slug.join("/")}`);
-    expect(paths.filter((p) => p.startsWith("/money/books"))).toEqual([]);
-    // Derived from the route folders, so it holds as each money page lands: built → not listed, unbuilt → listed.
+  it("every money menu entry has its own page", () => {
     const money = menu.find((i) => i.href === "/money")!;
     const hrefs = [...new Set([money.href, ...(money.children ?? []).map((c) => c.href)])];
     expect(hrefs.length).toBeGreaterThan(1);
     for (const href of hrefs) {
-      const built = existsSync(join(process.cwd(), "app", "(console)", ...href.slice(1).split("/"), "page.tsx"));
-      if (built) expect(paths, href).not.toContain(href);
-      else expect(paths, href).toContain(href);
+      expect(existsSync(join(process.cwd(), "app", "(console)", ...href.slice(1).split("/"), "page.tsx")), href).toBe(true);
     }
   });
 

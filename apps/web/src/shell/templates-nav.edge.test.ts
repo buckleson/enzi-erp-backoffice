@@ -2,7 +2,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import { editHref, recordHref } from "./links";
 import { findNav, nav } from "./nav";
 
@@ -25,7 +24,7 @@ describe("nav", () => {
     expect(kids.find((c) => c.href === "/buying/price-lists")).toEqual({ label: "Price lists", href: "/buying/price-lists" });
   });
 
-  // findNav matches exact hrefs only (it feeds the catch-all page), so only the list paths are asked.
+  // findNav matches exact hrefs only, so only the list paths are asked.
   it.each([
     ["/buying/templates", "PO templates"],
     ["/buying/price-lists", "Price lists"],
@@ -58,11 +57,5 @@ describe("record links", () => {
 describe("route folders (static export)", () => {
   it.each(KINDS.flatMap((k) => ["", "new", "view", "edit"].map((p) => [k, p] as const)))("%s/%s has a page", (kind, sub) => {
     expect(existsSync(join(CONSOLE, "buying", kind, ...(sub ? [sub] : []), "page.tsx"))).toBe(true);
-  });
-
-  it("the catch-all placeholder does not also claim the new pages", () => {
-    const listed = generateStaticParams().map((p) => `/${p.slug.join("/")}`);
-    expect(listed).not.toContain("/buying/templates");
-    expect(listed).not.toContain("/buying/price-lists");
   });
 });

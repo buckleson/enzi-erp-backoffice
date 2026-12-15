@@ -7,7 +7,6 @@ import { SESSION_KEY } from "@/src/data/session";
 import users from "@/src/data/seed/users.json";
 import { USERS_KEY, readUsers } from "@/src/data/users";
 
-import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import ListPage from "@/app/(console)/making/inspections/page";
 import NewPage from "@/app/(console)/making/inspections/new/page";
 import RecordPage from "@/app/(console)/making/inspections/record/page";
@@ -693,11 +692,6 @@ describe("InspectionList (AC 4)", () => {
 
 // ---------------------------------------------------------------- routes
 describe("inspection routes", () => {
-  it("the catch-all no longer claims /making/inspections or its children", () => {
-    const paths = generateStaticParams().map((p) => `/${p.slug.join("/")}`);
-    expect(paths.filter((p) => p.startsWith("/making/inspections"))).toEqual([]);
-  });
-
   it("the list route renders", async () => {
     as("usr-anil", <ListPage />);
     expect(await screen.findByRole("heading", { level: 1, name: "7 inspections, 2 planned" })).toBeInTheDocument();

@@ -6,7 +6,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { usePathname } from "next/navigation";
 
-import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import PrintPage from "@/app/(console)/buying/purchase-orders/print/page";
 import { AppProviders } from "@/src/data/providers";
 import seed from "@/src/data/seed/users.json";
@@ -74,18 +73,12 @@ describe("printHref", () => {
 
 /* ---------- static export ---------- */
 
-describe("static export: the print route has its own folder and the catch-all does not claim it", () => {
+describe("static export: the print route has its own folder", () => {
   it("app/(console)/buying/purchase-orders/print/page.tsx exists", () => {
     expect(existsSync(join(process.cwd(), "app", "(console)", "buying", "purchase-orders", "print", "page.tsx"))).toBe(true);
   });
 
-  it("the catch-all lists no print path and no purchase-orders sub-path", () => {
-    const slugs = generateStaticParams().map((p) => p.slug.join("/"));
-    expect(slugs).not.toContain("buying/purchase-orders/print");
-    expect(slugs.filter((s) => s.startsWith("buying/purchase-orders/"))).toEqual([]);
-  });
-
-  it("the print path is not a nav entry (so the catch-all would never render a placeholder for it)", () => {
+  it("the print path is not a nav entry ", () => {
     expect(findNav(PRINT)).toBeUndefined();
   });
 

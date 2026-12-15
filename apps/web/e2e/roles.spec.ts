@@ -1,7 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import type { Page } from "@playwright/test";
 
 import { ACCOUNTS, type DemoUser, expect, pick, signInAs, signInWithPassword, signOut, test, userCard } from "./flow";
@@ -11,29 +7,7 @@ const READ_ONLY = "You can view this but not change it.";
 const AREA_LINKS = ["Today", "Needs attention", "Buying", "Stock", "Warehouse", "Making", "Selling", "Money", "Reports", "Settings"] as const;
 type Area = (typeof AREA_LINKS)[number];
 
-// A Selling nav child that still has no route of its own (so it is a placeholder), derived so the next wave does not break it.
-const SELLING_CHILDREN: [string, string][] = [
-  ["Customer returns", "/selling/customer-returns"],
-  ["Till", "/selling/till"],
-  ["Till sessions", "/selling/till-sessions"],
-  ["Customers and members", "/selling/customers"],
-  ["Membership rules", "/selling/membership"],
-  ["Sales reports", "/selling/reports"],
-  ["Orders", "/selling/orders"],
-  ["Shipments", "/selling/shipments"],
-  ["Tax invoices", "/selling/tax-invoices"],
-];
-const SELLING_PLACEHOLDER = SELLING_CHILDREN.find(([, href]) => !existsSync(join(fileURLToPath(new URL("..", import.meta.url)), "app", "(console)", ...href.slice(1).split("/"), "page.tsx")));
 const FULFIL_CONTROLS = /^(Create shipment|Pack and invoice|Pick|Mark picked|Pack|Dispatch)/;
-
-/** Opens the placeholder Selling page (skips the check once every child is built). */
-async function expectSellingPlaceholder(p: Page) {
-  if (!SELLING_PLACEHOLDER) return;
-  const [title, href] = SELLING_PLACEHOLDER;
-  await p.goto(href);
-  await expect(p.getByRole("main").getByRole("heading", { level: 1, name: title })).toBeVisible();
-  await expect(p.getByRole("main").getByText("This Selling screen is being built.")).toBeVisible();
-}
 
 // Copied from AREAS in access.ts, by role, as the user should see it.
 const VISIBLE: Record<DemoUser, readonly Area[]> = {
@@ -135,7 +109,6 @@ const CHECKS: Record<DemoUser, { allowed: (p: Page) => Promise<void>; denied: (p
     // Selling is in support's areas; support may update a delivery (shipment.update) but has no fulfil controls,
     // and may reset the demo data (demo.reset).
     allowed: async (p) => {
-      await expectSellingPlaceholder(p);
       await p.goto("/selling/shipments");
       await expect(p.getByRole("main").getByRole("heading", { level: 1, name: "Shipments" })).toBeVisible();
       await expect(p.getByRole("main").getByRole("button", { name: FULFIL_CONTROLS })).toHaveCount(0);
@@ -291,10 +264,9 @@ test("Neha signs in with support-demo; a wrong password is refused", async ({ pa
   await expect(userCard(page)).toHaveAccessibleName(/^Signed in as Neha Kulkarni\./);
 });
 
-test("Selling: the auditor reads a placeholder, shipments and the tax invoice register read-only; the designer gets the access page", async ({ page }) => {
+test("Selling: the auditor reads shipments and the tax invoice register read-only; the designer gets the access page", async ({ page }) => {
   const main = page.getByRole("main");
   await signInAs(page, "Anil Mehta");
-  await expectSellingPlaceholder(page);
   // The real shipments list and a shipped parcel (S3.3.4): readable, with nothing to update or fulfil.
   await page.goto("/selling/shipments");
   await expect(main.getByRole("heading", { level: 1, name: "Shipments" })).toBeVisible();

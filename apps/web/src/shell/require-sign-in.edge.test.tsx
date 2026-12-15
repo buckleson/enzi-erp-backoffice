@@ -77,7 +77,7 @@ describe("guard: signed out", () => {
     expect(top.sort()).toEqual(["(console)", "(handheld)", "sign-in"]);
     for (const item of nav) {
       const dir = join(CONSOLE, ...item.href.split("/").filter(Boolean));
-      const hasPage = existsSync(join(dir, "page.tsx")) || existsSync(join(CONSOLE, "[...slug]", "page.tsx"));
+      const hasPage = existsSync(join(dir, "page.tsx"));
       expect(hasPage, item.href).toBe(true);
     }
     // no nested layout replaces the guard

@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import RfqPrintPage from "@/app/(console)/buying/quotes/print/page";
-import { generateStaticParams } from "@/app/(console)/[...slug]/page";
 import { AppProviders } from "@/src/data/providers";
 import { SESSION_KEY } from "@/src/data/session";
 import { compareHref, printHref, recordHref, rfqPrintHref } from "@/src/shell/links";
@@ -148,13 +147,12 @@ describe("rfqPrintHref and the route", () => {
     expect(url.searchParams.get("id")).toBe(id);
   });
 
-  it("the route has its own static folder, is a client page through RecordRoute, and the catch-all does not claim it", () => {
+  it("the route has its own static folder and is a client page through RecordRoute", () => {
     const file = join(process.cwd(), "app", "(console)", "buying", "quotes", "print", "page.tsx");
     expect(existsSync(file)).toBe(true);
     const src = readFileSync(file, "utf8");
     expect(src).toMatch(/^"use client";/);
     expect(src).toContain("RecordRoute");
-    expect(generateStaticParams().map((p) => p.slug.join("/"))).not.toContain("buying/quotes/print");
   });
 
   it("the print path belongs to the Buying area", () => {
