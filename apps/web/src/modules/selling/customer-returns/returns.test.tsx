@@ -191,7 +191,8 @@ describe("exchange", () => {
   });
 
   it("is refused, writing nothing, when no store credit is left", async () => {
-    const { swap } = actor(SUPPORT); // RET-000001 is refunded, but its credit was spent in the seed
+    const { swap } = actor(SUPPORT); // RET-000001 is refunded; its credit is spent here first
+    await creditRepo.create({ at: "2026-12-10", customerId: "cus-002", kind: "spend", amount: 2999, ref: "test-spent" } as never);
     const orders = (await orderRepo.list(ALL)).total;
     const entries = (await creditRepo.list(ALL)).total;
     expect(await swap(await ret("ret-seed-01"), { skuId: JOGGER, qty: 1, method: "upi" })).toEqual({ ok: false, error: "No store credit left for an exchange." });

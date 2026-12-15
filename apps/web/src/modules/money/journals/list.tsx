@@ -1,5 +1,7 @@
 "use client";
 
+import { keptUntil } from "@enzi/domain/finance/export";
+import { localToday } from "@enzi/domain/dates";
 import { formatMinor } from "@enzi/domain/finance/money";
 import { isReversed } from "@enzi/domain/finance/journal";
 import { Button, DataTable, ErrorState, Field, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, StatusPill, formatDate } from "@enzi/ui";
@@ -58,6 +60,10 @@ export function JournalList() {
     .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
   const myDrafts = (drafts.data?.items ?? []).filter((d) => companyId === "all" || d.companyId === companyId);
 
+  const today = localToday();
+  const nowIn = (periods.data?.items ?? []).find((p) => p.start <= today && today <= p.end);
+  const fyEnd = nowIn && (periods.data?.items ?? []).filter((p) => p.companyId === nowIn.companyId && p.fiscalYear === nowIn.fiscalYear).map((p) => p.end).sort().pop();
+
   return (
     <>
       <PageHeader
@@ -80,6 +86,9 @@ export function JournalList() {
           </div>
         }
       />
+      <p className="mt-4 text-sm text-muted-foreground">
+        Kept 8 years{fyEnd ? ` (until ${formatDate(keptUntil(fyEnd))} ${keptUntil(fyEnd).slice(0, 4)})` : ""}; posted entries cannot be edited or deleted
+      </p>
       <div className="mt-6 flex flex-wrap gap-4">
         <Filter
           id="jf-company"

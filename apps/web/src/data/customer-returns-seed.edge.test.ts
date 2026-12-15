@@ -144,19 +144,18 @@ describe("edge: the customer-return seed", () => {
     expect(r2(cn.totals.taxable + cn.totals.cgst + cn.totals.sgst + cn.totals.igst)).toBe(cn.totals.total);
   });
 
-  it("RET-000001's credit was issued for its refund and then spent: cus-002 nets to zero", () => {
+  it("RET-000001's credit was issued for its refund and is still open: cus-002 holds ₹2,999", () => {
     const mine = creditEntries.filter((c) => c.customerId === "cus-002");
     expect(mine.map((c) => [c.kind, c.amount, c.ref])).toEqual([
       ["issue", 2999, "ret-seed-01"],
-      ["spend", 2999, "demo-ord-exch-1"],
     ]);
-    expect(mine[0].at <= mine[1].at).toBe(true);
-    expect(creditBalance(creditEntries as never, "cus-002")).toBe(0);
+    expect(creditBalance(creditEntries as never, "cus-002")).toBe(2999);
     expect(rets[0].refund).toEqual({ value: 2999, amount: 2999 });
   });
 
-  it("the earlier credit balances are unchanged: cus-004 ₹1,500, cus-012 ₹1,499, cus-033 ₹999.50", () => {
-    expect(["cus-004", "cus-012", "cus-033"].map((c) => creditBalance(creditEntries as never, c))).toEqual([1500, 1499, 999.5]);
+  it("the earlier credit balances are unchanged: cus-004 ₹1,500, cus-012 ₹2,499, cus-033 ₹999.50; cus-022 spent its goodwill credit to zero", () => {
+    expect(["cus-004", "cus-012", "cus-033"].map((c) => creditBalance(creditEntries as never, c))).toEqual([1500, 2499, 999.5]);
+    expect(creditBalance(creditEntries as never, "cus-022")).toBe(0);
     expect(new Set(creditEntries.map((c) => c.id)).size).toBe(creditEntries.length);
   });
 

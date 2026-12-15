@@ -363,11 +363,11 @@ describe("view edges", () => {
     expect(screen.getByText("No messages yet.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See orders" })).toHaveAttribute("href", "/selling/orders?customer=cus-029");
   });
-  it("a plain member: no Founding badge, consent None, and the credit balance after spending", async () => {
+  it("a plain member: no Founding badge, consent None, and the credit balance", async () => {
     renderAs(<CustomerDetail id="cus-012" />);
     expect(await screen.findByRole("heading", { name: "Tara Banerjee" })).toBeInTheDocument();
     expect(screen.queryByText("Founding member")).not.toBeInTheDocument();
-    expect(await screen.findByText(/Balance: ₹1,499\.00/)).toBeInTheDocument();
+    expect(await screen.findByText(/Balance: ₹2,499\.00/)).toBeInTheDocument();
     renderAs(<CustomerDetail id="cus-014" />);
     expect(await screen.findByText("None")).toBeInTheDocument();
   });

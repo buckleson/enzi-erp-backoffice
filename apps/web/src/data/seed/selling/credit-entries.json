@@ -16,14 +16,6 @@
     "ref": "demo-refund-002"
   },
   {
-    "id": "cr-003",
-    "at": "2026-11-05",
-    "customerId": "cus-012",
-    "kind": "spend",
-    "amount": 1000,
-    "ref": "demo-ord-12e"
-  },
-  {
     "id": "cr-004",
     "at": "2026-11-18",
     "customerId": "cus-033",
@@ -40,11 +32,19 @@
     "ref": "ret-seed-01"
   },
   {
-    "id": "cr-006",
-    "at": "2026-12-05",
-    "customerId": "cus-002",
+    "id": "cr-007",
+    "at": "2026-11-20",
+    "customerId": "cus-022",
+    "kind": "issue",
+    "amount": 500,
+    "ref": "demo-goodwill-001"
+  },
+  {
+    "id": "cr-008",
+    "at": "2026-11-27",
+    "customerId": "cus-022",
     "kind": "spend",
-    "amount": 2999,
-    "ref": "demo-ord-exch-1"
+    "amount": 500,
+    "ref": "ENZ-100237"
   }
 ]

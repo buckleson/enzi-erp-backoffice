@@ -413,9 +413,10 @@ describe("RTO", () => {
 });
 
 describe("exchange from the store credit", () => {
-  /** cus-002 after RET-000002 is refunded: ₹3,999 of credit. */
+  /** cus-002 after RET-000002 is refunded: ₹3,999 of credit (the seed's ₹2,999 from RET-000001 is spent first). */
   async function refunded() {
     const { act } = actor(SUPPORT);
+    await creditRepo.create({ at: "2026-12-10", customerId: "cus-002", kind: "spend", amount: 2999, ref: "edge-seed-spent" } as never);
     expect(await act({ kind: "refund", id: "ret-seed-02" })).toMatchObject({ ok: true });
     const moves = await ledger();
     const hit = styles.flatMap((s) => skusOf(s).map((k) => ({ k, s }))).find(({ k, s }) => stock(moves, k.id, "ready") >= 30 && priceFor(s, { member: true }) < 3999);

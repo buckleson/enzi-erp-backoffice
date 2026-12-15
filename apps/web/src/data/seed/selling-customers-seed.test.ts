@@ -41,11 +41,11 @@ describe("customers seed", () => {
       expect(balance(before as never, e.customerId, e.at)).toBeGreaterThanOrEqual(e.points);
     }
   });
-  it("has members with points expiring within 30 days and 3 customers with store credit", () => {
+  it("has members with points expiring within 30 days and 4 customers with store credit", () => {
     const soon = all.filter((c) => expiringWithin(loyalty as never, c.id, 30, TODAY) > 0);
     expect(soon.length).toBeGreaterThanOrEqual(3);
     expect(soon.every((c) => c.member)).toBe(true);
-    expect(all.filter((c) => creditBalance(credit as never, c.id) > 0)).toHaveLength(3);
+    expect(all.filter((c) => creditBalance(credit as never, c.id) > 0)).toHaveLength(4);
   });
   it("has only real dates", () => {
     for (const e of [...loyalty, ...credit]) {

@@ -95,9 +95,9 @@ describe("points and credit seed", () => {
     for (const c of all)
       loyalty.forEach((_, i) => expect(balance(loyalty.slice(0, i + 1) as never, c.id, TODAY)).toBeGreaterThanOrEqual(0));
   });
-  it("credit balances are exactly ₹1,500 / ₹1,499 / ₹999.50 and zero for everyone else", () => {
+  it("credit balances are exactly ₹2,999 / ₹1,500 / ₹2,499 / ₹999.50 and zero for everyone else", () => {
     const got = Object.fromEntries(all.map((c) => [c.id, creditBalance(credit as never, c.id)]).filter(([, b]) => b !== 0));
-    expect(got).toEqual({ "cus-004": 1500, "cus-012": 1499, "cus-033": 999.5 });
+    expect(got).toEqual({ "cus-002": 2999, "cus-004": 1500, "cus-012": 2499, "cus-033": 999.5 });
     for (const e of credit) expect(e.amount > 0, e.id).toBe(true);
   });
 });
