@@ -354,3 +354,10 @@ jobber rate cards, jobber bills, backflush, WIP valuation, sample-run costing, s
 Decision: add Phase 6d (S6D.1–S6D.10, docs/plan.md) after Phase 6c and before HR. Jobbers stay suppliers with a job-work flag (no
 second party master). WIP valuation needs a WIP account; adding it to the frozen STARTER_CHART will be an addendum to ADR-055 when
 S6D.6 starts. No new dependency. Consequences: Phase 7 HR moves back one more phase; production orders gain a route and MTO/MTS flag.
+
+### ADR-064 — Web unit tests run on India time (2026-12-15)
+Context: CI has been red on every code commit since Phase 5. The web tests that pin a clock near midnight assume the device is in
+India (the app shows dates in the device's local day), and local runs set TZ=Asia/Kolkata by hand, but the CI runner is on UTC.
+Decision: apps/web/vitest.config.ts sets process.env.TZ = "Asia/Kolkata" for every run. The frozen CI workflow is not edited
+(R7). No new dependency. Consequences: CI and local runs agree. The app still uses the device's local day, so behaviour for a user
+outside India (for example in Singapore) is untested; revisit if Singapore staff use the app.
