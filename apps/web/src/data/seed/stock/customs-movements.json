@@ -1,0 +1,41 @@
+[
+  {
+    "id": "mv-cu-0001",
+    "at": "2026-11-30T15:00:00.000Z",
+    "skuId": "mat-twl-sage",
+    "locationId": "loc-lanka",
+    "state": "ready",
+    "ownerId": "co-sg",
+    "qty": 1000,
+    "kind": "receipt",
+    "refType": "receipt",
+    "refId": "rcp-000014",
+    "by": "Rajesh Patil"
+  },
+  {
+    "id": "mv-cu-0002",
+    "at": "2026-12-08T11:00:00.000Z",
+    "skuId": "mat-twl-sage",
+    "locationId": "loc-lanka",
+    "state": "ready",
+    "ownerId": "co-sg",
+    "qty": -400,
+    "kind": "owner-change",
+    "refType": "customs",
+    "refId": "cus-000001",
+    "by": "Farah Khan"
+  },
+  {
+    "id": "mv-cu-0003",
+    "at": "2026-12-08T11:00:00.000Z",
+    "skuId": "mat-twl-sage",
+    "locationId": "loc-lanka",
+    "state": "ready",
+    "ownerId": "co-in",
+    "qty": 400,
+    "kind": "owner-change",
+    "refType": "customs",
+    "refId": "cus-000001",
+    "by": "Farah Khan"
+  }
+]

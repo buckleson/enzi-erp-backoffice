@@ -8,6 +8,7 @@ import returnSeed from "@/src/data/seed/selling/return-movements.json";
 import openingSeed from "@/src/data/seed/stock/movements.json";
 import historySeed from "@/src/data/seed/stock/sales-history-movements.json";
 import materialSeed from "@/src/data/seed/stock/material-movements.json";
+import customsSeed from "@/src/data/seed/stock/customs-movements.json";
 import receiptSeed from "@/src/data/seed/stock/receipt-movements.json";
 import transferSeed from "@/src/data/seed/stock/transfer-movements.json";
 import putawaySeed from "@/src/data/seed/warehouse/putaway-movements.json";
@@ -16,7 +17,7 @@ import { ledgerRepo } from "./data";
 // S4.1.3 AC4: the putaway seed is registered (ADR-035 #10) and the seed ledger still validates.
 // S4.2.1: the seed is now filled with paired bin-moves at Bhiwandi; place-level balances stay the same, only bins differ.
 const AT = "2026-12-11T09:00:00.000Z";
-const others = [...openingSeed, ...transferSeed, ...receiptSeed, ...orderSeed, ...shippedSeed, ...posSeed, ...returnSeed, ...historySeed, ...materialSeed] as never[]; // S5.10: material seed (ADR-047)
+const others = [...openingSeed, ...transferSeed, ...receiptSeed, ...orderSeed, ...shippedSeed, ...posSeed, ...returnSeed, ...historySeed, ...materialSeed, ...customsSeed] as never[]; // S5.10: material seed (ADR-047); S6.19: customs seed
 const everything = async () => (await ledgerRepo.list({ pageSize: 1_000_000 })).items;
 /** Balances summed over bins: per SKU × place × state × owner × lot, zero rows dropped. */
 const placeLevel = (rows: { skuId: string; locationId: string; state: string; ownerId: string; lotId?: string; qty: number }[]) => {
@@ -50,6 +51,15 @@ describe("putaway seed in the ledger", () => {
 
   it("the repo holds exactly the other seeds (material seed included) plus the putaway seed", async () => {
     expect((await ledgerRepo.list({ pageSize: 1_000_000 })).total).toBe(others.length + putawaySeed.length);
+  });
+
+  it("S6.19 customs seed: 1164 rows; mat-twl-sage at loc-lanka is 600 SG-owned and 400 IN-owned after cus-000001", async () => {
+    expect((await ledgerRepo.list({ pageSize: 1_000_000 })).total).toBe(1164);
+    const sage = balances(await everything(), { skuId: "mat-twl-sage", locationId: "loc-lanka" }).filter((r) => r.qty !== 0);
+    expect(sage.map((r) => [r.ownerId, r.state, r.qty]).sort()).toEqual([
+      ["co-in", "ready", 400],
+      ["co-sg", "ready", 600],
+    ]);
   });
 
   it("every seed movement parses and no balance is negative", async () => {

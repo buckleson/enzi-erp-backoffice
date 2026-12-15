@@ -11,6 +11,7 @@ import type { Ctx } from "@enzi/domain/procurement/requisition";
 import { receiptRepo } from "../../buying/receipts/data";
 import { sessionRepo } from "../../selling/till/data";
 import { bookRepo, draftRepo, journalRepo, periodRepo, postJournals } from "../data";
+import { confirmMarkup } from "../intercompany/data";
 import { goLiveOf, loadPostingData, pendingPostings, postNewEvents } from "../posting";
 import { CloseDialog } from "./close-dialog";
 import { closeCheck, closePeriod, reopenPeriod } from "./data";
@@ -187,6 +188,8 @@ describe("AC2 close blockers in plain words with links; Close disabled while any
   });
 
   it("closing December while November is open is refused naming November; once November closes, December closes", async () => {
+    // S6.19: the seeded customs transfer posts a placeholder journal in December; confirm the markup so only the order rule speaks.
+    await mustOk(confirmMarkup(10, "Sathguru", "2026-12-14", finance));
     await postAll();
     vi.setSystemTime(new Date("2027-01-05T04:30:00.000Z"));
     const r = await closePeriod(DEC, finance);
@@ -235,6 +238,7 @@ describe("AC3 reopen: founder only, needs a reason, refused when a later period 
 
   it("reopening November while December is closed is refused naming December (data and screen)", async () => {
     vi.setSystemTime(new Date("2027-01-05T04:30:00.000Z"));
+    await mustOk(confirmMarkup(10, "Sathguru", "2026-12-14", finance)); // S6.19: clears the customs placeholder blocker on December
     await mustOk(closePeriod(DEC, finance));
     expect(await reopenPeriod(NOV, "Late bill", founder)).toEqual({ ok: false, error: `${DEC} is closed after it; reopen that one first.` });
     as("usr-sujith", <Periods />);

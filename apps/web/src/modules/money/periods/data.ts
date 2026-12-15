@@ -1,6 +1,7 @@
 import { can } from "@enzi/domain/access";
 import { localToday } from "@enzi/domain/dates";
 import type { Period } from "@enzi/domain/finance/calendar";
+import type { Journal } from "@enzi/domain/finance/journal";
 import { closeBlockers, reopenProblem, type CloseFacts } from "@enzi/domain/finance/periods";
 import type { Ctx } from "@enzi/domain/procurement/requisition";
 
@@ -22,12 +23,15 @@ export async function closeCheck(periodId: string): Promise<CloseCheck> {
   const exceptions = pending.exceptions.filter((e) => e.companyId !== undefined && e.date !== undefined && within(period, e.companyId, e.date));
   const drafts = (await draftRepo.list(ALL)).items.filter((d) => within(period, d.companyId, d.date)).length;
   const unconfirmed = data.books.find((b) => b.companyId === period.companyId)?.settings.some((s) => s.status === "placeholder") ?? false;
+  // Customs transfer journals depend only on the SG transfer markup; other placeholder journals on the period's own book.
+  const markupOpen = data.books.find((b) => b.companyId === "co-sg")?.settings.some((s) => s.key === "transferMarkupPct" && s.status === "placeholder") ?? false;
+  const isCustoms = (j: Journal) => j.source !== "manual" && j.source.type.startsWith("customs-transfer");
   const facts: CloseFacts = {
     today: localToday(),
     pending: pending.drafts.filter((d) => within(period, d.companyId, d.date)).length,
     drafts,
     exceptions: exceptions.length,
-    placeholders: unconfirmed ? data.journals.filter((j) => j.placeholder && within(period, j.companyId, j.date)).length : 0,
+    placeholders: data.journals.filter((j) => j.placeholder && within(period, j.companyId, j.date) && (isCustoms(j) ? markupOpen : unconfirmed)).length,
   };
   return { blockers: closeBlockers(period, data.periods, facts), exceptions };
 }

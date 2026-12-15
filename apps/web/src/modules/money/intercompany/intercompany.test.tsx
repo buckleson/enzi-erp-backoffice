@@ -1,0 +1,87 @@
+import { render, screen, within, fireEvent, waitFor } from "@testing-library/react";
+
+import { AppProviders } from "@/src/data/providers";
+import { SESSION_KEY } from "@/src/data/session";
+
+import type { Ctx } from "@enzi/domain/procurement/requisition";
+
+import { bookRepo, journalRepo } from "../data";
+import { closeCheck } from "../periods/data";
+import { postNewEvents } from "../posting";
+import { confirmMarkup } from "./data";
+import { Intercompany } from "./page";
+
+const AT = "2026-12-14T10:00:00.000Z";
+const finance: Ctx = { user: { id: "usr-farah", name: "Farah Khan", role: "finance" }, at: AT };
+const buyer: Ctx = { user: { id: "usr-aditi", name: "Aditi", role: "support" }, at: AT };
+const as = (userId: string) => {
+  localStorage.setItem(SESSION_KEY, userId);
+  return render(<Intercompany />, { wrapper: AppProviders });
+};
+const customs = async () => (await journalRepo.list({ pageSize: 10_000 })).items.filter((j) => j.source !== "manual" && j.source.type.startsWith("customs-transfer"));
+
+beforeEach(() => localStorage.clear());
+
+describe("intercompany screen", () => {
+  it("lists the seeded customs transfer as not posted yet, with the placeholder badge", async () => {
+    as("usr-farah");
+    const table = await screen.findByRole("table", { name: "Customs transfers" });
+    expect(within(table).getByText("400")).toBeInTheDocument();
+    expect(within(table).getAllByText("Not posted yet")).toHaveLength(2);
+    expect(screen.getByText("Placeholder – adviser to confirm")).toBeInTheDocument();
+  });
+
+  it("shows the journal links and the IC balances once posted", async () => {
+    await postNewEvents(finance);
+    as("usr-farah");
+    const table = await screen.findByRole("table", { name: "Customs transfers" });
+    await waitFor(() => expect(within(table).queryByText("Not posted yet")).not.toBeInTheDocument());
+    expect(within(table).getAllByRole("link")).toHaveLength(2);
+    const bal = screen.getByRole("table", { name: "Intercompany balances" });
+    expect(within(bal).getByText(/1250 IC receivable/)).toBeInTheDocument();
+    expect(within(bal).getByText(/2500 IC payable/)).toBeInTheDocument();
+    expect(screen.getByText(/Difference/)).toBeInTheDocument();
+  });
+
+  it("hides the confirm button from a role without adviser.confirm", async () => {
+    as("usr-aditi");
+    await screen.findByRole("table", { name: "Customs transfers" });
+    expect(screen.queryByRole("button", { name: "Confirm with adviser" })).not.toBeInTheDocument();
+  });
+
+  it("confirms through the dialog and the badge goes", async () => {
+    as("usr-farah");
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm with adviser" }));
+    fireEvent.change(await screen.findByLabelText("Note (who confirmed)"), { target: { value: "Sathguru" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(screen.queryByText("Placeholder – adviser to confirm")).not.toBeInTheDocument());
+    const sg = (await bookRepo.list({ pageSize: 10 })).items.find((b) => b.companyId === "co-sg")!;
+    expect(sg.settings.find((s) => s.key === "transferMarkupPct")).toMatchObject({ status: "confirmed", note: "Sathguru" });
+    const inn = (await bookRepo.list({ pageSize: 10 })).items.find((b) => b.companyId === "co-in")!;
+    expect(inn.settings.find((s) => s.key === "transferMarkupPct")).toMatchObject({ status: "confirmed", note: "Sathguru" });
+  });
+
+  it("refuses a role without adviser.confirm and an empty note", async () => {
+    expect(await confirmMarkup(10, "Sathguru", "2026-12-14", buyer)).toMatchObject({ ok: false });
+    expect(await confirmMarkup(10, "  ", "2026-12-14", finance)).toMatchObject({ ok: false });
+    expect(await confirmMarkup(10, "Sathguru", "2999-01-01", finance)).toMatchObject({ ok: false, error: expect.stringMatching(/future/) });
+  });
+
+  it("flags journals posted before the confirmation and clears the period blocker afterwards", async () => {
+    await postNewEvents(finance);
+    expect((await customs()).length).toBe(2);
+    expect((await customs()).every((j) => j.placeholder)).toBe(true);
+    expect((await closeCheck("co-in-2026-09")).blockers.join(" ")).toMatch(/adviser has not confirmed/);
+    expect(await confirmMarkup(10, "Sathguru", "2026-12-14", finance)).toEqual({ ok: true });
+    expect((await closeCheck("co-in-2026-09")).blockers.join(" ")).not.toMatch(/adviser has not confirmed/);
+    expect((await closeCheck("co-sg-2026-09")).blockers.join(" ")).not.toMatch(/adviser has not confirmed/);
+  });
+
+  it("posts journals without the flag after the confirmation", async () => {
+    expect(await confirmMarkup(10, "Sathguru", "2026-12-14", finance)).toEqual({ ok: true });
+    await postNewEvents(finance);
+    const rows = await customs();
+    expect(rows.length).toBe(2);
+    expect(rows.some((j) => j.placeholder)).toBe(false);
+  });
+});

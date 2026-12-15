@@ -279,7 +279,8 @@ describe("AC1 customs transfers co-sg to co-in: keys per SKU", () => {
     const data = await loadPostingData();
     const withMv = { ...data, movements: [...data.movements, ...pair(skus[0]!, 1), ...pair(skus[1]!, 2)] };
     const p = pendingPostings(withMv);
-    const customs = p.drafts.filter((d) => d.source.type.startsWith("customs-transfer"));
+    // S6.19: the seed adds its own owner change (cus-000001); look only at this test's reference.
+    const customs = p.drafts.filter((d) => d.source.type.startsWith("customs-transfer") && d.source.id === "cus-edge-1");
     expect(p.exceptions.filter((e) => e.sourceType === "customs-transfer")).toEqual([]);
     expect(customs.map((d) => `${d.companyId} ${d.source.key}`).sort()).toEqual([
       "co-in customs-transfer-in:cus-edge-1:sku-pace-tee-ember-m",
@@ -300,7 +301,12 @@ describe("AC1 customs transfers co-sg to co-in: keys per SKU", () => {
   it("an out row with no matching in row (qty differs) drafts nothing for that SKU", async () => {
     const data = await loadPostingData();
     const p = pendingPostings({ ...data, movements: [...data.movements, mv("mv-o-9", skus[0]!, "co-sg", -5), mv("mv-i-9", skus[0]!, "co-in", 4)] });
-    expect(p.drafts.some((d) => d.source.type.startsWith("customs-transfer"))).toBe(false);
+    expect(p.drafts.some((d) => d.source.type.startsWith("customs-transfer") && d.source.id === "cus-edge-1")).toBe(false);
+    // The seeded owner change (S6.19) still drafts once per book.
+    expect(p.drafts.filter((d) => d.source.type.startsWith("customs-transfer")).map((d) => `${d.companyId} ${d.source.key}`).sort()).toEqual([
+      "co-in customs-transfer-in:cus-000001:mat-twl-sage",
+      "co-sg customs-transfer:cus-000001:mat-twl-sage",
+    ]);
   });
 });
 
@@ -312,7 +318,7 @@ describe("AC4 overview numbers", () => {
       const f = bookFigures(data, p, id, "2026-12-14");
       expect(f).toMatchObject({ companyId: id, pending: p.drafts.filter((d) => d.companyId === id).length, openPeriods: 5, runsAwaitingApproval: 0, lastPostedAt: undefined });
     }
-    expect(bookFigures(data, p, "co-sg", "2026-12-14").pending).toBe(12);
+    expect(bookFigures(data, p, "co-sg", "2026-12-14").pending).toBe(13); // S6.19: + the seeded customs transfer cus-000001
   });
 
   it("due this week includes today and today + 7 and not today + 8; overdue is strictly before today", async () => {
