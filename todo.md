@@ -23,7 +23,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - DataTable remounts its rows when a screen passes inline columns with cell functions, so an input above the table can detach row controls (found in S6.20 day close, fixed there with useMemo); check other screens or fix once in @enzi/ui [ ]
 - Demo seed: GRN-000012 (PO-SG-000001) has no stock movements, so posting draft LC-000002 raises SG GL inventory but not stock value (found in S6.24 e2e) [ ]
 - No UI makes a customs (owner-change) transfer; only the seeded 8 Dec one exists (found in S6.24 e2e) [ ]
-- Web unit tests time out at the 5 s default under full-run load (they pass alone, every gate); raise vitest testTimeout for apps/web or split the run [ ]
+- Web unit tests time out at the 5 s default under full-run load (they pass alone, every gate); raise vitest testTimeout for apps/web or split the run 25fcf31 81fef1d [x]
 - "Orders not shipped" tile (Today, Selling overview) counts all time but its report link defaults to the last 30 days; make the link open the same range [ ]
 - Promotion dates and style launchOn accept impossible dates (format-only check, promotion.ts:10, style.ts); validate real calendar dates 6bb4504 [x]
 - Domain `dispatchTransfer` refusal ("Put every picked piece of <sku>…") still names the raw SKU id; use the item label like other sentences [ ]
