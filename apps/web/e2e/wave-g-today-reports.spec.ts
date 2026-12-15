@@ -33,7 +33,7 @@ test("Today: the founder and the auditor see the five morning numbers, each link
   for (const label of NUMBERS) await expect(main.getByText(label, { exact: true })).toHaveCount(0);
 });
 
-test("Scheduled reports: the founder runs Daily sales now (outbox rows, once a day); the auditor sees no Run now", async ({ page }) => {
+test("Scheduled reports: the founder has Run now on every schedule and runs Daily sales (outbox rows, once a day); the auditor sees no Run now", async ({ page }) => {
   const main = page.getByRole("main");
   await signInAs(page, "Sujith");
   await page.goto("/reports");
@@ -42,8 +42,9 @@ test("Scheduled reports: the founder runs Daily sales now (outbox rows, once a d
   await expect(daily).toContainText("08:00 every day");
   await expect(daily).toContainText("To: Sujith");
   await expect(daily).toContainText("Not run yet");
-  // The monthly P&L pack has no Run now.
-  await expect(main.locator('[aria-label="Monthly P&L pack"]').getByRole("button", { name: "Run now (demo)" })).toHaveCount(0);
+  // The founder can run every schedule now, the monthly P&L pack included (scheduled-reports.tsx RUNNERS).
+  for (const name of ["Daily sales", "Weekly stock health", "Weekly supplier performance", "Monthly P&L pack"])
+    await expect(main.locator(`[aria-label="${name}"]`).getByRole("button", { name: "Run now (demo)" })).toHaveCount(1);
 
   await daily.getByRole("button", { name: "Run now (demo)" }).click();
   await expect(daily).toContainText(/Wrote \d+ rows? to the outbox\./);

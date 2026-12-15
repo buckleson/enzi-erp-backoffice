@@ -13,6 +13,8 @@ export interface MoneyData {
   /** What cannot post yet: `pendingPostings(...).exceptions`. */
   postingExceptions?: PostingException[];
   suppliers?: Pick<Supplier, "id" | "name" | "bank">[];
+  /** Gateway settlement files; every unmatched row is for finance. */
+  settlements?: { id: string; rows: { ref: string; status: "matched" | "unmatched"; reason?: string }[] }[];
 }
 
 /** Days past due after which an unpaid invoice is critical. */
@@ -138,9 +140,41 @@ function bankUnverifiedItems(d: AttentionData & MoneyData, today: string): Atten
   });
 }
 
+/** One item per unmatched settlement row, until the same ref is matched in a different settlement file (a match in the same file hides nothing: a repeat there may be a double payout). */
+function settlementItems(d: AttentionData & MoneyData, today: string): Attention[] {
+  const all = d.settlements ?? [];
+  const matchedIn = (ref: string, fileId: string) => all.some((o) => o.id !== fileId && o.rows.some((r) => r.status === "matched" && r.ref === ref));
+  return all.flatMap((s) =>
+    s.rows
+      .map((r, index) => ({ r, index }))
+      .filter(({ r }) => r.status === "unmatched" && !matchedIn(r.ref, s.id))
+      .map(({ r, index }) =>
+        make(
+          {
+            id: `settlement-unmatched-${s.id}-${index}-${r.ref}`,
+            kind: "settlement-unmatched",
+            title: `Settlement ${s.id} row ${r.ref} did not match`,
+            detail: r.reason ?? "Unmatched",
+            recordHref: "/money/store-money",
+            ownerId: financeOwner(d.users),
+            dueAt: today,
+            severity: "warning",
+            pill: "Settlement to match",
+            recordId: `${s.id}-${index}-${r.ref}`,
+            ref: r.ref,
+            body: `The gateway paid this row but no order or till session matches it${r.reason ? `: ${r.reason}` : "."}`,
+            actions: [{ label: "Open Store money", variant: "primary", href: "/money/store-money" }],
+          },
+          today,
+        ),
+      ),
+  );
+}
+
 export const moneyItems = (d: AttentionData & MoneyData, today: string): Attention[] => [
   ...paymentApprovalItems(d, today),
   ...paymentOverdueItems(d, today),
   ...postingExceptionItems(d, today),
   ...bankUnverifiedItems(d, today),
+  ...settlementItems(d, today),
 ];

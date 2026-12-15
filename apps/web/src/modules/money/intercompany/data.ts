@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { isRealDate, localToday } from "@enzi/domain/dates";
-import { confirmSetting } from "@enzi/domain/finance/books";
+import { confirmSetting, type SettingKey } from "@enzi/domain/finance/books";
 import { sourceKey, type Journal } from "@enzi/domain/finance/journal";
 import { convertUnits, rateOn } from "@enzi/domain/finance/money";
 import { dayOf } from "@enzi/domain/finance/post-stock";
@@ -31,10 +31,19 @@ export type Intercompany = {
   difference?: number;
   placeholder: boolean;
   markup?: number;
+  /** True while either book still has the import IGST setting as a placeholder. */
+  igstPlaceholder: boolean;
+  /** Current import IGST recoverable value per book. */
+  igst: Record<string, boolean | undefined>;
 };
 
 const sumLines = (j: { lines: readonly { account: string; debit: number; credit: number }[] }, code: string, side: "debit" | "credit") =>
   j.lines.filter((l) => l.account === code).reduce((n, l) => n + l[side], 0);
+
+const igstOf = (settings: readonly { key: string; value: number | boolean }[]) => {
+  const v = settings.find((s) => s.key === "importIgstRecoverable")?.value;
+  return typeof v === "boolean" ? v : undefined;
+};
 
 /** Owner changes co-sg to co-in with the journals they posted, and the IC balances from posted journals. */
 export async function loadIntercompany(): Promise<Intercompany> {
@@ -85,6 +94,8 @@ export async function loadIntercompany(): Promise<Intercompany> {
     difference: rate === undefined ? undefined : balances[1]!.amount - convertUnits(balances[0]!.amount, rate),
     placeholder: markup?.status === "placeholder",
     markup: typeof markup?.value === "number" ? markup.value : undefined,
+    igstPlaceholder: [sg, inn].some((b) => b?.settings.find((s) => s.key === "importIgstRecoverable")?.status !== "confirmed"),
+    igst: Object.fromEntries([sg, inn].flatMap((b) => (b ? [[b.companyId, igstOf(b.settings)] as const] : []))),
   };
 }
 
@@ -92,15 +103,15 @@ export const useIntercompany = () => useQuery({ queryKey: [POSTING_KEY, "interco
 
 export type ConfirmResult = { ok: true } | { ok: false; error: string };
 
-/** Records the adviser's markup on both books. Runs in the serial queue; all or nothing. Journals already posted keep their flag. */
-export function confirmMarkup(value: number, note: string, on: string, ctx: Ctx): Promise<ConfirmResult> {
+/** Records one setting on both books, each with its own value. Runs in the serial queue; all or nothing. Journals already posted keep their flag. */
+function confirmBoth(key: SettingKey, valueOf: (companyId: string) => number | boolean, note: string, on: string, ctx: Ctx): Promise<ConfirmResult> {
   return serial(async () => {
     if (isRealDate(on) && on > localToday()) return { ok: false, error: "The confirmation date cannot be in the future." };
     const books = (await bookRepo.list({ pageSize: 100 })).items.filter((b) => b.companyId === "co-sg" || b.companyId === "co-in");
     if (books.length !== 2) return { ok: false, error: "Both the Singapore and the India book are needed." };
     const patches = [];
     for (const book of books) {
-      const r = confirmSetting(book, "transferMarkupPct", value, ctx.user, note, on);
+      const r = confirmSetting(book, key, valueOf(book.companyId), ctx.user, note, on);
       if (!r.ok) return r;
       patches.push([book.id, r.patch] as const);
     }
@@ -108,3 +119,10 @@ export function confirmMarkup(value: number, note: string, on: string, ctx: Ctx)
     return { ok: true };
   });
 }
+
+/** Records the adviser's markup on both books. */
+export const confirmMarkup = (value: number, note: string, on: string, ctx: Ctx): Promise<ConfirmResult> => confirmBoth("transferMarkupPct", () => value, note, on, ctx);
+
+/** Records whether import IGST is recoverable, per book. */
+export const confirmIgst = (values: Record<"co-sg" | "co-in", boolean>, note: string, on: string, ctx: Ctx): Promise<ConfirmResult> =>
+  confirmBoth("importIgstRecoverable", (id) => values[id as "co-sg" | "co-in"], note, on, ctx);

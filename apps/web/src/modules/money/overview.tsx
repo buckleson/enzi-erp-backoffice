@@ -1,6 +1,7 @@
 "use client";
 
 import { localToday } from "@enzi/domain/dates";
+import type { PaymentRun } from "@enzi/domain/finance/payment-run";
 import { Button, ErrorState, KpiStrip, KpiStripItem, StatusPill } from "@enzi/ui";
 import { useMemo, useState } from "react";
 
@@ -9,6 +10,7 @@ import { PageHeader } from "@/src/shell/page-header";
 
 import { useMasters } from "../buying/masters";
 import { Exceptions } from "./exceptions";
+import { runHooks } from "./payment-runs/data";
 import { pendingPostings, usePostNewEvents, usePostingData, type Pending, type PostingData, type PostingException, type PostRun } from "./posting";
 
 export type BookFigures = {
@@ -18,7 +20,7 @@ export type BookFigures = {
   lastPostedAt?: string;
   dueThisWeek: number;
   overdue: number;
-  /** Payment runs arrive with S6.17. */
+  /** Payment runs still waiting for approval (drafts). */
   runsAwaitingApproval: number;
   openPeriods: number;
 };
@@ -30,7 +32,7 @@ const addDays = (day: string, n: number): string => {
 };
 
 /** One book's numbers. An invoice belongs to the book of its purchase order; "due" counts approved invoices not yet paid. */
-export function bookFigures(data: PostingData, pending: Pending, companyId: string, today: string): BookFigures {
+export function bookFigures(data: PostingData, pending: Pending, companyId: string, today: string, runs: readonly Pick<PaymentRun, "companyId" | "status">[] = []): BookFigures {
   const weekEnd = addDays(today, 7);
   const unpaid = data.invoices.filter((i) => i.status === "approved" && data.pos.find((p) => p.id === i.poId)?.companyId === companyId);
   const at = data.journals.filter((j) => j.companyId === companyId).map((j) => j.at).sort();
@@ -40,7 +42,7 @@ export function bookFigures(data: PostingData, pending: Pending, companyId: stri
     lastPostedAt: at[at.length - 1],
     dueThisWeek: unpaid.filter((i) => i.dueDate >= today && i.dueDate <= weekEnd).length,
     overdue: unpaid.filter((i) => i.dueDate < today).length,
-    runsAwaitingApproval: 0,
+    runsAwaitingApproval: runs.filter((r) => r.companyId === companyId && r.status === "draft").length,
     openPeriods: data.periods.filter((p) => p.companyId === companyId && p.status === "open").length,
   };
 }
@@ -52,6 +54,7 @@ export function MoneyOverview() {
   const { company } = useMasters();
   const data = usePostingData();
   const post = usePostNewEvents();
+  const runs = runHooks.useList({ pageSize: 10_000 });
   const [run, setRun] = useState<PostRun>();
   const pending = useMemo(() => (data.data ? pendingPostings(data.data) : undefined), [data.data]);
   const today = localToday();
@@ -88,7 +91,7 @@ export function MoneyOverview() {
           <ErrorState message="The money data could not be loaded." onRetry={() => void data.refetch()} />
         ) : !data.data || !pending ? null : (
           BOOKS.map((id) => {
-            const f = bookFigures(data.data!, pending, id, today);
+            const f = bookFigures(data.data!, pending, id, today, runs.data?.items);
             return (
               <section key={id} aria-label={`${company(id)?.name ?? id} book`} className="flex flex-col gap-2">
                 <h2 className="text-lg font-bold">{company(id)?.name ?? id}</h2>

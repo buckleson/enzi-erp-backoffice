@@ -80,3 +80,24 @@ describe("moneyItems on the seed", () => {
     expect(items.map((i) => [i.kind, i.ref, i.ownerId])).toEqual([["payment-approval", "PMT-SG-0005", "usr-sujith"]]);
   });
 });
+
+describe("unmatched settlement rows", () => {
+  const settlements = [
+    { id: "STL-000001", rows: [{ ref: "R1", status: "matched" }, { ref: "R2", status: "unmatched", reason: "No order has this ref." }] },
+    { id: "STL-000002", rows: [{ ref: "R3", status: "unmatched", reason: "Gross differs." }, { ref: "R1", status: "unmatched", reason: "Already settled." }] },
+  ];
+  it("gives one finance item per unmatched row naming the number and ref, linking to Store money", () => {
+    const items = moneyItems({ ...base, settlements } as never, TODAY).filter((i) => i.kind === "settlement-unmatched");
+    expect(items.map((i) => [i.ref, i.ownerId, i.recordHref])).toEqual([
+      ["R2", "usr-fin", "/money/store-money"],
+      ["R3", "usr-fin", "/money/store-money"],
+    ]);
+    expect(items[0]?.title).toContain("STL-000001");
+    expect(items[0]?.title).toContain("R2");
+  });
+  it("goes once the row is matched, and with no settlements there is nothing", () => {
+    const fixed = [{ id: "STL-000003", rows: [{ ref: "R2", status: "matched" }] }, ...settlements];
+    expect(moneyItems({ ...base, settlements: fixed } as never, TODAY).map((i) => i.ref)).toEqual(["R3"]);
+    expect(moneyItems({ ...base } as never, TODAY)).toEqual([]);
+  });
+});

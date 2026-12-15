@@ -336,3 +336,59 @@ describe("AC4 after close, a manual post or reversal dated in the period is refu
     expect((await journalRepo.list({ pageSize: 10_000 })).items.some((j) => j.source !== "manual" && j.source.id === "rcp-edge-late")).toBe(false);
   });
 });
+
+// S6.24 round 2 edges (AC b): "Closed by" and "Reopened" show display names, with the id as the fallback.
+describe("S6.24 names on the periods screen", () => {
+  const rowOf = async (id: string) => (await screen.findByText(id)).closest("tr")!;
+
+  it("a close and a reopen done in the app show Farah Khan and Sujith, never their ids", async () => {
+    await postNewEvents(finance);
+    await mustOk(closePeriod(NOV, finance));
+    as("usr-anil", <Periods />);
+    expect(within(await rowOf(NOV)).getByText(/^Farah Khan, /)).toBeInTheDocument();
+    expect(within(await rowOf(NOV)).queryByText(/usr-farah/)).toBeNull();
+  });
+
+  it("after a reopen the row is open: no Closed by, and the history names the founder", async () => {
+    await postNewEvents(finance);
+    await mustOk(closePeriod(NOV, finance));
+    await mustOk(reopenPeriod(NOV, "Freight credit", founder));
+    as("usr-anil", <Periods />);
+    const row = await rowOf(NOV);
+    expect(within(row).getByText(/^Sujith, .*: Freight credit$/)).toBeInTheDocument();
+    expect(within(row).queryByText(/Farah Khan, /)).toBeNull();
+    expect(within(row).queryByText(/usr-/)).toBeNull();
+  });
+
+  it("several reopens mix known names and unknown ids, each on its own line, in order", async () => {
+    const closed = (await periods()).find((p) => p.status === "closed" && p.companyId === "co-sg")!;
+    await periodRepo.update(closed.id, {
+      reopens: [
+        { by: "usr-sujith", at: "2026-10-01T04:30:00.000Z", reason: "First" },
+        { by: "usr-left-company", at: "2026-10-02T04:30:00.000Z", reason: "Second" },
+      ],
+    });
+    as("usr-anil", <Periods />);
+    const items = within(await rowOf(closed.id)).getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatch(/^Sujith, .*: First$/);
+    expect(items[1]).toMatch(/^usr-left-company, .*: Second$/);
+  });
+
+  it("an empty closedBy on a closed period shows nothing rather than a stray comma", async () => {
+    const closed = (await periods()).find((p) => p.status === "closed" && p.companyId === "co-in")!;
+    await periodRepo.update(closed.id, { closedBy: "" });
+    as("usr-anil", <Periods />);
+    const row = await rowOf(closed.id);
+    expect(within(row).queryByText(/^, /)).toBeNull();
+    expect(within(row).getByText("Closed")).toBeInTheDocument();
+  });
+
+  it("the seed's closed months name Farah Khan, the same for every role that can open the screen", async () => {
+    for (const user of ["usr-sujith", "usr-farah", "usr-anil"]) {
+      const view = as(user, <Periods />);
+      expect((await within(await rowOf("co-sg-2026-07")).findAllByText(/^Farah Khan, /)).length).toBe(1);
+      view.unmount();
+    }
+  });
+});

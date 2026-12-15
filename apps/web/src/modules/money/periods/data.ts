@@ -22,8 +22,8 @@ export async function closeCheck(periodId: string): Promise<CloseCheck> {
   const pending = pendingPostings(data);
   const exceptions = pending.exceptions.filter((e) => e.companyId !== undefined && e.date !== undefined && within(period, e.companyId, e.date));
   const drafts = (await draftRepo.list(ALL)).items.filter((d) => within(period, d.companyId, d.date)).length;
-  const unconfirmed = data.books.find((b) => b.companyId === period.companyId)?.settings.some((s) => s.status === "placeholder") ?? false;
-  // Customs transfer journals depend only on the SG transfer markup; other placeholder journals on the period's own book.
+  const unconfirmed = data.books.find((b) => b.companyId === period.companyId)?.settings.some((s) => s.key === "importIgstRecoverable" && s.status === "placeholder") ?? false;
+  // Customs transfer journals depend only on the SG transfer markup; other placeholder journals (landed-cost import IGST) on the period's own book setting.
   const markupOpen = data.books.find((b) => b.companyId === "co-sg")?.settings.some((s) => s.key === "transferMarkupPct" && s.status === "placeholder") ?? false;
   const isCustoms = (j: Journal) => j.source !== "manual" && j.source.type.startsWith("customs-transfer");
   const facts: CloseFacts = {

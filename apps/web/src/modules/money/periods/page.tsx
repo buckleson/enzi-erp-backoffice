@@ -15,7 +15,8 @@ const FY = 2026;
 
 /** Money › Periods: each book's months for the fiscal year, with who closed them and who reopened them. */
 export function Periods() {
-  const { can } = useSession();
+  const { can, users } = useSession();
+  const who = (id: string) => users.find((u) => u.id === id)?.name ?? id;
   const { company } = useMasters();
   const q = periodHooks.useList({ pageSize: 10_000 });
   if (q.isError) return <ErrorState message="The periods could not be loaded." onRetry={() => void q.refetch()} />;
@@ -49,18 +50,18 @@ export function Periods() {
                   {
                     id: "closed",
                     header: "Closed by",
-                    accessorFn: (p) => (p.status === "closed" && p.closedBy ? `${p.closedBy}, ${formatDate(p.closedAt ?? "")}` : ""),
+                    accessorFn: (p) => (p.status === "closed" && p.closedBy ? `${who(p.closedBy)}, ${formatDate(p.closedAt ?? "")}` : ""),
                   },
                   {
                     id: "history",
                     header: "Reopened",
-                    accessorFn: (p) => p.reopens.map((r) => `${r.by}, ${formatDate(r.at)}: ${r.reason}`).join("; "),
+                    accessorFn: (p) => p.reopens.map((r) => `${who(r.by)}, ${formatDate(r.at)}: ${r.reason}`).join("; "),
                     cell: ({ row: { original: p } }) =>
                       p.reopens.length === 0 ? null : (
                         <ul className="text-xs">
                           {p.reopens.map((r) => (
                             <li key={r.at}>
-                              {r.by}, {formatDate(r.at)}: {r.reason}
+                              {who(r.by)}, {formatDate(r.at)}: {r.reason}
                             </li>
                           ))}
                         </ul>

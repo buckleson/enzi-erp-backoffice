@@ -9,7 +9,7 @@ import { recordHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 
 import { useMasters } from "../../buying/masters";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, IgstDialog } from "./confirm-dialog";
 import { useIntercompany, type Balance, type Transfer } from "./data";
 
 const journalLink = (n?: string) =>
@@ -28,7 +28,7 @@ export function Intercompany() {
   const q = useIntercompany();
   if (q.isError) return <ErrorState message="The intercompany figures could not be loaded." onRetry={() => void q.refetch()} />;
   if (!q.data) return <Skeleton className="h-40 w-full" />;
-  const { transfers, balances, difference, placeholder, markup } = q.data;
+  const { transfers, balances, difference, placeholder, markup, igstPlaceholder, igst } = q.data;
   const name = (id: string) => company(id)?.name ?? id;
 
   return (
@@ -37,7 +37,14 @@ export function Intercompany() {
         eyebrow="Money"
         title="Intercompany"
         subtitle="Goods change owner from Singapore to India at customs. Singapore pays the suppliers, so India owes it."
-        actions={can("adviser.confirm") && placeholder && <ConfirmDialog markup={markup} />}
+        actions={
+          can("adviser.confirm") && (
+            <>
+              {placeholder && <ConfirmDialog markup={markup} />}
+              {igstPlaceholder && <IgstDialog current={igst} />}
+            </>
+          )
+        }
       />
       <div className="mt-6 flex flex-col gap-6">
         <section aria-label="Customs transfers" className="flex flex-col gap-2">

@@ -25,6 +25,7 @@ import { techPackHooks } from "@/src/modules/making/tech-packs/data";
 import { productionOrderHooks } from "@/src/modules/making/production-orders/data";
 import { inspectionHooks } from "@/src/modules/making/inspections/data";
 import { runHooks, toPayableInvoice } from "@/src/modules/money/payment-runs/data";
+import { settlementHooks } from "@/src/modules/money/store-money/data";
 import { pendingPostings, usePostingData } from "@/src/modules/money/posting";
 import { skuLabel } from "@/src/modules/stock/styles/data";
 import { useSession } from "@/src/data/session";
@@ -58,12 +59,13 @@ export function useAttention(): { loading: boolean; all: Attention[]; mine: Atte
   const productionOrders = productionOrderHooks.useList(ALL_ROWS);
   const inspections = inspectionHooks.useList(ALL_ROWS);
   const runs = runHooks.useList(ALL_ROWS);
+  const settlements = settlementHooks.useList(ALL_ROWS);
   const posting = usePostingData();
   const contractItems = useContractAttention();
   const m = useMasters();
   const warehouse = m.locations.find((l) => l.kind === "warehouse" && (l.bins?.length ?? 0) > 0);
 
-  const loading = [pos, rfqs, samples, requisitions, returns, invoices, counts, transfers, movements, styles, receipts, orders, shipments, reviews, customers, sessions, arrivals, pickShorts, techPacks, productionOrders, inspections, runs, posting].some((q) => q.isPending) || m.loading;
+  const loading = [pos, rfqs, samples, requisitions, returns, invoices, counts, transfers, movements, styles, receipts, orders, shipments, reviews, customers, sessions, arrivals, pickShorts, techPacks, productionOrders, inspections, runs, settlements, posting].some((q) => q.isPending) || m.loading;
   const all = useMemo(
     () =>
       buildAttention(
@@ -105,6 +107,7 @@ export function useAttention(): { loading: boolean; all: Attention[]; mine: Atte
           }),
           postingExceptions: posting.data ? pendingPostings(posting.data).exceptions : [],
           suppliers: m.suppliers,
+          settlements: settlements.data?.items ?? [],
           contractItems,
           users,
           supplierName: (id) => m.supplier(id)?.name ?? "the supplier",
@@ -117,7 +120,7 @@ export function useAttention(): { loading: boolean; all: Attention[]; mine: Atte
       ),
     // m is rebuilt each render; its lists change identity only when data does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pos.data, rfqs.data, samples.data, requisitions.data, returns.data, invoices.data, counts.data, transfers.data, movements.data, styles.data, levels.data, receipts.data, orders.data, shipments.data, reviews.data, customers.data, sessions.data, arrivals.data, pickShorts.data, techPacks.data, productionOrders.data, inspections.data, runs.data, posting.data, contractItems, users, user, m.suppliers, m.materials, m.locations],
+    [pos.data, rfqs.data, samples.data, requisitions.data, returns.data, invoices.data, counts.data, transfers.data, movements.data, styles.data, levels.data, receipts.data, orders.data, shipments.data, reviews.data, customers.data, sessions.data, arrivals.data, pickShorts.data, techPacks.data, productionOrders.data, inspections.data, runs.data, settlements.data, posting.data, contractItems, users, user, m.suppliers, m.materials, m.locations],
   );
   const mine = useMemo(() => itemsFor(all, user), [all, user]);
   return { loading, all, mine, user, users };

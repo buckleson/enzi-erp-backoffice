@@ -254,3 +254,71 @@ describe("the seed (AC5)", () => {
     expect(of(d, "bank-unverified").map((i) => [i.recordId, i.ownerId])).toEqual([["sup-metro", "usr-sujith"]]);
   });
 });
+
+// S6.24 round 2 edges (AC c): each unmatched settlement row is one finance item linking to Store money, gone once its ref is matched.
+describe("settlement-unmatched (S6.24)", () => {
+  type Row = { ref: string; status: "matched" | "unmatched"; reason?: string };
+  const stl = (id: string, rows: Row[]) => ({ id, rows });
+  const um = (ref: string, reason?: string): Row => ({ ref, status: "unmatched", ...(reason ? { reason } : {}) });
+  const ok = (ref: string): Row => ({ ref, status: "matched" });
+
+  it("undefined, no settlements, a settlement with no rows, or only matched rows: nothing", () => {
+    expect(of(data({}), "settlement-unmatched")).toEqual([]);
+    expect(of(data({ settlements: [] }), "settlement-unmatched")).toEqual([]);
+    expect(of(data({ settlements: [stl("S1", [])] }), "settlement-unmatched")).toEqual([]);
+    expect(of(data({ settlements: [stl("S1", [ok("A"), ok("B")])] }), "settlement-unmatched")).toEqual([]);
+  });
+
+  it("one unmatched row: a warning for the first active finance user, due today, linking to Store money", () => {
+    const [i, ...rest] = of(data({ settlements: [stl("STL-000009", [ok("A"), um("X-1", "No order or till session has this ref.")])] }), "settlement-unmatched");
+    expect(rest).toEqual([]);
+    expect(i).toMatchObject({ ownerId: fin.id, recordHref: "/money/store-money", severity: "warning", dueAt: TODAY, ref: "X-1", detail: "No order or till session has this ref." });
+    expect(i!.title).toContain("STL-000009");
+    expect(i!.actions).toEqual([expect.objectContaining({ href: "/money/store-money" })]);
+    expect(i!.body).toContain("No order or till session has this ref.");
+  });
+
+  it("no reason: the detail says Unmatched and the body ends cleanly", () => {
+    const [i] = of(data({ settlements: [stl("S1", [um("X")])] }), "settlement-unmatched");
+    expect(i!.detail).toBe("Unmatched");
+    expect(i!.body).toMatch(/matches it\.$/);
+    expect(i!.body).not.toMatch(/undefined/);
+  });
+
+  it("one item per unmatched row across settlements, with unique ids", () => {
+    const items = of(data({ settlements: [stl("S1", [um("A"), um("B")]), stl("S2", [um("C")])] }), "settlement-unmatched");
+    expect(items.map((i) => i.ref)).toEqual(["A", "B", "C"]);
+    expect(new Set(items.map((i) => i.id)).size).toBe(3);
+  });
+
+  it("the same unknown ref unmatched in two files is two items with different ids", () => {
+    const items = of(data({ settlements: [stl("S1", [um("A")]), stl("S2", [um("A")])] }), "settlement-unmatched");
+    expect(items).toHaveLength(2);
+    expect(items[0]!.id).not.toBe(items[1]!.id);
+  });
+
+  it("the same ref unmatched twice in one file is still one item per row, with unique ids", () => {
+    const items = of(data({ settlements: [stl("S1", [um("A", "first"), um("A", "This ref appears more than once in the file.")])] }), "settlement-unmatched");
+    expect(items).toHaveLength(2);
+    expect(new Set(items.map((i) => i.id)).size).toBe(2);
+  });
+
+  it("gone once the ref is matched in any settlement, earlier or later; refs match exactly (case and spaces count)", () => {
+    expect(of(data({ settlements: [stl("S1", [um("A")]), stl("S2", [ok("A")])] }), "settlement-unmatched")).toEqual([]);
+    expect(of(data({ settlements: [stl("S1", [ok("A")]), stl("S2", [um("A")])] }), "settlement-unmatched")).toEqual([]);
+    expect(of(data({ settlements: [stl("S1", [um("A"), ok("a"), ok(" A")])] }), "settlement-unmatched").map((i) => i.ref)).toEqual(["A"]);
+  });
+
+  it("owner: an inactive first finance user is skipped; no finance falls to the founder; nobody gives an empty owner", () => {
+    const s = [stl("S1", [um("A")])];
+    expect(of(data({ users: [founder, off(fin), fin2], settlements: s }), "settlement-unmatched")[0]!.ownerId).toBe(fin2.id);
+    expect(of(data({ users: [founder, designer], settlements: s }), "settlement-unmatched")[0]!.ownerId).toBe(founder.id);
+    expect(of(data({ users: [designer], settlements: s }), "settlement-unmatched")[0]!.ownerId).toBe("");
+  });
+
+  it("finance gets it in their own list; a designer does not", () => {
+    const all = moneyItems(data({ users: [founder, fin, designer], settlements: [stl("S1", [um("A")])] }), TODAY);
+    expect(itemsFor(all, fin).map((i) => i.kind)).toContain("settlement-unmatched");
+    expect(itemsFor(all, designer).map((i) => i.kind)).not.toContain("settlement-unmatched");
+  });
+});

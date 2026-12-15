@@ -8,7 +8,7 @@ import type { Ctx } from "@enzi/domain/procurement/requisition";
 import { bookRepo, journalRepo } from "../data";
 import { closeCheck } from "../periods/data";
 import { loadPostingData, pendingPostings, postNewEvents } from "../posting";
-import { confirmMarkup } from "./data";
+import { confirmIgst, confirmMarkup } from "./data";
 import { Intercompany } from "./page";
 
 const AT = "2026-12-14T10:00:00.000Z";
@@ -93,5 +93,37 @@ describe("intercompany screen", () => {
     expect(keys).toContain("co-in customs-transfer-in:cus-000001:mat-twl-sage");
     const sg = p.drafts.find((d) => d.source.key === "customs-transfer:cus-000001:mat-twl-sage")!;
     expect(sg.lines.find((l) => l.account === "5010")!.debit).toBeGreaterThan(0);
+  });
+});
+
+describe("import IGST confirmation", () => {
+  it("confirms yes/no per book, all or nothing, no future date", async () => {
+    expect(await confirmIgst({ "co-sg": true, "co-in": false }, "Sathguru", "2999-01-01", finance)).toMatchObject({ ok: false, error: expect.stringMatching(/future/) });
+    expect(await confirmIgst({ "co-sg": true, "co-in": false }, "  ", "2026-12-14", finance)).toMatchObject({ ok: false });
+    expect(await confirmIgst({ "co-sg": true, "co-in": false }, "Sathguru", "2026-12-14", buyer)).toMatchObject({ ok: false });
+    const books = async () => (await bookRepo.list({ pageSize: 10 })).items;
+    const igst = async (id: string) => (await books()).find((b) => b.companyId === id)!.settings.find((s) => s.key === "importIgstRecoverable");
+    expect((await igst("co-sg"))?.status).toBe("placeholder");
+    expect(await confirmIgst({ "co-sg": true, "co-in": false }, "Sathguru", "2026-12-14", finance)).toEqual({ ok: true });
+    expect(await igst("co-sg")).toMatchObject({ status: "confirmed", value: true });
+    expect(await igst("co-in")).toMatchObject({ status: "confirmed", value: false });
+  });
+
+  it("the dialog is offered to finance and goes once confirmed", async () => {
+    as("usr-farah");
+    expect(await screen.findByRole("button", { name: "Confirm import IGST" })).toBeInTheDocument();
+    await confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", finance);
+    await (await import("@testing-library/react")).cleanup();
+    as("usr-farah");
+    await screen.findByRole("table", { name: "Customs transfers" });
+    expect(screen.queryByRole("button", { name: "Confirm import IGST" })).not.toBeInTheDocument();
+  });
+
+  it("the period no longer blocks on non-customs placeholders once import IGST is confirmed", async () => {
+    await confirmMarkup(10, "Sathguru", "2026-12-14", finance);
+    const igstOpen = (await loadPostingData()).books.find((b) => b.companyId === "co-in")!.settings.find((s) => s.key === "importIgstRecoverable");
+    expect(igstOpen?.status).toBe("placeholder");
+    await confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", finance);
+    expect((await closeCheck("co-in-2026-09")).blockers.join(" ")).not.toMatch(/adviser has not confirmed/);
   });
 });

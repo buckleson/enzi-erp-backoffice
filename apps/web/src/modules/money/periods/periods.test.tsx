@@ -103,3 +103,17 @@ describe("periods data layer", () => {
     expect(!r.ok && r.refusals[0]?.error).toMatch(/co-sg-2026-07 is closed/);
   });
 });
+
+describe("periods screen names", () => {
+  it("shows the display name of who closed and reopened, and the id when the user is unknown", async () => {
+    const all = (await periodRepo.list({ pageSize: 100 })).items;
+    const closed = all.filter((p) => p.status === "closed");
+    await periodRepo.update(closed[0]!.id, { closedBy: "usr-farah" });
+    await periodRepo.update(closed[1]!.id, { closedBy: "usr-ghost" });
+    await periodRepo.update(closed[2]!.id, { reopens: [{ by: "usr-farah", at: AT, reason: "Late bill" }] });
+    as("usr-sujith", <Periods />);
+    expect((await screen.findAllByText(/^Farah Khan, /)).length).toBeGreaterThan(1);
+    expect(screen.getByText(/^usr-ghost, /)).toBeInTheDocument();
+    expect(screen.queryByText(/^usr-farah, /)).toBeNull();
+  });
+});

@@ -57,3 +57,27 @@ describe("Money attention kinds in the What filter (AC 4)", () => {
     for (const [kind] of NEW) expect(opts, kind).not.toContain(kind);
   });
 });
+
+// S6.24 round 2: unmatched settlement rows are a fifth Money kind; the seeded STL-000001 row DEMO-PAY-999001 is finance's.
+describe("settlement-unmatched on Needs attention (S6.24)", () => {
+  it("is a kind labelled 'Settlements to match', right after 'Bank details to verify'", async () => {
+    expect(ATTENTION_KINDS).toContain("settlement-unmatched");
+    const opts = await kindOptions();
+    expect(opts[opts.indexOf("Bank details to verify") + 1]).toBe("Settlements to match");
+    expect(opts).not.toContain("settlement-unmatched");
+  });
+
+  it("finance sees the seeded unmatched row as one item opening Store money; a designer does not", async () => {
+    const { SESSION_KEY } = await import("@/src/data/session");
+    localStorage.setItem(SESSION_KEY, "usr-farah");
+    const view = render(<NeedsAttention />, { wrapper: AppProviders });
+    const links = await screen.findAllByRole("link", { name: /Settlement STL-000001 row DEMO-PAY-999001 did not match/ }, { timeout: 15_000 });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "/money/store-money");
+    view.unmount();
+    localStorage.setItem(SESSION_KEY, "usr-kabir");
+    render(<NeedsAttention />, { wrapper: AppProviders });
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("link", { name: /DEMO-PAY-999001/ })).toBeNull();
+  }, 30_000);
+});

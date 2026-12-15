@@ -17,7 +17,7 @@ import { ledgerRepo } from "../../stock/ledger/data";
 import { bookRepo, journalRepo, periodRepo, postJournals } from "../data";
 import { closeCheck, closePeriod } from "../periods/data";
 import { loadPostingData, pendingPostings, postDrafts, postNewEvents, type PostingData } from "../posting";
-import { confirmMarkup, loadIntercompany } from "./data";
+import { confirmIgst, confirmMarkup, loadIntercompany } from "./data";
 import { Intercompany } from "./page";
 
 // S6.19 edge cases. Seams: loadPostingData as seen by the screen (empty state, odd pairs, rates) and confirmSetting (one book refusing).
@@ -451,5 +451,172 @@ describe("AC2/AC3 posting and the period close blocker", () => {
   it("a confirmation does not touch November: the December customs journals never block November", async () => {
     await postNewEvents(finance);
     expect((await closeCheck(SG_NOV)).blockers.join(" ")).not.toMatch(ADVISER);
+  });
+});
+
+// S6.24 round 2 edges (AC d): "Confirm import IGST" per book, and the period close rule that follows it.
+describe("S6.24 confirmIgst: yes/no per book, all or nothing, note, date, roles", () => {
+  const igstOf = async (companyId: string) => (await book(companyId)).settings.find((s) => s.key === "importIgstRecoverable")!;
+  const unchanged = async () => {
+    for (const id of ["co-sg", "co-in"]) expect(await igstOf(id)).toMatchObject({ value: true, status: "placeholder" });
+  };
+
+  it.each([
+    [true, false],
+    [false, true],
+    [false, false],
+  ])("records Singapore %s and India %s separately, with note, date and who", async (sg, inn) => {
+    expect(await confirmIgst({ "co-sg": sg, "co-in": inn }, "  Sathguru  ", "2026-12-14", founder)).toEqual({ ok: true });
+    expect(await igstOf("co-sg")).toEqual({ key: "importIgstRecoverable", value: sg, status: "confirmed", confirmedBy: "Sujith", confirmedOn: "2026-12-14", note: "Sathguru" });
+    expect(await igstOf("co-in")).toMatchObject({ value: inn, status: "confirmed" });
+  });
+
+  it("today is accepted; tomorrow is refused and nothing changes", async () => {
+    expect(await confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-15", finance)).toEqual({ ok: false, error: "The confirmation date cannot be in the future." });
+    await unchanged();
+    expect(await confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", finance)).toEqual({ ok: true });
+  });
+
+  it.each(["", "   ", "\n\t"])("refuses note %j and writes nothing", async (note) => {
+    expect(await confirmIgst({ "co-sg": true, "co-in": false }, note, "2026-12-14", finance)).toEqual({ ok: false, error: "Say what the adviser confirmed." });
+    await unchanged();
+  });
+
+  it.each(["2026-02-30", "14/12/2026", ""])("refuses date %j", async (on) => {
+    expect(await confirmIgst({ "co-sg": true, "co-in": false }, "Sathguru", on, finance)).toEqual({ ok: false, error: "Give the confirmation date as YYYY-MM-DD." });
+    await unchanged();
+  });
+
+  it("a value that is not yes or no for one book refuses both", async () => {
+    expect(await confirmIgst({ "co-sg": true, "co-in": "yes" } as never, "Sathguru", "2026-12-14", finance)).toEqual({ ok: false, error: "Import IGST recoverable is yes or no." });
+    await unchanged();
+  });
+
+  it.each([auditor, designer])("refuses $user.role and writes nothing", async (ctx) => {
+    const update = vi.spyOn(bookRepo, "update");
+    try {
+      expect(await confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", ctx)).toEqual({ ok: false, error: "Only finance or the founder can confirm a setting." });
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      update.mockRestore();
+    }
+    await unchanged();
+  });
+
+  it.each(["co-sg", "co-in"])("one book refusing (%s) changes neither book", async (companyId) => {
+    h.failFor = companyId;
+    const update = vi.spyOn(bookRepo, "update");
+    try {
+      expect(await confirmIgst({ "co-sg": true, "co-in": false }, "Sathguru", "2026-12-14", finance)).toEqual({ ok: false, error: `Edge refusal for ${companyId}.` });
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      update.mockRestore();
+    }
+    await unchanged();
+  });
+
+  it("touches only importIgstRecoverable: the markup stays a placeholder; the co-x book is untouched", async () => {
+    const coX = await book("co-x");
+    await mustOk(confirmIgst({ "co-sg": true, "co-in": false }, "Sathguru", "2026-12-14", finance));
+    for (const id of ["co-sg", "co-in"]) expect(await markupOf(id)).toMatchObject({ status: "placeholder" });
+    expect((await book("co-x")).settings).toEqual(coX.settings);
+  });
+});
+
+describe("S6.24 Confirm import IGST on the screen", () => {
+  it.each([
+    ["usr-farah", 1],
+    ["usr-sujith", 1],
+    ["usr-anil", 0],
+    ["usr-kabir", 0],
+  ])("%s sees %i Confirm import IGST button(s)", async (userId, n) => {
+    as(userId);
+    await screen.findByRole("table", { name: "Customs transfers" });
+    expect(screen.queryAllByRole("button", { name: "Confirm import IGST" })).toHaveLength(n);
+  });
+
+  it("the two buttons are independent: confirming the markup keeps IGST's, confirming IGST keeps the markup's", async () => {
+    await mustOk(confirmMarkup(10, "Sathguru", "2026-12-14", finance));
+    let view = as("usr-farah");
+    await screen.findByRole("table", { name: "Customs transfers" });
+    expect(screen.getByRole("button", { name: "Confirm import IGST" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm with adviser" })).toBeNull();
+    view.unmount();
+    localStorage.clear();
+    await mustOk(confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", finance));
+    view = as("usr-farah");
+    await screen.findByRole("table", { name: "Customs transfers" });
+    expect(screen.queryByRole("button", { name: "Confirm import IGST" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Confirm with adviser" })).toBeInTheDocument();
+  });
+
+  it("the dialog prefills each book's current answer, refuses a blank note and a future date, then confirms and the button goes", async () => {
+    as("usr-farah");
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm import IGST" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("combobox", { name: "Singapore book: recoverable" })).toHaveTextContent("Yes");
+    expect(within(dialog).getByRole("combobox", { name: "India book: recoverable" })).toHaveTextContent("Yes");
+    expect(within(dialog).getByLabelText("Confirmed on")).toHaveValue("2026-12-14");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Say what the adviser confirmed.");
+    fireEvent.change(within(dialog).getByLabelText("Note (who confirmed)"), { target: { value: "Sathguru" } });
+    fireEvent.change(within(dialog).getByLabelText("Confirmed on"), { target: { value: "2026-12-15" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveTextContent("The confirmation date cannot be in the future."));
+    expect((await book("co-in")).settings.find((s) => s.key === "importIgstRecoverable")?.status).toBe("placeholder");
+    fireEvent.change(within(dialog).getByLabelText("Confirmed on"), { target: { value: "2026-12-14" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Confirm import IGST" })).toBeNull());
+    for (const id of ["co-sg", "co-in"]) expect((await book(id)).settings.find((s) => s.key === "importIgstRecoverable")).toMatchObject({ status: "confirmed", value: true, note: "Sathguru" });
+  });
+});
+
+describe("S6.24 period close: non-customs placeholders follow the book's IGST, customs follow the markup", () => {
+  const placeholderManual = (companyId: string) =>
+    postJournals(
+      [{ companyId, date: "2026-12-02", source: "manual", memo: "Edge IGST", placeholder: true, by: "usr-farah", at: AT, lines: [{ account: "1100", debit: 100, credit: 0 }, { account: "3000", debit: 0, credit: 100 }] }],
+      finance,
+    );
+  const blockers = async (id: string) => (await closeCheck(id)).blockers.join(" ");
+
+  it("IN December with a customs journal and an IGST placeholder: 2 → IGST confirmed → 1 (customs) → markup confirmed → none", async () => {
+    await postCustoms("co-in");
+    expect((await placeholderManual("co-in")).ok).toBe(true);
+    expect(await blockers(IN_DEC)).toMatch(/2 journals use a setting the adviser has not confirmed/);
+    await mustOk(confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", finance));
+    expect(await blockers(IN_DEC)).toMatch(/1 journal uses a setting the adviser has not confirmed/);
+    await mustOk(confirmMarkup(10, "Sathguru", "2026-12-14", finance));
+    expect(await blockers(IN_DEC)).not.toMatch(ADVISER);
+  });
+
+  it("the other order: markup first leaves the IGST placeholder blocking until IGST is confirmed", async () => {
+    await postCustoms("co-in");
+    expect((await placeholderManual("co-in")).ok).toBe(true);
+    await mustOk(confirmMarkup(10, "Sathguru", "2026-12-14", finance));
+    expect(await blockers(IN_DEC)).toMatch(/1 journal uses a setting the adviser has not confirmed/);
+    await mustOk(confirmIgst({ "co-sg": false, "co-in": false }, "Sathguru", "2026-12-14", finance));
+    expect(await blockers(IN_DEC)).not.toMatch(ADVISER);
+  });
+
+  it("answering No still counts as confirmed", async () => {
+    expect((await placeholderManual("co-sg")).ok).toBe(true);
+    expect(await blockers(SG_DEC)).toMatch(ADVISER);
+    await mustOk(confirmIgst({ "co-sg": false, "co-in": true }, "Sathguru", "2026-12-14", finance));
+    expect(await blockers(SG_DEC)).not.toMatch(ADVISER);
+  });
+
+  it("each period reads its own book: only Singapore's IGST confirmed clears Singapore, India still blocks", async () => {
+    expect((await placeholderManual("co-sg")).ok).toBe(true);
+    expect((await placeholderManual("co-in")).ok).toBe(true);
+    const sg = await book("co-sg");
+    await bookRepo.update(sg.id, { settings: sg.settings.map((s) => (s.key === "importIgstRecoverable" ? { ...s, status: "confirmed" as const } : s)) });
+    expect(await blockers(SG_DEC)).not.toMatch(ADVISER);
+    expect(await blockers(IN_DEC)).toMatch(/1 journal uses a setting the adviser has not confirmed/);
+  });
+
+  it("an IGST confirmation alone does not clear a customs journal in Singapore", async () => {
+    await postCustoms("co-sg");
+    await mustOk(confirmIgst({ "co-sg": true, "co-in": true }, "Sathguru", "2026-12-14", finance));
+    expect(await blockers(SG_DEC)).toMatch(/1 journal uses a setting the adviser has not confirmed/);
   });
 });

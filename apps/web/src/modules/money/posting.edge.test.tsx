@@ -381,3 +381,71 @@ describe("Exceptions table", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 });
+
+describe("S6.24 runs awaiting approval", () => {
+  it("counts only draft runs of that book", async () => {
+    const data = await loadPostingData();
+    const p = pendingPostings(data);
+    const runs = [
+      { companyId: "co-sg", status: "draft" },
+      { companyId: "co-sg", status: "approved" },
+      { companyId: "co-in", status: "draft" },
+      { companyId: "co-sg", status: "draft" },
+    ] as const;
+    expect(bookFigures(data, p, "co-sg", "2026-12-14", runs).runsAwaitingApproval).toBe(2);
+    expect(bookFigures(data, p, "co-in", "2026-12-14", runs).runsAwaitingApproval).toBe(1);
+  });
+});
+
+// S6.24 round 2 edges (AC a): "Runs awaiting approval" is the count of draft runs of each book.
+describe("S6.24 runs awaiting approval edges", () => {
+  const figures = async (runs?: readonly { companyId: string; status: string }[]) => {
+    const data = await loadPostingData();
+    const p = pendingPostings(data);
+    return (id: string) => bookFigures(data, p, id, "2026-12-15", runs as never).runsAwaitingApproval;
+  };
+
+  it("no runs given, or an empty list, is 0 for both books", async () => {
+    const none = await figures();
+    const empty = await figures([]);
+    for (const id of BOOKS) {
+      expect(none(id)).toBe(0);
+      expect(empty(id)).toBe(0);
+    }
+  });
+
+  it.each(["approved", "file-generated", "paid", "cancelled"])("a %s run is not awaiting approval", async (status) => {
+    const f = await figures([{ companyId: "co-sg", status }]);
+    expect(f("co-sg")).toBe(0);
+  });
+
+  it("a run of another company (co-x) counts for neither book", async () => {
+    const f = await figures([{ companyId: "co-x", status: "draft" }]);
+    for (const id of BOOKS) expect(f(id)).toBe(0);
+  });
+
+  it("the screen: the seed's paid runs show 0; a run made by finance shows 1 in Singapore; once approved it is 0 again", async () => {
+    const { approveRunNow, createRun } = await import("./payment-runs/data");
+    const show = async () => {
+      localStorage.setItem(SESSION_KEY, "usr-farah");
+      const view = render(
+        <AppProviders>
+          <MoneyOverview />
+        </AppProviders>,
+      );
+      const sg = await screen.findByRole("region", { name: "ENZI Singapore book" });
+      const india = screen.getByRole("region", { name: "ENZI India book" });
+      const count = (r: HTMLElement) => within(r).getByText("Runs awaiting approval").parentElement!.textContent;
+      const out = [count(sg), count(india)];
+      view.unmount();
+      return out;
+    };
+    expect(await show()).toEqual(["Runs awaiting approval0", "Runs awaiting approval0"]);
+    const made = await createRun({ companyId: "co-sg", currency: "INR", payDate: "2026-12-15", items: [{ supplierId: "sup-packcraft", invoiceIds: ["inv-000004"], creditNoteIds: [] }] }, finance);
+    expect(made.ok).toBe(true);
+    expect(await show()).toEqual(["Runs awaiting approval1", "Runs awaiting approval0"]);
+    const founder: Ctx = { user: { id: "usr-sujith", name: "Sujith", role: "founder" }, at: "2026-12-14T10:00:00.000Z" };
+    expect(await approveRunNow(made.ok ? made.id : "", founder)).toEqual({ ok: true });
+    expect(await show()).toEqual(["Runs awaiting approval0", "Runs awaiting approval0"]);
+  }, 60_000);
+});

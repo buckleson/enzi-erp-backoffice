@@ -37,7 +37,7 @@ const storeKey = (name: string) => `enzi:v${name === "purchase-orders" ? 2 : 1}:
 
 /** Empty every store that feeds attention (buying, stock counts and transfers, the ledger and stock levels behind stock-outs, and the selling orders, shipments, reviews and till sessions, and the warehouse arrivals and pick shorts, and the Making tech packs, production orders and inspections; the putaway seed lives in stock-movements), so the screens see no records at all. */
 const emptyBook = () => {
-  for (const name of ["purchase-orders", "quote-requests", "samples", "requisitions", "contracts", "receipts", "supplier-invoices", "returns", "stock-counts", "transfers", "stock-movements", "stock-levels", "sales-orders", "shipments", "reviews", "till-sessions", "arrivals", "pick-shorts", "tech-packs", "production-orders", "inspections"]) localStorage.setItem(storeKey(name), "[]");
+  for (const name of ["purchase-orders", "quote-requests", "samples", "requisitions", "contracts", "receipts", "supplier-invoices", "returns", "stock-counts", "transfers", "stock-movements", "stock-levels", "sales-orders", "shipments", "reviews", "till-sessions", "arrivals", "pick-shorts", "tech-packs", "production-orders", "inspections", "money-settlements"]) localStorage.setItem(storeKey(name), "[]");
 };
 
 /** 0 overdue, 1 today, 2 weekday this week, 3 a later date. */
@@ -111,7 +111,7 @@ describe("NeedsAttention edges", () => {
   it("with no data says nothing needs anyone and does not crash", async () => {
     emptyBook();
     // Money items (S6.23) come from payment runs and supplier bank changes too: no suppliers, no runs, nothing to post.
-    for (const name of ["suppliers", "money-payment-runs"]) localStorage.setItem(storeKey(name), "[]");
+    for (const name of ["suppliers", "money-payment-runs", "money-settlements"]) localStorage.setItem(storeKey(name), "[]");
     render(<NeedsAttention />, { wrapper: AppProviders });
     expect(await screen.findByRole("heading", { level: 1, name: "Nothing needs anyone right now" })).toBeInTheDocument();
     expect(screen.getByText("Nothing matches those filters.")).toBeInTheDocument();
