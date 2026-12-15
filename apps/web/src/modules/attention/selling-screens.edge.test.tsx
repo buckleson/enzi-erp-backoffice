@@ -58,9 +58,14 @@ describe("the Today badge per user on the seed (10 Dec 2026)", () => {
   it("Neha (support) has exactly the 4 failed deliveries and 2 negative reviews", async () => {
     expect(await badgeFor("usr-neha", "Neha")).toBe(6);
   });
-  it("Farah (finance) with the buying stores emptied has exactly the one till difference", async () => {
+  it("Farah (finance) with the buying stores emptied has exactly the one till difference and its posting exception", async () => {
     empty(BUYING_STORES);
-    expect(await badgeFor("usr-farah", "Farah")).toBe(1);
+    // The short till (ses-seed-13) also cannot post: cash is below the float (S6.23 posting-exception, finance's).
+    expect(await badgeFor("usr-farah", "Farah")).toBe(2);
+  });
+  it("Farah with the till sessions emptied too has nothing: both items come from the short till", async () => {
+    empty([...BUYING_STORES, "till-sessions"]);
+    expect(await badgeFor("usr-farah", "Farah")).toBe(0);
   });
   it("Rajesh (warehouse) gets the 19 late shipments", async () => {
     expect(await sellingShare("usr-rajesh", "Rajesh")).toBe(19);
@@ -68,10 +73,11 @@ describe("the Today badge per user on the seed (10 Dec 2026)", () => {
   it("Priya (store) gets none of the selling items", async () => {
     expect(await sellingShare("usr-priya", "Priya")).toBe(0);
   });
-  it("the founder and the auditor see all 26 selling items", async () => {
-    expect(await sellingShare("usr-sujith", "Sujith")).toBe(26);
+  it("the founder and the auditor see all 26 selling items, plus the till close that cannot post", async () => {
+    // 26 selling kinds + 1 posting-exception (S6.23) that exists only because of the short till in the selling stores.
+    expect(await sellingShare("usr-sujith", "Sujith")).toBe(27);
     localStorage.clear();
-    expect(await sellingShare("usr-anil", "Anil")).toBe(26);
+    expect(await sellingShare("usr-anil", "Anil")).toBe(27);
   });
 });
 

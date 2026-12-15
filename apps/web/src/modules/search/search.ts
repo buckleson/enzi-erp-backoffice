@@ -41,6 +41,9 @@ export interface SearchData {
   techPacks?: TechPack[];
   productionOrders?: ProductionOrder[];
   inspections?: Inspection[];
+  journals?: { id: string; number: string; date: string; memo?: string }[];
+  paymentRuns?: { id: string; number: string; payDate: string; status: string }[];
+  landedCosts?: { id: string; number: string; status: string }[];
 }
 
 export interface SearchResult {
@@ -69,7 +72,8 @@ export function searchAll(d: SearchData, query: string, user: { role: UserRole; 
   const selling = canSee(user, "selling");
   const warehouse = canSee(user, "warehouse");
   const making = canSee(user, "making");
-  if (!buying && !stock && !selling && !warehouse && !making) return [];
+  const money = canSee(user, "money");
+  if (!buying && !stock && !selling && !warehouse && !making && !money) return [];
   const supplier = (id: string) => d.suppliers.find((s) => s.id === id)?.name ?? "";
   const material = (id: string) => materialText(d.materials.find((m) => m.id === id));
 
@@ -171,6 +175,11 @@ export function searchAll(d: SearchData, query: string, user: { role: UserRole; 
       .map((o) => ({ id: `prd-${o.id}`, group: "Production orders", label: o.number, sub: `${style(o.styleId)?.name ?? ""} · ${sentence(o.status)}`, href: recordHref("production-orders", o.id) })),
     byNumber(d.inspections).map((i) => ({ id: `ins-${i.id}`, group: "Inspections", label: i.number, sub: `${sentence(i.kind)} · ${placeName(i.locationId)}`, href: recordHref("inspections", i.id) })),
   ];
-  const groups = [...(buying ? buyingGroups : []), ...(stock ? stockGroups : []), ...(selling ? sellingGroups : []), ...(warehouse ? warehouseGroups : []), ...(making ? makingGroups : [])];
+  const moneyGroups: SearchResult[][] = [
+    byNumber(d.journals).map((j) => ({ id: `je-${j.id}`, group: "Journals", label: j.number, sub: [j.date, j.memo].filter(Boolean).join(" · "), href: recordHref("journals", j.id) })),
+    byNumber(d.paymentRuns).map((r) => ({ id: `pmt-${r.id}`, group: "Payment runs", label: r.number, sub: `${r.payDate} · ${sentence(r.status)}`, href: recordHref("payment-runs", r.id) })),
+    byNumber(d.landedCosts).map((c) => ({ id: `lc-${c.id}`, group: "Landed costs", label: c.number, sub: sentence(c.status), href: recordHref("landed-costs", c.id) })),
+  ];
+  const groups = [...(buying ? buyingGroups : []), ...(stock ? stockGroups : []), ...(selling ? sellingGroups : []), ...(warehouse ? warehouseGroups : []), ...(making ? makingGroups : []), ...(money ? moneyGroups : [])];
   return groups.flatMap((g) => g.slice(0, PER_GROUP));
 }

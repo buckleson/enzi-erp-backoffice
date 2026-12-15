@@ -29,6 +29,9 @@ import { inspectionHooks } from "@/src/modules/making/inspections/data";
 import { productionOrderHooks } from "@/src/modules/making/production-orders/data";
 import { techPackHooks } from "@/src/modules/making/tech-packs/data";
 
+import { journalHooks } from "@/src/modules/money/data";
+import { landedCostHooks } from "@/src/modules/money/landed-costs/data";
+import { runHooks } from "@/src/modules/money/payment-runs/data";
 import { searchAll } from "./search";
 
 const DEBOUNCE_MS = 200;
@@ -65,6 +68,9 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
   const techPacks = techPackHooks.useList(ALL_STYLES);
   const productionOrders = productionOrderHooks.useList(ALL_STYLES);
   const inspections = inspectionHooks.useList(ALL_STYLES);
+  const journals = journalHooks.useList(ALL_STYLES);
+  const paymentRuns = runHooks.useList(ALL_ROWS);
+  const landedCosts = landedCostHooks.useList(ALL_ROWS);
   const m = useMasters();
 
   useEffect(() => {
@@ -103,6 +109,9 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
     techPacks: techPacks.data?.items ?? [],
     productionOrders: productionOrders.data?.items ?? [],
     inspections: inspections.data?.items ?? [],
+    journals: journals.data?.items ?? [],
+    paymentRuns: paymentRuns.data?.items ?? [],
+    landedCosts: landedCosts.data?.items ?? [],
   };
   const results = searchAll(searchData, query, user ?? null);
   const showing = open && text.trim() !== "";

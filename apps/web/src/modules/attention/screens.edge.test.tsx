@@ -110,6 +110,8 @@ describe("NeedsAttention edges", () => {
 
   it("with no data says nothing needs anyone and does not crash", async () => {
     emptyBook();
+    // Money items (S6.23) come from payment runs and supplier bank changes too: no suppliers, no runs, nothing to post.
+    for (const name of ["suppliers", "money-payment-runs"]) localStorage.setItem(storeKey(name), "[]");
     render(<NeedsAttention />, { wrapper: AppProviders });
     expect(await screen.findByRole("heading", { level: 1, name: "Nothing needs anyone right now" })).toBeInTheDocument();
     expect(screen.getByText("Nothing matches those filters.")).toBeInTheDocument();
