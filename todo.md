@@ -277,7 +277,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.18 Landed cost and stock value screens (B) b5d2118 [x]
 - S6.19 Intercompany screen, adviser confirmation, customs seed (B) (developing) [.]
 - S6.20 Store money: day close, deposits, gateway settlement (C) (developing) [.]
-- S6.21 Statements: P&L pack, balance sheet, scheduled report (A) (developing) [.]
+- S6.21 Statements: P&L pack, balance sheet, scheduled report (A) a890043 [x]
 - S6.22 Liabilities and retention export (A) [ ]
 - S6.23 Money attention items and search (B) [ ]
 - S6.24 E2E Money (test writer) [ ]
