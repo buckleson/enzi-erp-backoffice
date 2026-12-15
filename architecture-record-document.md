@@ -336,3 +336,13 @@ Following the user's own ENZI-ERP-V1 rule RULE-B4-25 (design note fn8-fn9), insu
 #### ADR-057 addendum 1 — ledger go-live and opening history (2026-12-14)
 Each book's ledger starts at the start of its earliest open period (2026-11-01 in the demo). Source events dated before that are opening history: the posting runner neither posts them nor lists them as exceptions, and the Money overview shows their count. Events on or after go-live that fall in a closed period are still exceptions. Customs-transfer source keys include the SKU so several SKUs under one receipt each post.
 Refinement (2026-12-14): a book's go-live is the earlier of the start of its earliest open period and the start of the period holding its earliest posted journal, so closing a period after posting never hides late events in it (they become exceptions). Journals posted in one run are numbered by date, then source key.
+
+### ADR-062 — Stock master top-up phase (2026-12-15)
+Context: the user shared a competitor slide and said its inventory and warehouse features should be present. A gap check found
+ageing buckets, item sets, bin/rack WMS, full or bin-level counts and on-hand/ageing reports already built; bulk import, hierarchy,
+user-defined fields, batch/serial/expiry, GS1, bulk HSN-GST, bundles, inventory turns and item images missing or partial.
+Decision: add Phase 6c (S6C.1–S6C.11, docs/plan.md) after Finance is approved and before HR. No new dependency: import and export
+use CSV (Excel opens and saves it); EAN-13 and GS1-128 are drawn as SVG by our own encoder; images are resized in the browser and
+size-capped in local storage. Batch/serial tracking answers the open "piece-level serials" question (plan Q 6.4) with "per style,
+optional". Consequences: Style grows (hierarchy, ≥40 fields, tracking mode, image); the stock ledger's optional lotId becomes a real
+lot master; Phase 7 moves back by one phase.

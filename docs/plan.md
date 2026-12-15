@@ -975,3 +975,25 @@ Bank statement import and reconciliation; bank API or payment execution; unreali
 - Seed facts behind the plan: POs are 25 co-in INR and 11 co-sg (USD/EUR); invoices include 4 paid (2 co-in, 2 co-sg); FX starts 2026-12-01 while events start 2026-11-24, hence the Nov rows in S6.2. The seeds have no owner-change or consumption movements, hence the S6.19 customs seed; consumption appears through e2e close-out. Sales-history sale rows have no refType and must be excluded from COGS.
 - The supplier bank schema is IFSC-only today (`masters.ts:94`), so foreign factories cannot have bank details yet. S6.15 fixes this.
 - V1 ports (clone at C:\Users\vijay\AppData\Local\Temp\claude\s\629899816019\scratchpad\enzi-erp-v1\packages\finance): src/fx.ts, src/calendar.ts, src/periods.ts, src/journals.ts, src/payment-runs.ts, src/batches.ts, with tests in test/*.test.ts. They are rewritten from BigInt/DB to pure number functions.
+
+## Phase 6c — Stock master top-up (user request 2026-12-15, ADR-062)
+Source: a competitor slide (inventory & warehouse) the user said "should be present". Gap check on main, 2026-12-15:
+already built = ageing buckets 0-30/31-60/61-90/90+ (S-G.17b), item sets (style × colour × size grid), bin/rack WMS across
+places (Phase 4), full or bin-level counts (Phase 4), on-hand and ageing reports. Everything below is missing or partial.
+Runs after Finance is published and approved, before Phase 7 HR. Before it starts: research Ginesys, Odoo, Zoho Inventory,
+Increff and ENZI-ERP-V1 item masters (memory rule) and adjust AC. No new dependency: CSV not .xlsx (Excel opens and saves CSV),
+barcodes drawn as SVG by our own encoder.
+
+| Id | Sub-task | AC (short) | Verify |
+|---|---|---|---|
+| S6C.1 | Product hierarchy | Division → Section → Department masters; a Style (the article) belongs to one Department; SKU = item. Master screen to add/rename/retire levels; style form picks a department; lists and reports filter and group by any level; seed maps every seeded style. | domain + web vitest `src/modules/stock` |
+| S6C.2 | Standard + user-defined fields | Style carries ≥40 standard fields (listed in the brief: brand, fabric, GSM, fit, neck, sleeve, wash care, MRP, cost, HSN, origin, …), grouped in the form. Founder defines extra fields (text, number, date, pick-list; required or not) per level; values stored per style or per SKU; shown in form, list columns and filters. | same |
+| S6C.3 | Bulk import and edit (CSV) | Download template (current fields incl. user-defined); upload CSV to create or update styles/SKUs; dry run lists every bad line with the reason; apply is all-or-nothing in the serial queue; export the filtered list in the same format so edit = export, change, re-import. | same |
+| S6C.4 | Saved lists and copy | Save a filtered item list by name (per user); copy an existing style as a new one; copy lines from a prior transaction (PO, transfer, sales order) into a new one. | same |
+| S6C.5 | Batch, serial and expiry | Each style has tracking: none / batch / serial, and expiry on or off. Lot master (lot no, made on, expires on). Receipts capture lot or serials (count must equal qty); issues suggest first-expiry-first-out and refuse expired lots; serial history screen; expiry report (expired, ≤30, ≤60, ≤90 days). | same + warehouse |
+| S6C.6 | GS1 barcodes | GS1 company prefix setting; each SKU gets a GTIN-13 with correct check digit (bulk assign for those without); labels draw an EAN-13 barcode as SVG; scan fields accept the GTIN as well as the SKU code; GS1-128 lot/expiry on carton labels for batch items. | same |
+| S6C.7 | Bulk HSN and GST update | Pick styles by filter; set HSN and GST slab with an effective date; preview of changed rows; applied in one serial step with an audit line per style; sales use the rate effective on the sale date. | domain sales + stock |
+| S6C.8 | Bundles and combos | A bundle SKU lists child SKUs and quantities in one screen; bundle price split across children by MRP (exact paise); selling or scanning the bundle draws stock per child; GST per child; return QC per child; bundle stock = min over children. | stock + selling |
+| S6C.9 | Inventory turns | Turns = COGS ÷ average inventory value per period, by store, department and style, using Finance valuation; days-on-hand; added to the stock reports page with CSV. | stock reports |
+| S6C.10 | Item images | One image per style and per colour (uploaded, resized in the browser, size-capped, kept in local storage; seed uses files under public/); shown in item lists, the till, labels preview and pick lists. | stock + selling |
+| S6C.11 | E2E and publish | Playwright flow: import CSV → hierarchy filter → receive a batch with expiry → sell a bundle → turns report; republish Pages; user approval. | e2e |

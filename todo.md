@@ -282,5 +282,19 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.24 E2E Money (test writer) [ ]
 - S6.25 Republish Pages + user approval [ ]
 
+## Phase 6c — Stock master top-up (user request 2026-12-15, ADR-062; after Finance approval, before HR)
+- Research item masters of Ginesys, Odoo, Zoho Inventory, Increff and ENZI-ERP-V1; adjust AC [ ]
+- S6C.1 Product hierarchy (Division → Section → Department → Article → Item) [ ]
+- S6C.2 Standard (≥40) and user-defined fields [ ]
+- S6C.3 Bulk import and edit by CSV [ ]
+- S6C.4 Saved item lists, copy item, copy lines from a prior transaction [ ]
+- S6C.5 Batch, serial and expiry tracking [ ]
+- S6C.6 GS1 barcodes (GTIN-13, EAN-13 SVG labels, GS1-128 lot/expiry) [ ]
+- S6C.7 Bulk HSN and GST update with effective date [ ]
+- S6C.8 Bundles and combos at child-SKU level [ ]
+- S6C.9 Inventory turns and days-on-hand report [ ]
+- S6C.10 Item images per style and colour [ ]
+- S6C.11 E2E and publish; user approval [ ]
+
 ## Phase 7 — HR and payroll (user decision 2026-12-12, ADR-036 addendum 1)
 - Plan Phase 7 tasks [ ]
