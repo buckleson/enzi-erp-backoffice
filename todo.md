@@ -279,7 +279,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.20 Store money: day close, deposits, gateway settlement (C) a8100d9 [x]
 - S6.21 Statements: P&L pack, balance sheet, scheduled report (A) a890043 [x]
 - S6.22 Liabilities and retention export (A) (developing) [.]
-- S6.23 Money attention items and search (B) (developing) [.]
+- S6.23 Money attention items and search (B) a2a8603 [x]
 - S6.24 E2E Money (test writer) [ ]
 - S6.25 Republish Pages + user approval [ ]
 
