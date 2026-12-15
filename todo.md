@@ -283,7 +283,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.22 Liabilities and retention export (A) 9ffbf7b [x]
 - S6.23 Money attention items and search (B) a2a8603 [x]
 - S6.24 E2E Money (test writer) 49af86f [x]
-- S6.25 Republish Pages + user approval (waiting for Pages deploy) [.]
+- S6.25 Republish Pages + user approval (gh-pages 3659ab5, main d5092e6; awaiting approval) [.]
 
 ## Phase 6c — Stock master top-up (user request 2026-12-15, ADR-062; after Finance approval, before HR)
 - Research item masters of Ginesys, Odoo, Zoho Inventory, Increff and ENZI-ERP-V1; adjust AC [ ]
