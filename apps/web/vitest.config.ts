@@ -14,6 +14,8 @@ export default defineConfig({
     globals: true,
     exclude: [...configDefaults.exclude, "e2e/**"],
     maxWorkers: 4,
+    // Under full-run load on CI some screen tests need more than the 5 s default (ADR-064 addendum 1).
+    testTimeout: 15_000,
     setupFiles: ["./vitest.setup.ts"],
   },
 });

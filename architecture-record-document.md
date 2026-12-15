@@ -361,3 +361,7 @@ India (the app shows dates in the device's local day), and local runs set TZ=Asi
 Decision: apps/web/vitest.config.ts sets process.env.TZ = "Asia/Kolkata" for every run. The frozen CI workflow is not edited
 (R7). No new dependency. Consequences: CI and local runs agree. The app still uses the device's local day, so behaviour for a user
 outside India (for example in Singapore) is untested; revisit if Singapore staff use the app.
+
+#### ADR-064 addendum 1 — web test time limit (2026-12-15)
+With the time zone fixed, CI's only failure was a stock adjustment screen test timing out at 5,043 ms under full-run load (it
+passes alone). apps/web/vitest.config.ts sets testTimeout to 15 s. This closes the "5 s default" follow-up in todo.md.
