@@ -20,6 +20,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Phase 0 — Follow-ups
 - Demo seed: PO-IN-000224 shows "materials issued" though prd-000001 has stage reports (the app moves the PO on the first report entered in the app; changing the seed breaks 11 tests and the all-statuses seed check — needs another materials-issued PO first) [ ]
+- DataTable remounts its rows when a screen passes inline columns with cell functions, so an input above the table can detach row controls (found in S6.20 day close, fixed there with useMemo); check other screens or fix once in @enzi/ui [ ]
 - Web unit tests time out at the 5 s default under full-run load (they pass alone, every gate); raise vitest testTimeout for apps/web or split the run [ ]
 - "Orders not shipped" tile (Today, Selling overview) counts all time but its report link defaults to the last 30 days; make the link open the same range [ ]
 - Promotion dates and style launchOn accept impossible dates (format-only check, promotion.ts:10, style.ts); validate real calendar dates 6bb4504 [x]
@@ -274,7 +275,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.16 Payables screen: due, ageing, credits, GRNI (C) 9cee190 [x]
 - S6.17 Payment runs screens (C) 54e6245 [x]
 - S6.18 Landed cost and stock value screens (B) b5d2118 [x]
-- S6.19 Intercompany screen, adviser confirmation, customs seed (B) [ ]
+- S6.19 Intercompany screen, adviser confirmation, customs seed (B) (developing) [.]
 - S6.20 Store money: day close, deposits, gateway settlement (C) (developing) [.]
 - S6.21 Statements: P&L pack, balance sheet, scheduled report (A) (developing) [.]
 - S6.22 Liabilities and retention export (A) [ ]
