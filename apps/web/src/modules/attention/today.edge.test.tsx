@@ -39,9 +39,10 @@ const as = (userId: string, extra = false) => {
 /**
  * Finance's items are invoice differences, unacknowledged notes, orders waiting for their approval and (S2.3.2) the carrier
  * claim on the seeded GRN-000018 (short 2, damaged 1); S3.4.2 adds the Khan Market till difference. With those stores empty, Farah has nothing.
+ * S6.23: the stock ledger goes too, or the seeded customs transfer loses its cost source and becomes a posting exception (finance's).
  */
 const noInvoiceOrNoteItems = () => {
-  for (const name of ["supplier-invoices", "returns", "purchase-orders", "receipts", "till-sessions"]) localStorage.setItem(`enzi:v${name === "purchase-orders" ? 2 : 1}:${name}`, "[]");
+  for (const name of ["supplier-invoices", "returns", "purchase-orders", "receipts", "till-sessions", "stock-movements"]) localStorage.setItem(`enzi:v${name === "purchase-orders" ? 2 : 1}:${name}`, "[]");
 };
 
 /** S5.5 seeds smp-009 (a fit sample waiting on the designer); without it Kabir has exactly one item, the smp-002 approval. */

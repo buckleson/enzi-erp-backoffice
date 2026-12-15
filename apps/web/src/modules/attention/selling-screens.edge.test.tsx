@@ -59,12 +59,13 @@ describe("the Today badge per user on the seed (10 Dec 2026)", () => {
     expect(await badgeFor("usr-neha", "Neha")).toBe(6);
   });
   it("Farah (finance) with the buying stores emptied has exactly the one till difference and its posting exception", async () => {
-    empty(BUYING_STORES);
+    // Without the buying stores the seeded customs transfer has no cost and cannot post either; the ledger goes too to keep that out.
+    empty([...BUYING_STORES, "stock-movements"]);
     // The short till (ses-seed-13) also cannot post: cash is below the float (S6.23 posting-exception, finance's).
     expect(await badgeFor("usr-farah", "Farah")).toBe(2);
   });
   it("Farah with the till sessions emptied too has nothing: both items come from the short till", async () => {
-    empty([...BUYING_STORES, "till-sessions"]);
+    empty([...BUYING_STORES, "stock-movements", "till-sessions"]);
     expect(await badgeFor("usr-farah", "Farah")).toBe(0);
   });
   it("Rajesh (warehouse) gets the 19 late shipments", async () => {
