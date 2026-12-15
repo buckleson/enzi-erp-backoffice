@@ -1,0 +1,50 @@
+[
+  {
+    "id": "STL-000001",
+    "importedBy": "usr-farah",
+    "importedAt": "2026-12-11T09:30:00.000Z",
+    "fileName": "gateway-2026-12-10.csv",
+    "rows": [
+      {
+        "ref": "DEMO-PAY-100230",
+        "gross": 5098,
+        "fee": 101.96,
+        "feeGst": 18.35,
+        "net": 4977.69,
+        "payoutOn": "2026-12-10",
+        "status": "matched",
+        "clearing": "1140"
+      },
+      {
+        "ref": "DEMO-PAY-100231",
+        "gross": 5598,
+        "fee": 111.96,
+        "feeGst": 20.15,
+        "net": 5465.89,
+        "payoutOn": "2026-12-10",
+        "status": "matched",
+        "clearing": "1140"
+      },
+      {
+        "ref": "DEMO-PAY-100232",
+        "gross": 3999,
+        "fee": 79.98,
+        "feeGst": 14.4,
+        "net": 3904.62,
+        "payoutOn": "2026-12-10",
+        "status": "matched",
+        "clearing": "1140"
+      },
+      {
+        "ref": "DEMO-PAY-999001",
+        "gross": 1499,
+        "fee": 29.98,
+        "feeGst": 5.4,
+        "net": 1463.62,
+        "payoutOn": "2026-12-10",
+        "status": "unmatched",
+        "reason": "No order or till session has this ref."
+      }
+    ]
+  }
+]
