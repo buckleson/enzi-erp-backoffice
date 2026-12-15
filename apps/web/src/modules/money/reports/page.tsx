@@ -1,0 +1,32 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+
+import { PageHeader } from "@/src/shell/page-header";
+
+import { BalanceSheetReport } from "./balance-sheet";
+import { PnlReport } from "./pnl";
+
+const REPORTS = [
+  { id: "pnl", label: "Profit and loss" },
+  { id: "balance-sheet", label: "Balance sheet" },
+] as const;
+
+export function MoneyReports() {
+  const param = useSearchParams().get("report");
+  const report = REPORTS.find((r) => r.id === param) ?? REPORTS[0];
+  return (
+    <>
+      <PageHeader eyebrow="Money" title="Reports" subtitle="Profit and loss and the balance sheet for each book, from posted journals." />
+      <nav aria-label="Report" className="mt-6 flex gap-4 text-sm">
+        {REPORTS.map((r) => (
+          <Link key={r.id} href={`/money/reports?report=${r.id}`} aria-current={r.id === report.id ? "page" : undefined} className={r.id === report.id ? "font-semibold underline" : "text-primary-text underline"}>
+            {r.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-6">{report.id === "pnl" ? <PnlReport /> : <BalanceSheetReport />}</div>
+    </>
+  );
+}

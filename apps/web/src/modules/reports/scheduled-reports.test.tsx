@@ -19,12 +19,11 @@ describe("ScheduledReports", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("lists the four fixed schedules; the P&L pack has no run button", async () => {
+  it("lists the four fixed schedules; the P&L pack can run now", async () => {
     as("usr-sujith");
     const pnl = await screen.findByLabelText("Monthly P&L pack");
-    expect(within(pnl).getByText("Comes with Finance (Phase 6)")).toBeInTheDocument();
-    expect(within(pnl).queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Run now (demo)" })).toHaveLength(3);
+    expect(within(pnl).getByRole("button", { name: "Run now (demo)" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Run now (demo)" })).toHaveLength(4);
   });
 
   it("Run now writes one email row per recipient with the headline and link; a re-run the same day writes nothing", async () => {

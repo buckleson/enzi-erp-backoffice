@@ -10,6 +10,11 @@ import { useSession } from "@/src/data/session";
 import { AccessDenied } from "@/src/shell/access-denied";
 import { PageHeader } from "@/src/shell/page-header";
 import { buyingOverview } from "@/src/modules/attention/buying-numbers";
+import { absoluteLink } from "@/src/shell/links";
+import { formatMinor } from "@enzi/domain/finance/money";
+import { bookHooks, companyCode, journalHooks, periodHooks } from "@/src/modules/money/data";
+import { COMPANY_IDS } from "@/src/modules/money/journals/shared";
+import { pnlPack } from "@/src/modules/money/reports/pnl";
 import { useMasters } from "@/src/modules/buying/masters";
 import { fmtPct, useScorecard } from "@/src/modules/making/factories/scorecard";
 import { ALL_ROWS, poHooks } from "@/src/modules/buying/purchase-orders/data";
@@ -24,16 +29,17 @@ import { ALL as ALL_STYLES, stylesHooks } from "@/src/modules/stock/styles/data"
 
 export const REPORT_REF = "scheduled-report";
 
-type Schedule = { id: string; name: string; when: string; roles: string[]; link: string; run: boolean };
+type Schedule = { id: string; name: string; when: string; roles: string[]; link: string };
 const SCHEDULES: Schedule[] = [
-  { id: "daily-sales", name: "Daily sales", when: "08:00 every day", roles: ["founder"], link: "/selling/reports?report=daily-sales", run: true },
-  { id: "weekly-stock-health", name: "Weekly stock health", when: "Mondays", roles: ["founder", "sourcing"], link: "/stock/reports?report=stock-outs", run: true },
-  { id: "weekly-supplier-performance", name: "Weekly supplier performance", when: "Mondays", roles: ["sourcing"], link: "/buying/reports", run: true },
-  { id: "monthly-pnl", name: "Monthly P&L pack", when: "Monthly", roles: ["founder", "finance"], link: "/reports", run: false },
+  { id: "daily-sales", name: "Daily sales", when: "08:00 every day", roles: ["founder"], link: "/selling/reports?report=daily-sales" },
+  { id: "weekly-stock-health", name: "Weekly stock health", when: "Mondays", roles: ["founder", "sourcing"], link: "/stock/reports?report=stock-outs" },
+  { id: "weekly-supplier-performance", name: "Weekly supplier performance", when: "Mondays", roles: ["sourcing"], link: "/buying/reports" },
+  { id: "monthly-pnl", name: "Monthly P&L pack", when: "Monthly", roles: ["founder", "finance"], link: "/money/reports?report=pnl" },
 ];
 
 /** Who can press Run now; the auditor and everyone else only looks. */
 const RUNNERS = ["founder", "sourcing"];
+const canRunSchedule = (s: Schedule, role: string) => RUNNERS.includes(role) || (s.id === "monthly-pnl" && role === "finance");
 
 /** The fixed report schedules. "Run now" is a demo: it writes outbox rows, nothing is sent. */
 export function ScheduledReports() {
@@ -52,8 +58,11 @@ function Schedules() {
   const levels = levelHooks.useList(ALL_LEVELS);
   const styles = stylesHooks.useList(ALL_STYLES);
   const scorecard = useScorecard();
+  const journals = journalHooks.useList({ pageSize: 10_000 });
+  const periods = periodHooks.useList({ pageSize: 10_000 });
+  const books = bookHooks.useList({ pageSize: 10_000 });
 
-  const loading = selling.loading || pos.isPending || receipts.isPending || movements.isPending || levels.isPending || styles.isPending || m.loading || scorecard.loading;
+  const loading = journals.isPending || periods.isPending || books.isPending || selling.loading || pos.isPending || receipts.isPending || movements.isPending || levels.isPending || styles.isPending || m.loading || scorecard.loading;
 
   const headline = (id: string): { subject: string; text: string } => {
     const today = localToday();
@@ -76,6 +85,16 @@ function Schedules() {
       const old = Math.round(ageingRows(movements.data ?? [], today).reduce((n, r) => n + r.buckets[3], 0) * 1000) / 1000;
       return { subject: `Stock health for ${today}`, text: `Stock-outs now: ${outs}\nStock over 90 days old: ${old} pieces (/stock/reports?report=ageing)` };
     }
+    if (id === "monthly-pnl") {
+      const today = localToday();
+      const text = COMPANY_IDS.map((c) => {
+        const ccy = books.data?.items.find((b) => b.companyId === c)?.currency ?? "INR";
+        const { period, pnl: p } = pnlPack(journals.data?.items ?? [], periods.data?.items ?? [], c, today).columns[1]!;
+        const pct = p.marginPct === null ? "no revenue" : `${p.marginPct.toFixed(1)}%`;
+        return `${companyCode(c)} ${period}: revenue ${formatMinor(p.revenue, ccy)}, gross margin ${formatMinor(p.grossMargin, ccy)} (${pct}), result ${formatMinor(p.result, ccy)}`;
+      }).join("\n");
+      return { subject: "Monthly P&L pack (last month)", text };
+    }
     const late = buyingOverview({ pos: pos.data?.items ?? [], rfqs: [], requisitions: [], awaitingDecision: 0 }, today).late.length;
     const perf = supplierRows(pos.data?.items ?? [], receipts.data?.items ?? [], today).map(
       (r) => `${m.supplier(r.supplierId)?.name ?? r.supplierId}: ${r.onTimePct === null ? "no data" : `${r.onTimePct}% on time`}`,
@@ -92,7 +111,7 @@ function Schedules() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {SCHEDULES.map((s) => (
-            <ScheduleCard key={s.id} canRun={RUNNERS.includes(user.role)} schedule={s} recipients={users.filter((u) => u.status === "active" && s.roles.includes(u.role)).map((u) => ({ name: u.name, email: u.email }))} headline={() => headline(s.id)} />
+            <ScheduleCard key={s.id} canRun={canRunSchedule(s, user.role)} schedule={s} recipients={users.filter((u) => u.status === "active" && s.roles.includes(u.role)).map((u) => ({ name: u.name, email: u.email }))} headline={() => headline(s.id)} />
           ))}
         </div>
       )}
@@ -118,7 +137,7 @@ function ScheduleCard({ schedule: s, recipients, headline, canRun }: { canRun: b
       const reachable = recipients.filter((r) => r.email);
       const duplicates = reachable.filter((r) => sentToday(before, r, "email", today));
       let written = 0;
-      for (const to of recipients) written += await send.mutateAsync({ refType: REPORT_REF, refId: s.id, to, channels: ["email"], subject, text, link: s.link });
+      for (const to of recipients) written += await send.mutateAsync({ refType: REPORT_REF, refId: s.id, to, channels: ["email"], subject, text, link: s.id === "monthly-pnl" ? absoluteLink(s.link) : s.link });
       setNote(
         written > 0
           ? `Wrote ${written} ${written === 1 ? "row" : "rows"} to the outbox.`
@@ -137,8 +156,7 @@ function ScheduleCard({ schedule: s, recipients, headline, canRun }: { canRun: b
     <Card className="flex flex-col gap-2 p-5" aria-label={s.name}>
       <h2 className="font-display text-lg font-semibold">{s.name}</h2>
       <p className="text-sm text-muted-foreground">{s.when} · {s.roles.join(" and ")}</p>
-      {s.run ? (
-        <>
+      <>
           <p className="text-sm">To: {recipients.length > 0 ? recipients.map((r) => r.name).join(", ") : "nobody active in these roles"}</p>
           <p className="text-sm text-muted-foreground">{last ? `Last run ${formatDateTime(last.at)}` : "Not run yet"}</p>
           {canRun && (
@@ -153,10 +171,7 @@ function ScheduleCard({ schedule: s, recipients, headline, canRun }: { canRun: b
               {note}
             </p>
           )}
-        </>
-      ) : (
-        <p className="text-sm text-muted-foreground">Comes with Finance (Phase 6)</p>
-      )}
+      </>
     </Card>
   );
 }

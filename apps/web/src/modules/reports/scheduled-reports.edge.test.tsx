@@ -85,11 +85,13 @@ describe("recipients", () => {
     for (const r of await rowsFor("weekly-stock-health")) expect(r.to.email).toMatch(/@/);
   });
 
-  it("the P&L pack names no recipients and offers no run", async () => {
+  it("the P&L pack names the founder and finance and offers Run now (S6.21)", async () => {
     as("usr-sujith");
     const c = await card("Monthly P&L pack");
-    expect(within(c).queryByText(/^To:/)).not.toBeInTheDocument();
-    expect(within(c).queryByText(/Last run|Not run yet/)).not.toBeInTheDocument();
+    expect(within(c).getByText("To: Sujith, Farah Khan")).toBeInTheDocument();
+    expect(within(c).getByText("Not run yet")).toBeInTheDocument();
+    expect(within(c).getByRole("button", { name: RUN })).toBeInTheDocument();
+    expect(within(c).queryByText("Comes with Finance (Phase 6)")).not.toBeInTheDocument();
   });
 });
 
@@ -266,7 +268,9 @@ describe("roles", () => {
     if (SEES.includes(role)) {
       expect(await screen.findByLabelText("Daily sales")).toBeInTheDocument();
       expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(4);
-      expect(screen.queryAllByRole("button", { name: RUN })).toHaveLength(RUNS.includes(role) ? 3 : 0);
+      expect(screen.queryAllByRole("button", { name: RUN })).toHaveLength(RUNS.includes(role) ? 4 : role === "finance" ? 1 : 0);
+      // Finance runs the P&L pack only (S6.21).
+      if (role === "finance") expect(within(await card("Monthly P&L pack")).getByRole("button", { name: RUN })).toBeInTheDocument();
       // Read-only viewers still see who it goes to and when it last ran.
       expect(within(await card("Weekly stock health")).getByText(/^To: /)).toBeInTheDocument();
       expect(within(await card("Weekly stock health")).getByText("Not run yet")).toBeInTheDocument();
