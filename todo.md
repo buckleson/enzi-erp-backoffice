@@ -296,5 +296,18 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6C.10 Item images per style and colour [ ]
 - S6C.11 E2E and publish; user approval [ ]
 
+## Phase 6d — Production top-up (user request 2026-12-15, ADR-063; after Phase 6c, before HR)
+- Research Ginesys, Odoo MRP, ERPNext manufacturing and ENZI-ERP-V1; adjust AC [ ]
+- S6D.1 Multi-level BOM with semi-finished items; make-to-order / make-to-stock [ ]
+- S6D.2 Process routes, alternate plans, semi-finished tracking [ ]
+- S6D.3 Jobber master and rate cards [ ]
+- S6D.4 Job orders end to end (issue, receive, shortage/excess, jobber bill) [ ]
+- S6D.5 Direct and indirect issuance, manual or auto by consumption factor [ ]
+- S6D.6 WIP valuation split material vs labour, posted in Money [ ]
+- S6D.7 Cost sheet to MRP; sample-run costing [ ]
+- S6D.8 Stuck WIP clearance [ ]
+- S6D.9 Item conversion without a BOM [ ]
+- S6D.10 E2E and publish; user approval [ ]
+
 ## Phase 7 — HR and payroll (user decision 2026-12-12, ADR-036 addendum 1)
 - Plan Phase 7 tasks [ ]

@@ -997,3 +997,23 @@ barcodes drawn as SVG by our own encoder.
 | S6C.9 | Inventory turns | Turns = COGS ÷ average inventory value per period, by store, department and style, using Finance valuation; days-on-hand; added to the stock reports page with CSV. | stock reports |
 | S6C.10 | Item images | One image per style and per colour (uploaded, resized in the browser, size-capped, kept in local storage; seed uses files under public/); shown in item lists, the till, labels preview and pick lists. | stock + selling |
 | S6C.11 | E2E and publish | Playwright flow: import CSV → hierarchy filter → receive a batch with expiry → sell a bundle → turns report; republish Pages; user approval. | e2e |
+
+## Phase 6d — Production top-up (user request 2026-12-15, ADR-063)
+Source: the competitor production slide the user shared after the inventory one. Gap check on main, 2026-12-15: landed cost
+allocation and posting are built (S6.5, S6.18); job-work POs with supplied materials, issue to the factory, receipts with final
+inspection, close-out with variance and factory scorecards are built (Phase 5). Flat BOM, fixed four stages, single CMT rate,
+manual issue only, cost sheet without markup-to-MRP are partial; the rest is missing. Runs after Phase 6c, before Phase 7 HR.
+Research first (Ginesys, Odoo MRP, ERPNext manufacturing, ENZI-ERP-V1) and adjust AC. No new dependency.
+
+| Id | Sub-task | AC (short) | Verify |
+|---|---|---|---|
+| S6D.1 | Multi-level BOM | A BOM line can be a material or a semi-finished item (collar, cuff, printed panel) with its own BOM, any depth; cycles refused; "explode" gives total raw materials per garment and per order; colour lines still apply. Make-to-order (order linked to a sales/wholesale order) or make-to-stock flag on the production order. | domain production + web making |
+| S6D.2 | Process routes and alternates | Route master: ordered stages (any names, not just cut/stitch/finish/pack), each in-house or job work, with standard minutes or rate; a style has a default route and alternates; the order picks one; semi-finished items are tracked as their own stage outputs (made, issued to the next stage, balance). | same |
+| S6D.3 | Jobber master and rate cards | Jobber = supplier flagged for job work, with process skills; rate card per jobber × process (× style or category) with effective dates; job order per stage pre-fills the rate. | same + buying |
+| S6D.4 | Job orders end to end | Issue material or semi-finished goods to a jobber against a job order; receive back with good, rejected, shortage and excess; shortage charged or written off with a reason, excess returned or kept; jobber bill = received good qty × rate − debits, flowing to Buying invoices and Money posting. | same + money |
+| S6D.5 | Issuance by consumption factor | Direct and indirect materials (thread, labels, packing) with consumption factors; issue manually or auto on stage completion (backflush) from the BOM explosion; auto issue shown before it posts; shortfall of stock refuses with the list. | same |
+| S6D.6 | WIP valuation | WIP value per order and stage = materials issued (at valuation cost) + labour/job work booked − completed transfers; split material vs labour; Money posts WIP (new account in the frozen chart needs an ADR addendum) and clears it to finished goods on receipt. | domain finance + making |
+| S6D.7 | Cost sheet to MRP and sample runs | Cost sheet adds overheads and landed cost per garment, target margin or markup gives a suggested MRP rounded to a price point, with GST shown; a sample run (small qty order) records actual cost and compares it with the planned sheet before bulk. | same |
+| S6D.8 | Stuck WIP clearance | List WIP older than N days at a stage; clear by completing, scrapping (write-off journal) or returning materials to stock, each with a reason and approver. | same |
+| S6D.9 | Item conversion | Convert qty of item A into item B (e.g. plain tee → printed tee, re-labelling) without a BOM: one screen, cost carried over plus extra cost, one stock movement pair, posted in Money. | stock + money |
+| S6D.10 | E2E and publish | Playwright: two-level BOM → route with a job-work stage → issue to jobber → receive with shortage → jobber bill → WIP report → cost sheet MRP; republish; user approval. | e2e |

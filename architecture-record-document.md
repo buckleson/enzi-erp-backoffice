@@ -346,3 +346,11 @@ use CSV (Excel opens and saves it); EAN-13 and GS1-128 are drawn as SVG by our o
 size-capped in local storage. Batch/serial tracking answers the open "piece-level serials" question (plan Q 6.4) with "per style,
 optional". Consequences: Style grows (hierarchy, ≥40 fields, tracking mode, image); the stock ledger's optional lotId becomes a real
 lot master; Phase 7 moves back by one phase.
+
+### ADR-063 — Production top-up phase (2026-12-15)
+Context: the user shared a competitor production slide. A gap check found landed cost and the Phase 5 job-work PO flow built;
+BOM flat, stages fixed, one CMT rate, manual issue only, cost sheet without markup-to-MRP; multi-level BOM, routes and alternates,
+jobber rate cards, jobber bills, backflush, WIP valuation, sample-run costing, stuck WIP clearance and item conversion missing.
+Decision: add Phase 6d (S6D.1–S6D.10, docs/plan.md) after Phase 6c and before HR. Jobbers stay suppliers with a job-work flag (no
+second party master). WIP valuation needs a WIP account; adding it to the frozen STARTER_CHART will be an addendum to ADR-055 when
+S6D.6 starts. No new dependency. Consequences: Phase 7 HR moves back one more phase; production orders gain a route and MTO/MTS flag.
