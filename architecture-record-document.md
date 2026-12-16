@@ -365,3 +365,7 @@ outside India (for example in Singapore) is untested; revisit if Singapore staff
 #### ADR-064 addendum 1 — web test time limit (2026-12-15)
 With the time zone fixed, CI's only failure was a stock adjustment screen test timing out at 5,043 ms under full-run load (it
 passes alone). apps/web/vitest.config.ts sets testTimeout to 15 s. This closes the "5 s default" follow-up in todo.md.
+
+#### Approval — Phase 6 Finance (2026-12-15)
+The user approved Phase 6 Finance ("Approve, continue") after publishing (gh-pages 3659ab5, main d5092e6). Phase 6c Stock master
+top-up (ADR-062) starts next, after research.

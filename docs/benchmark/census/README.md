@@ -90,3 +90,8 @@ Unicommerce, Increff, Vinculum, LS Central, Lightspeed, Shopify, Easyrewardz, Ap
   - Trip allowance and inspector fees.
   - Payroll for three countries.
   - HR role with salary privacy.
+
+## Bigcapital (finance reference, 2026-12-16)
+`bigcapital/` — study of https://github.com/bigcapitalhq/bigcapital (AGPL-3.0; Enterprise `EE` folders not opened) for re-implementing
+QuickBooks-class finance features in our own code: `sales.md`, `purchases.md`, `accounting-reports.md`, `banking-inventory.md`, and
+`gap-check.md` (each feature vs ENZI: have / partial / missing, plus ranked candidate sub-phases). No Bigcapital source is copied.
