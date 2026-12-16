@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-15 — Phase 6 Finance ("Money") published (gh-pages 3659ab5, main d5092e6); awaiting user approval
+**Updated:** 2026-12-16 — Phase 6 Finance approved; Bigcapital finance study done; waiting for the user's Ginesys screenshots
 
 ## State
 - Approved modules: Buying, Stock, Warehouse, Selling, wave G gap closure, Phase 5 Production and Quality (approved 2026-12-14).
@@ -16,15 +16,20 @@
 - CI had been red on every code commit since Phase 5 (UTC runner vs tests that assume India time) — fixed by ADR-064 (vitest TZ Asia/Kolkata) and a 15 s test time limit.
 
 ## In flight
-- Nothing building. Awaiting the user's approval of Phase 6.
+- Nothing building. Phase 6 approved 2026-12-15.
+- Bigcapital clone at G:\\bigcapital-ref (not in our repo; .env with local-only secrets; docker-compose.local.yml override). Running it is blocked: Kiri's WSL disk is read-only (emergency_ro) — repair needs `wsl --shutdown` + e2fsck (left to the user); Kiri has only 3.8 GB RAM. The repo's screenshots/ folder has 12 official screens.
 - Leftover folder G:\enzi-erp-backoffice.ci-tz (half-removed worktree) — the safety check blocked my delete; the user was asked to remove it.
 - ENZI-ERP-V1 (user's own repo): Postgres + S3 containers run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri). Screenshots in sources/benchmark/enzi-erp-v1-screens/.
 
 ## Next step
-1. On approval: record it (ADR log + todo S6.25 [x]).
-2. Research (other ERPs/CRMs + ENZI-ERP-V1) then Phase 6c Stock master top-up (ADR-062, docs/plan.md S6C.1–S6C.11) — user chose "After Finance".
-3. Then Phase 6d Production top-up (ADR-063, S6D.1–S6D.10; WIP account needs an ADR-055 addendum), then Phase 7 HR and payroll.
-4. Follow-ups in todo "Phase 0 — Follow-ups" (PO-IN-000224 quirk; DataTable inline-column remount; Orders-not-shipped tile range; GRN-000012 seed has no stock movements; no UI for customs transfers).
+1. The user sends Ginesys screenshots (2026-12-17). They are a feature checklist, not a look to copy: every feature shown must exist in
+   ENZI, integrated and working. Save them under sources/benchmark/, gap-check each screen against what is built.
+2. Plan both together (user's choice 2026-12-16): Ginesys gaps + the Bigcapital finance gaps in
+   docs/benchmark/census/bigcapital/gap-check.md (6 candidate sub-phases: reporting depth; chart + cost centres; bank and cash;
+   expenses/adjustments/opening balances; B2B receivables; controls). Merge with the already-planned Phase 6c (stock master, ADR-062)
+   and 6d (production, ADR-063). Planner (Opus) writes sub-tasks with AC; ADRs; then build phase by phase with approval after each.
+3. Bigcapital is AGPL-3.0 (EE folders = proprietary, never open): study its logic, write our own code, never paste its source.
+4. Follow-ups in todo "Phase 0 — Follow-ups".
 
 ## Resources
 cpu 16 logical | ram 15.4 GB | GTX 1650 4 GB | developers 3 | heavy jobs at once 1
