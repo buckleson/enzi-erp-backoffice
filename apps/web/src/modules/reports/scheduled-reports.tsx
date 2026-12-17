@@ -12,6 +12,7 @@ import { PageHeader } from "@/src/shell/page-header";
 import { buyingOverview } from "@/src/modules/attention/buying-numbers";
 import { absoluteLink } from "@/src/shell/links";
 import { formatMinor } from "@enzi/domain/finance/money";
+import { useChart } from "@/src/modules/money/chart/data";
 import { bookHooks, companyCode, journalHooks, periodHooks } from "@/src/modules/money/data";
 import { COMPANY_IDS } from "@/src/modules/money/journals/shared";
 import { pnlPack } from "@/src/modules/money/reports/pnl";
@@ -58,11 +59,12 @@ function Schedules() {
   const levels = levelHooks.useList(ALL_LEVELS);
   const styles = stylesHooks.useList(ALL_STYLES);
   const scorecard = useScorecard();
+  const { chart, isPending: chartPending } = useChart();
   const journals = journalHooks.useList({ pageSize: 10_000 });
   const periods = periodHooks.useList({ pageSize: 10_000 });
   const books = bookHooks.useList({ pageSize: 10_000 });
 
-  const loading = journals.isPending || periods.isPending || books.isPending || selling.loading || pos.isPending || receipts.isPending || movements.isPending || levels.isPending || styles.isPending || m.loading || scorecard.loading;
+  const loading = chartPending || journals.isPending || periods.isPending || books.isPending || selling.loading || pos.isPending || receipts.isPending || movements.isPending || levels.isPending || styles.isPending || m.loading || scorecard.loading;
 
   const headline = (id: string): { subject: string; text: string } => {
     const today = localToday();
@@ -89,7 +91,7 @@ function Schedules() {
       const today = localToday();
       const text = COMPANY_IDS.map((c) => {
         const ccy = books.data?.items.find((b) => b.companyId === c)?.currency ?? "INR";
-        const { period, pnl: p } = pnlPack(journals.data?.items ?? [], periods.data?.items ?? [], c, today).columns[1]!;
+        const { period, pnl: p } = pnlPack(journals.data?.items ?? [], periods.data?.items ?? [], c, today, chart).columns[1]!;
         const pct = p.marginPct === null ? "no revenue" : `${p.marginPct.toFixed(1)}%`;
         return `${companyCode(c)} ${period}: revenue ${formatMinor(p.revenue, ccy)}, gross margin ${formatMinor(p.grossMargin, ccy)} (${pct}), result ${formatMinor(p.result, ccy)}`;
       }).join("\n");

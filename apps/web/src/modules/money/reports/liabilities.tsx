@@ -11,6 +11,7 @@ import { useMasters } from "../../buying/masters";
 import { downloadCsv, toCsv } from "../../buying/reports/csv";
 import { goLiveOf } from "../posting";
 import { creditHooks, pointsHooks } from "../../selling/customers/data";
+import { useChart } from "../chart/data";
 import { bookHooks, companyCode, fiscalYearCode, journalHooks, periodHooks } from "../data";
 import { COMPANY_IDS } from "../journals/shared";
 
@@ -20,13 +21,14 @@ const CUSTOMER_BOOK = "co-in";
 
 export function LiabilitiesReport() {
   const { company } = useMasters();
+  const { chart, isPending: chartPending } = useChart();
   const journals = journalHooks.useList(ALL);
   const periods = periodHooks.useList(ALL);
   const books = bookHooks.useList(ALL);
   const credit = creditHooks.useList(ALL);
   const points = pointsHooks.useList(ALL);
   if (journals.isError || periods.isError || credit.isError || points.isError) return <ErrorState message="The liabilities could not be loaded." onRetry={() => void journals.refetch()} />;
-  if (journals.isPending || periods.isPending || books.isPending || credit.isPending || points.isPending) return <Skeleton className="h-40 w-full" aria-busy />;
+  if (chartPending || journals.isPending || periods.isPending || books.isPending || credit.isPending || points.isPending) return <Skeleton className="h-40 w-full" aria-busy />;
   const today = localToday();
   const creditEntries = credit.data?.items ?? [];
   const pointEntries = points.data?.items ?? [];
@@ -50,7 +52,7 @@ export function LiabilitiesReport() {
         const mine = journals.data?.items.filter((j) => j.companyId === c) ?? [];
         const myPeriods = (periods.data?.items ?? []).filter((p) => p.companyId === c);
         const from = myPeriods.map((p) => p.start).sort()[0] ?? today;
-        const rows = trialBalance(mine, { companyId: c, from, to: today });
+        const rows = trialBalance(mine, { companyId: c, from, to: today }, chart);
         const goLive = goLiveOf(periods.data?.items ?? [], c, mine);
         const years = [...new Set(myPeriods.map((p) => p.fiscalYear))].sort();
         const exportYear = (fy: number, kind: "lines" | "summary") => {

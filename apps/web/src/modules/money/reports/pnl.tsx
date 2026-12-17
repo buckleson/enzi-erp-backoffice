@@ -5,9 +5,11 @@ import type { Journal } from "@enzi/domain/finance/journal";
 import { trialBalance } from "@enzi/domain/finance/journal";
 import { formatMinor } from "@enzi/domain/finance/money";
 import { profitAndLoss, type ProfitAndLoss } from "@enzi/domain/finance/statements";
+import type { ChartAccount } from "@enzi/domain/finance/books";
 import { Card, ErrorState, Skeleton, formatDateTime } from "@enzi/ui";
 
 import { useMasters } from "../../buying/masters";
+import { useChart } from "../chart/data";
 import { bookHooks, companyCode, fiscalYearCode, journalHooks, periodHooks } from "../data";
 import { COMPANY_IDS } from "../journals/shared";
 
@@ -18,13 +20,13 @@ export type PnlColumn = { label: string; period: string; pnl: ProfitAndLoss };
 export type PnlPack = { columns: PnlColumn[]; postedUpTo?: string };
 
 /** This month, last month and the fiscal year to date for one company, with the time of its latest journal (BR-E1-19). */
-export function pnlPack(journals: readonly Journal[], periods: readonly PeriodLike[], companyId: string, today: string): PnlPack {
+export function pnlPack(journals: readonly Journal[], periods: readonly PeriodLike[], companyId: string, today: string, chart?: readonly ChartAccount[]): PnlPack {
   const mine = periods.filter((p) => p.companyId === companyId).sort((a, b) => a.start.localeCompare(b.start));
   const i = mine.findIndex((p) => p.start <= today && today <= p.end);
   const cur = i >= 0 ? mine[i] : undefined;
   const prev = i > 0 ? mine[i - 1] : undefined;
   const first = cur ? mine.find((p) => p.fiscalYear === cur.fiscalYear) : undefined;
-  const of = (from?: string, to?: string) => profitAndLoss(from && to ? trialBalance(journals, { companyId, from, to }) : []);
+  const of = (from?: string, to?: string) => profitAndLoss(from && to ? trialBalance(journals, { companyId, from, to }, chart) : [], chart);
   const at = journals.filter((j) => j.companyId === companyId).map((j) => j.at).sort().pop();
   return {
     columns: [
@@ -38,17 +40,18 @@ export function pnlPack(journals: readonly Journal[], periods: readonly PeriodLi
 
 export function PnlReport() {
   const { company } = useMasters();
+  const { chart, isPending: chartPending } = useChart();
   const journals = journalHooks.useList(ALL);
   const periods = periodHooks.useList(ALL);
   const books = bookHooks.useList(ALL);
   if (journals.isError || periods.isError) return <ErrorState message="The journals could not be loaded." onRetry={() => void journals.refetch()} />;
-  if (journals.isPending || periods.isPending || books.isPending) return <Skeleton className="h-40 w-full" aria-busy />;
+  if (chartPending || journals.isPending || periods.isPending || books.isPending) return <Skeleton className="h-40 w-full" aria-busy />;
   const today = localToday();
   return (
     <div className="flex flex-col gap-6">
       {COMPANY_IDS.map((c) => {
         const ccy = books.data?.items.find((b) => b.companyId === c)?.currency ?? "INR";
-        const pack = pnlPack(journals.data?.items ?? [], periods.data?.items ?? [], c, today);
+        const pack = pnlPack(journals.data?.items ?? [], periods.data?.items ?? [], c, today, chart);
         const money = (n: number) => formatMinor(n, ccy);
         const lines: [string, (p: ProfitAndLoss) => string][] = [
           ["Revenue", (p) => money(p.revenue)],
