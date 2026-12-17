@@ -20,7 +20,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Epic | Result | Status |
 |---|---|---|
 | E1 Product hierarchy + named attributes | 10 stories, published gh-pages 838fcc5, approved 2026-12-17 | [x] |
-| E8 Editable chart of accounts + store P&L | 9 | 7a55fc7 | gh-pages 51ac41e | approved 2026-12-18 |
+| E8 Editable chart of accounts + store P&L | 9 stories, published gh-pages 51ac41e, approved 2026-12-18 | [x] |
 
 ### Up next (after E1)
 | Order | Epic | Size | Status |
