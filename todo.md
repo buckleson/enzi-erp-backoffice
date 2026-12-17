@@ -3,33 +3,28 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes — published, waiting for approval · **Agents working now:** 0 (E1 published, waiting for founder review)
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | waiting for founder review of E1 | main | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 inception | main | [.] |
+| Planner | Opus | research + stories (BMAD inception) | E8 research (Bigcapital, ERPNext, ENZI books) + stories with AC | main (read-only) | [.] |
 
-### Kanban — E1
+### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E1.1 Hierarchy domain | M | Dev A (Sonnet) | merged 42ed62c | [x] |
-| E1.2 Field catalogue + value checks | M | Dev B (Sonnet) | merged 5740e85 (1 fix round) | [x] |
-| E1.3 Seed + data layer | M | Dev C (Sonnet) | merged e037899 (10,292 web tests green) | [x] |
-| E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | merged b1c2c55 (1 fix round) | [x] |
-| E1.6 Style form + detail by department | L | Dev B (Sonnet) | merged 462734e (1 fix round, 5,261 tests) | [x] |
-| E1.7 Stock report "By product level" | M | Dev C (Sonnet) | merged 661dabf (1 fix round) | [x] |
-| E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | merged 79750b3 (1 fix round, 9,947 tests) | [x] |
-| E1.8 Per-SKU values | M | Dev B (Sonnet) | merged dd53fd1 (1 fix round, 1,412 stock tests) | [x] |
-| E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | merged c30d435 (1,327 stock tests) | [x] |
-| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | merged f1ca51b · 154 e2e + Pages green · published gh-pages 838fcc5 | [x] |
+| E8 inception: research, spec, stories, waves | — | Planner (Opus) | in progress | [.] |
 
-Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
+### Done epics
+| Epic | Result | Status |
+|---|---|---|
+| E1 Product hierarchy + named attributes | 10 stories, published gh-pages 838fcc5, approved 2026-12-17 | [x] |
 
 ### Up next (after E1)
 | Order | Epic | Size | Status |
 |---|---|---|---|
-| 1 | E8 Editable chart of accounts + store P&L | L | [ ] |
+| 1 | E8 Editable chart of accounts + store P&L | L | [.] |
 | 2 | E11 Suggested buys | M | [ ] |
 | 3 | E16 Stage list + multi-level BOM | L | [ ] |
 | 4 | E17 + E18 BOM shortage to buys; production stage board | S + L | [ ] |
@@ -326,7 +321,7 @@ Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · res
 - UX flow design (Fable) and initiative with 28 epics + founder questions Q1–Q15 [x]
 - Founder answers: B2B yes; own website + stores only; CSV + Save as PDF; stage split across jobbers allowed; rest demo defaults [x]
 Thread A — founder's test thread (order → stock → buy → make → deliver)
-- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (all 10 stories merged and published; waiting for founder approval)
+- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [x] f1ca51b (approved 2026-12-17)
   - E1.1 Hierarchy domain (division/section/department schemas, path, retire rule) [x] 42ed62c
   - E1.2 Field catalogue + founder field definitions + value checks [x] 5740e85
   - E1.3 Seed (2 divisions, 5 sections, 11 departments) + data layer [x] e037899
@@ -337,7 +332,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
   - E1.8 Per-SKU values on the SKU page [x] dd53fd1
   - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
-- E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
+- E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [.] (inception: research + stories)
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]

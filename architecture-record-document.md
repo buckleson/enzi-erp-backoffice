@@ -412,3 +412,10 @@ User request: todo.md opens with a live board — agents working now (agent, mod
 current epic's stories (owner, stage, status) and the upcoming epics — so the founder can see from the markdown who is doing what.
 The orchestrator updates it whenever an agent starts or finishes (agents in worktrees do not edit todo.md, so parallel writers
 never conflict on it). Every row still ends with the R8 marker; the detailed phase lists below stay as the record.
+
+#### Approval — E1 Product hierarchy (2026-12-17)
+The founder approved E1 as published (gh-pages 838fcc5, main f1ca51b): "Approve, start E8".
+Retrospective (BMAD Learn and adjust): 10 stories, 5 fix rounds, none needed a second round. Edge-test writers caught 5 real bugs and
+1 gap before merge. Keep: run each story's module suite on top of latest main before merging (found a stale overview test); rule on
+older "no edit controls" tests whenever a new permitted action is added; Haiku runs strictly one heavy job at a time. Change for E8:
+the inception planner lists existing tests that a schema change will break (spec-change list) up front, as E1 did — it saved rounds.
