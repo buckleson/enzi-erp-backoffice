@@ -406,3 +406,9 @@ carries gender; `category`/`gender` stay on the style as copies (lookbook, simil
 saved row reseeds the store and 13 fixtures build Styles. Per-SKU values live on the style keyed by SKU id. Levels are retired, never
 deleted, refused while active styles sit below. Setup lives at /stock/styles/setup (no nav change), permission `style.manage`.
 Demo defaults D1–D11 in the epic file are labelled and changeable by the founder.
+
+#### ADR-065 addendum 1 — live board in todo.md (2026-12-17)
+User request: todo.md opens with a live board — agents working now (agent, model, role, task, worktree, status), a Kanban of the
+current epic's stories (owner, stage, status) and the upcoming epics — so the founder can see from the markdown who is doing what.
+The orchestrator updates it whenever an agent starts or finishes (agents in worktrees do not edit todo.md, so parallel writers
+never conflict on it). Every row still ends with the R8 marker; the detailed phase lists below stay as the record.

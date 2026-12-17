@@ -2,6 +2,42 @@
 
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
+## Live board (updated by the orchestrator each time an agent starts or finishes)
+**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes · **Agents working now:** 1
+
+### Agents now
+| Agent | Model | Role | Working on | Worktree / branch | Status |
+|---|---|---|---|---|---|
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 2 | main | [.] |
+| Test runner | Haiku | runs checks, reports | E1.3 full web suite (11k tests, chunks) + lint + typecheck | e1-3-seed | [.] |
+
+### Kanban — E1
+| Story | Size | Owner (agent) | Stage | Status |
+|---|---|---|---|---|
+| E1.1 Hierarchy domain | M | Dev A (Sonnet) | merged 42ed62c | [x] |
+| E1.2 Field catalogue + value checks | M | Dev B (Sonnet) | merged 5740e85 (1 fix round) | [x] |
+| E1.3 Seed + data layer | M | Dev C (Sonnet) | built · edge tests green · full run in progress | [.] |
+| E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | waits for E1.3 | [ ] |
+| E1.6 Style form + detail by department | L | Dev B (Sonnet) | waits for E1.3 | [ ] |
+| E1.7 Stock report "By product level" | M | Dev C (Sonnet) | waits for E1.3 | [ ] |
+| E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | after E1.4 | [ ] |
+| E1.8 Per-SKU values | M | Dev B (Sonnet) | after E1.6 | [ ] |
+| E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | after E1.7 | [ ] |
+| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
+
+Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
+
+### Up next (after E1)
+| Order | Epic | Size | Status |
+|---|---|---|---|
+| 1 | E8 Editable chart of accounts + store P&L | L | [ ] |
+| 2 | E11 Suggested buys | M | [ ] |
+| 3 | E16 Stage list + multi-level BOM | L | [ ] |
+| 4 | E17 + E18 BOM shortage to buys; production stage board | S + L | [ ] |
+| 5 | E19 WIP value | M | [ ] |
+| 6 | E25 Deliver on the order (B2B) | L | [ ] |
+| last | E29 Storefront website | L | [ ] |
+
 ## Phase 0 — Setup (orchestrator)
 - Project rules frozen in CLAUDE.md [x]
 - Plan file docs/plan.md [x]
