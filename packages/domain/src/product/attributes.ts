@@ -74,15 +74,20 @@ const record = {
 
 const STANDARD_KEYS = new Set(STANDARD_ATTRIBUTES.map((a) => a.key));
 
-/** Slug of a label, e.g. "Inseam in cm" -> "inseam-in-cm". Throws for an empty slug or a standard key. */
-export function keyOf(label: string): string {
-  const key = label
+const slug = (text: string) =>
+  text
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+const STANDARD_SLUGS = new Set(STANDARD_ATTRIBUTES.flatMap((a) => [slug(a.key.replace(/([a-z])([A-Z])/g, "$1 $2")), slug(a.label)]));
+
+/** Slug of a label, e.g. "Inseam in cm" -> "inseam-in-cm". Throws for an empty slug or one that matches a standard field's key or label. */
+export function keyOf(label: string): string {
+  const key = slug(label);
   if (!key) throw new Error("Give the field a name with letters or digits.");
-  if (STANDARD_KEYS.has(key)) throw new Error("That name is already a standard field.");
+  if (STANDARD_SLUGS.has(key)) throw new Error("That name is already a standard field.");
   return key;
 }
 

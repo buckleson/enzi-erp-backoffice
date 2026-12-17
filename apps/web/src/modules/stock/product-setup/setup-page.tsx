@@ -17,6 +17,7 @@ import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
 import { ALL, stylesHooks } from "../styles/data";
 import { departmentHooks, divisionHooks, sectionHooks, useProductTree } from "./data";
+import { FieldsSection } from "./fields-section";
 import { LevelDialog, type DepartmentValues, type DivisionValues, type LevelValues, type SectionValues } from "./level-dialog";
 
 type Editing = { kind: LevelKind; parentId?: string; existing?: Division | Section | Department };
@@ -164,6 +165,7 @@ export function SetupPage() {
           </li>
         ))}
       </ul>
+      <FieldsSection tree={tree} styles={styles} />
       {editing && (
         <LevelDialog
           kind={editing.kind}
