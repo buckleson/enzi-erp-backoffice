@@ -3,23 +3,25 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 3
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 2 | main | [.] |
-| Test runner | Haiku | runs checks | E8.2 domain + web money/selling/buying, lint, typecheck | e8-2-journal-statements | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 3 | main | [.] |
+| Dev A | Sonnet | developer | E8.5 Reports + trial balance on the live chart | e8-5-reports-live-chart | [.] |
+| Dev B | Sonnet | developer | E8.6 Chart of accounts screen | e8-6-chart-screen | [.] |
+| Dev C | Sonnet | developer | E8.4 Posting runner: live chart, store tags | e8-4-posting-runner | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
 | E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | merged 5bc5ba1 (1 fix round, 8,894 domain tests) | [x] |
-| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | edge tests green (1,095) · full run (Haiku) | [.] |
+| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | merged 1a2274e (8,945 domain + 4,169 web tests) | [x] |
 | E8.3 Chart seed and data layer | M | Dev B (Sonnet) | merged 69b9530 (1,254 tests) | [x] |
-| E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
-| E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | after E8.2 + E8.3 | [ ] |
-| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | after E8.3 | [ ] |
+| E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | building | [.] |
+| E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | building | [.] |
+| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | building | [.] |
 | E8.7 Store P&L report | M | Dev B (Sonnet) | after E8.4 | [ ] |
 | E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
 | E8.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
@@ -344,11 +346,11 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
 - E8 Editable chart of accounts + store P&L (ADR-068) [.] (stories in docs/bmad/epics/e8-chart-of-accounts.md)
   - E8.1 Chart domain: sub-types, account records, rules [x] 5bc5ba1
-  - E8.2 Chart-aware journal, statements, store P&L function, store tag [.] (full run)
+  - E8.2 Chart-aware journal, statements, store P&L function, store tag [x] 1a2274e
   - E8.3 Chart seed (45 accounts) and data layer [x] 69b9530
-  - E8.4 Posting runner: live chart, store tags, all-lines refusal [ ]
-  - E8.5 Reports and trial balance on the live chart [ ]
-  - E8.6 Chart of accounts screen [ ]
+  - E8.4 Posting runner: live chart, store tags, all-lines refusal [.] (building)
+  - E8.5 Reports and trial balance on the live chart [.] (building)
+  - E8.6 Chart of accounts screen [.] (building)
   - E8.7 Store P&L report [ ]
   - E8.8 Manual journal: live accounts, store per line [ ]
   - E8.9 E2E and publish [ ]
