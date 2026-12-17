@@ -3,14 +3,13 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 2
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 4 | main | [.] |
-| Dev B | Sonnet | developer | E8.7 Store P&L report | e8-7-store-pnl | [.] |
-| Dev C | Sonnet | developer | E8.8 Manual journal (final verify on top of E8.4) | e8-8-manual-journal | [.] |
+| Test writer | Opus | edge-case tests | E8.7 Store P&L report | e8-7-store-pnl | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
@@ -21,8 +20,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | merged 1c2a381 (1 fix round, 2,895 tests) | [x] |
 | E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | merged eb1fe18 (1,404 tests) | [x] |
 | E8.6 Chart of accounts screen | L | Dev B (Sonnet) | merged 7edfb79 (1 fix round, 702 tests) | [x] |
-| E8.7 Store P&L report | M | Dev B (Sonnet) | building | [.] |
-| E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | built · final verify on top of E8.4 | [.] |
+| E8.7 Store P&L report | M | Dev B (Sonnet) | built (+ SG note, period test; 80 tests) · edge tests (Opus) | [.] |
+| E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | merged 9ac5330 (719 money tests) | [x] |
 | E8.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
@@ -351,7 +350,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.5 Reports and trial balance on the live chart [x] eb1fe18
   - E8.6 Chart of accounts screen [x] 7edfb79
   - E8.7 Store P&L report [.] (building)
-  - E8.8 Manual journal: live accounts, store per line [.] (building)
+  - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
   - E8.9 E2E and publish [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
