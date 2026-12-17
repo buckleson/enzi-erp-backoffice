@@ -9,7 +9,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 5 (last) | main | [.] |
-| Dev C | Sonnet | developer | E1.9 end-to-end test (Playwright) | e1-9-e2e | [.] |
+| Test runner | Haiku | runs checks | E1 final gate: build, whole e2e suite, Pages build + e2e | e1-9-e2e | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -23,7 +23,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | merged 79750b3 (1 fix round, 9,947 tests) | [x] |
 | E1.8 Per-SKU values | M | Dev B (Sonnet) | merged dd53fd1 (1 fix round, 1,412 stock tests) | [x] |
 | E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | merged c30d435 (1,327 stock tests) | [x] |
-| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | building | [.] |
+| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | e2e 1 + edge 4 passing · final gate (Haiku) | [.] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
