@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-17 — E1 Product hierarchy built (10 stories), published gh-pages 838fcc5 (main f1ca51b); waiting for founder approval
+**Updated:** 2026-12-17 — E8 Editable chart of accounts + store P&L built (9 stories), published gh-pages 51ac41e (main 7a55fc7); waiting for founder approval. E1 approved.
 
 ## State
 - Approved modules: Buying, Stock, Warehouse, Selling, wave G gap closure, Phase 5 Production and Quality (approved 2026-12-14).
@@ -22,18 +22,23 @@
 - ENZI-ERP-V1 (user's own repo): Postgres + S3 containers run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri). Screenshots in sources/benchmark/enzi-erp-v1-screens/.
 
 ## Next step
-1. Founder reviews E1 on https://vjk7989.github.io/enzi-erp-backoffice/ — Stock › Styles and sizes › "Product setup" (divisions,
-   sections, departments with defaults; founder fields), New style (department first), styles list filters, SKU page Details,
-   Stock › Reports › "By product level". On approval: record the approval in the ADR log, short retrospective, mark E1 [x].
-2. Then Thread A continues: E8 editable chart + store P&L (needs an ADR superseding ADR-055's frozen chart) → E11 suggested buys →
-   E16 stage list + multi-level BOM → E17 + E18 → E19 → E25. Epic inception first (lean-planner writes stories, like
-   docs/bmad/epics/e1-product-hierarchy.md), research per module, then build under R2.
-3. todo.md opens with a live board (agents now / kanban / up next) — update it on every agent start/finish (ADR-065 addendum 1).
-4. E29 storefront website is the last epic (founder request). After the modules: AI CRM study with the founder.
-5. Follow-ups in todo "Phase 0 — Follow-ups"; new small one: shared number check accepts "0x10" as a number (Number()).
-E1 lessons: run each story's full module suite on top of latest main before merging (E1.8 found an old overview test only then);
-older "no edit buttons" tests need a ruling when a new permitted action is added; first Pages load can show stale CSS (reload).
-GitHub CLI: active account must be vjk7989 (it had switched to another account once; `gh auth switch -u vjk7989`).
+1. Founder reviews E8 on https://vjk7989.github.io/enzi-erp-backoffice/ (sign in as Finance):
+   Money › Books › "Chart of accounts" (add / edit / retire / bring back; System pills; headings 6300, 6400);
+   Money › Journals › Post pending, then a manual journal on 6310 Store rent with a store per line;
+   trial balance (heading subtotals); Money › Reports › "Store P&L" (store columns, Not by store, Company total, period, CSV).
+   Journals are not seeded: the Store P&L is empty until "Post pending" runs. On approval: record approval + retrospective in the
+   ADR log, mark E8 [x], board to the next epic.
+2. Thread A continues: E11 suggested buys (ENZI-ERP-V1 C3 replenishment formula, docs/benchmark/census/enzi-erp-v1-review-2.md)
+   → E16 stage list + multi-level BOM → E17 + E18 → E19 (adds WIP system account to STARTER_CHART; list the 37-account tests) → E25.
+   Inception first (lean-planner), research per module, then build under R2.
+3. todo.md live board — update on every agent start/finish (ADR-065 addendum 1).
+4. E29 storefront is the last epic; ENZI-ERP-V1 D2 rules + tokens noted in review-2 (check tokens against sources/pdf/enzi-intro.md).
+5. Follow-ups (todo "Phase 0 — Follow-ups"): "0x10" number check; dialogs opened by state lose focus on close (no DialogTrigger,
+   e.g. money/chart/chart-page.tsx:96) — app-wide a11y fix; epic R5 wording ("bring back always allowed") vs the heading rule.
+E8 lessons: stories that depend on another story's web wiring (E8.8 on E8.4) must wait for its merge, or tests go red for the wrong
+reason; spec-change lists missed 3 old tests (book detail 37→45, finance "Edit chart", inactive-not-retired store fixture) — rule them
+like E1 (exempt only the new permitted action); ask the test writer for a currency-bearing money format check on every new sentence.
+GitHub CLI: active account must be vjk7989 (`gh auth switch -u vjk7989`).
 
 ## Resources
 cpu 16 logical | ram 15.4 GB | GTX 1650 4 GB | developers 3 | heavy jobs at once 1

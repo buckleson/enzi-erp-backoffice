@@ -3,13 +3,12 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 0
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 release | main | [.] |
-| Test runner | Haiku | runs checks | E8 release gate: all unit suites, lint, typecheck, whole e2e, Pages build + e2e | main | [.] |
+| Orchestrator | Opus | waiting for founder review of E8 | — | main | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
@@ -22,7 +21,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E8.6 Chart of accounts screen | L | Dev B (Sonnet) | merged 7edfb79 (1 fix round, 702 tests) | [x] |
 | E8.7 Store P&L report | M | Dev B (Sonnet) | merged d9d0f53 (1 fix round, 787 tests) | [x] |
 | E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | merged 9ac5330 (719 money tests) | [x] |
-| E8.9 End-to-end test + publish | M | Dev C (Sonnet) | e2e merged 7a55fc7 (9 browser tests) · release gate (Haiku) · then publish | [.] |
+| E8.9 End-to-end test + publish | M | Dev C (Sonnet) | merged 7a55fc7 · gate green (domain 8,945 · web 11,778 · e2e 163 · pages 2) · published gh-pages 51ac41e | [x] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
@@ -59,6 +58,8 @@ Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) 
   - S0.3.1 Affected-only workflow 235b2fe (GitHub green: code push 7/7 tasks, docs push 0 tasks) [x]
 
 ## Phase 0 — Follow-ups
+- Dialogs opened by state (no DialogTrigger) send focus to <body> on close, e.g. money/chart/chart-page.tsx:96; fix app-wide [ ]
+- Epic E8 R5 says "bring back always allowed"; the heading rule refuses a child under a retired heading. Reword R5 [ ]
 - Demo seed: PO-IN-000224 shows "materials issued" though prd-000001 has stage reports (the app moves the PO on the first report entered in the app; changing the seed breaks 11 tests and the all-statuses seed check — needs another materials-issued PO first) [ ]
 - DataTable remounts its rows when a screen passes inline columns with cell functions, so an input above the table can detach row controls (found in S6.20 day close, fixed there with useMemo); check other screens or fix once in @enzi/ui [ ]
 - Demo seed: GRN-000012 (PO-SG-000001) has no stock movements, so posting draft LC-000002 raises SG GL inventory but not stock value (found in S6.24 e2e) [ ]
@@ -342,7 +343,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
   - E1.8 Per-SKU values on the SKU page [x] dd53fd1
   - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
-- E8 Editable chart of accounts + store P&L (ADR-068) [.] (stories in docs/bmad/epics/e8-chart-of-accounts.md)
+- E8 Editable chart of accounts + store P&L (ADR-068) [.] (built and published; waiting for founder approval)
   - E8.1 Chart domain: sub-types, account records, rules [x] 5bc5ba1
   - E8.2 Chart-aware journal, statements, store P&L function, store tag [x] 1a2274e
   - E8.3 Chart seed (45 accounts) and data layer [x] 69b9530
@@ -351,7 +352,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.6 Chart of accounts screen [x] 7edfb79
   - E8.7 Store P&L report [x] d9d0f53
   - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
-  - E8.9 E2E and publish [.] (e2e merged 7a55fc7; release gate, then publish)
+  - E8.9 E2E and publish [x] 7a55fc7 (gh-pages 51ac41e)
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
