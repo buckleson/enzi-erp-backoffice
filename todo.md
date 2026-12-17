@@ -3,15 +3,14 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 3
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 2
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 3 merges | main | [.] |
-| Test runner | Haiku | runs checks | E8.6 money/reports, lint, typecheck | e8-6-chart-screen | [.] |
-
-Queued for a full run (one heavy run at a time): E8.4 (fix round 1 green, 101 tests).
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 waves 3-4 | main | [.] |
+| Test runner | Haiku | runs checks | E8.4 money/reports/selling/attention, lint, typecheck | e8-4-posting-runner | [.] |
+| Dev C | Sonnet | developer | E8.8 Manual journal: live accounts, store per line | e8-8-manual-journal | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
@@ -19,11 +18,11 @@ Queued for a full run (one heavy run at a time): E8.4 (fix round 1 green, 101 te
 | E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | merged 5bc5ba1 (1 fix round, 8,894 domain tests) | [x] |
 | E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | merged 1a2274e (8,945 domain + 4,169 web tests) | [x] |
 | E8.3 Chart seed and data layer | M | Dev B (Sonnet) | merged 69b9530 (1,254 tests) | [x] |
-| E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | edge tests green · fix round 1 (no-status store = active) green · waiting for full run | [.] |
+| E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | edge tests green · fix round 1 (no-status store = active) green · full run (Haiku) | [.] |
 | E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | merged eb1fe18 (1,404 tests) | [x] |
-| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | edge tests found 1 bug (bring back under retired heading) · fixed · full run (Haiku) | [.] |
+| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | merged 7edfb79 (1 fix round, 702 tests) | [x] |
 | E8.7 Store P&L report | M | Dev B (Sonnet) | after E8.4 | [ ] |
-| E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
+| E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | building | [.] |
 | E8.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
@@ -350,9 +349,9 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.3 Chart seed (45 accounts) and data layer [x] 69b9530
   - E8.4 Posting runner: live chart, store tags, all-lines refusal [.] (building)
   - E8.5 Reports and trial balance on the live chart [x] eb1fe18
-  - E8.6 Chart of accounts screen [.] (building)
+  - E8.6 Chart of accounts screen [x] 7edfb79
   - E8.7 Store P&L report [ ]
-  - E8.8 Manual journal: live accounts, store per line [ ]
+  - E8.8 Manual journal: live accounts, store per line [.] (building)
   - E8.9 E2E and publish [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
