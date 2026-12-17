@@ -1,4 +1,5 @@
 import { localToday } from "@enzi/domain/dates";
+import { levelPath, type HierarchyTree, type LevelKind } from "@enzi/domain/product/hierarchy";
 import { skusOf, type Sku, type Style } from "@enzi/domain/product/style";
 import { balances, isMaterialSku, onHand, type Movement, type MovementKind, type StockState } from "@enzi/domain/stock/ledger";
 import type { StockLevel } from "@enzi/domain/stock/levels";
@@ -103,6 +104,34 @@ export function valuationRows(movements: readonly Movement[], styles: readonly S
     sums.set(key, hit);
   }
   return [...sums.values()];
+}
+
+/**
+ * Styles, pieces and value (pieces x style cost, all states, garments only) by division, section or department, as of a date.
+ * Grouped by level id, so same-named levels under different parents stay apart; labels join the names with " · ". A style is grouped under its current department.
+ */
+export function levelRows(movements: readonly Movement[], styles: readonly Style[], tree: HierarchyTree, asOf: string, level: LevelKind) {
+  const styleOfSku = new Map(skusOfStyles(styles).map((k) => [k.id, styles.find((s) => s.id === k.styleId)]));
+  const sums = new Map<string, { name: string; styleIds: Set<string>; qty: number; value: number }>();
+  for (const r of garmentBalances(movements, asOf)) {
+    if (r.qty === 0) continue;
+    const style = styleOfSku.get(r.skuId);
+    const path = style?.departmentId ? levelPath(style.departmentId, tree) : null;
+    const key = path ? path[level].id : "";
+    const name = !path
+      ? "No department"
+      : level === "division"
+        ? path.division.name
+        : level === "section"
+          ? `${path.division.name} · ${path.section.name}`
+          : `${path.division.name} · ${path.section.name} · ${path.department.name}`;
+    const hit = sums.get(key) ?? { name, styleIds: new Set<string>(), qty: 0, value: 0 };
+    if (style) hit.styleIds.add(style.id);
+    hit.qty = r3(hit.qty + r.qty);
+    hit.value = r3(hit.value + r.qty * (style?.cost ?? 0));
+    sums.set(key, hit);
+  }
+  return [...sums.values()].map((h) => ({ name: h.name, styles: h.styleIds.size, qty: h.qty, value: h.value })).sort((x, y) => x.name.localeCompare(y.name));
 }
 
 const SENT: readonly Transfer["status"][] = ["dispatched", "received", "received-short", "closed"];

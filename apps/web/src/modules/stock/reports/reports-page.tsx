@@ -2,6 +2,7 @@
 
 import { canSee } from "@enzi/domain/access";
 import { localToday } from "@enzi/domain/dates";
+import type { LevelKind } from "@enzi/domain/product/hierarchy";
 import { MOVEMENT_KINDS, reverse, type Movement, type MovementKind } from "@enzi/domain/stock/ledger";
 import { Button, DataTable, Field, FilterChips, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, formatDate, formatINR } from "@enzi/ui";
 import { useSearchParams } from "next/navigation";
@@ -11,6 +12,7 @@ import { AccessDenied } from "@/src/shell/access-denied";
 import { PageHeader } from "@/src/shell/page-header";
 import { downloadCsv, toCsv, type CsvCell } from "@/src/modules/buying/reports/csv";
 import { useMasters } from "@/src/modules/buying/masters";
+import { useProductTree } from "../product-setup/data";
 import { useAppendMovements, useMovements } from "../ledger/data";
 import { ALL as ALL_STYLES, stylesHooks } from "../styles/data";
 import { ALL as ALL_LEVELS, levelHooks } from "../levels/data";
@@ -18,7 +20,7 @@ import { ALL as ALL_TRANSFERS, transferHooks } from "../transfers/data";
 import { statusLabel } from "../transfers/ui";
 import { STATE_LABEL } from "../overview/views";
 import { ReverseDialog } from "./reverse-dialog";
-import { AGEING_BUCKETS, ageingRows, dateOf, isReversed, movementRegister, onHandRows, reversalLegs, reversible, skusOfStyles, stockOuts, transferRegister, valuationRows } from "./aggregate";
+import { AGEING_BUCKETS, ageingRows, dateOf, isReversed, movementRegister, onHandRows, reversalLegs, reversible, skusOfStyles, levelRows, stockOuts, transferRegister, valuationRows } from "./aggregate";
 
 const REPORTS = [
   { value: "on-hand", label: "On hand" },
@@ -26,6 +28,7 @@ const REPORTS = [
   { value: "stock-outs", label: "Stock-outs" },
   { value: "valuation", label: "Valuation" },
   { value: "ageing", label: "Stock ageing" },
+  { value: "product-level", label: "By product level" },
   { value: "transfers", label: "Transfer register" },
 ];
 
@@ -40,7 +43,7 @@ interface Table {
   note?: string;
   cols: Col[];
   rows: CsvCell[][];
-  /** Ageing only: the totals line, shown above the table and last in the CSV; not a table row. */
+  /** Ageing and By product level: the totals line, shown above the table and last in the CSV; not a table row. */
   totals?: CsvCell[];
   /** Movements register only: the movement behind each row. */
   movementIds?: string[];
@@ -51,7 +54,12 @@ const reverseText = (x: Movement) => {
   if (x.kind === "bin-move") return `Reverse bin-move of ${n} pieces. Both sides are reversed.`;
   return `Reverse ${x.kind}, ${x.qty < 0 ? "removing" : "adding"} ${n} pieces.`;
 };
-const inr = (v: CsvCell) => formatINR(Number(v));
+const LEVELS: { value: LevelKind; label: string }[] = [
+  { value: "division", label: "Division" },
+  { value: "section", label: "Section" },
+  { value: "department", label: "Department" },
+];
+const inr =(v: CsvCell) => formatINR(Number(v));
 const date = (v: CsvCell) => (v === "" ? "" : formatDate(String(v)));
 
 export function StockReportsPage() {
@@ -63,10 +71,12 @@ export function StockReportsPage() {
   const sty = stylesHooks.useList(ALL_STYLES);
   const lv = levelHooks.useList(ALL_LEVELS);
   const tr = transferHooks.useList(ALL_TRANSFERS);
+  const tree = useProductTree();
 
   const today = localToday();
   const asked = useSearchParams().get("report");
   const [report, setReport] = useState(REPORTS.some((r) => r.value === asked) ? (asked as string) : "on-hand");
+  const [level, setLevel] = useState<LevelKind>("department");
   const [asOf, setAsOf] = useState(today);
   const [from, setFrom] = useState(`${today.slice(0, 4)}-01-01`);
   const [to, setTo] = useState(today);
@@ -145,6 +155,17 @@ export function StockReportsPage() {
           cols: [{ header: "Place" }, { header: "Owner" }, { header: "Pieces", numeric: true }, { header: "Value", numeric: true, show: inr }],
           rows: valuationRows(movements, styles, asOf).map((r) => [place(r.locationId), owner(r.ownerId), r.qty, r.value]),
         };
+      case "product-level": {
+        const rows = levelRows(movements, styles, tree, asOf, level);
+        const sum = (f: (r: (typeof rows)[number]) => number) => Math.round(rows.reduce((t, r) => t + f(r), 0) * 1000) / 1000;
+        return {
+          title: "By product level",
+          note: "Pieces in every state times the style cost, as of the date. A style is reported under its current department.",
+          cols: [{ header: "Level" }, { header: "Styles", numeric: true }, { header: "Pieces", numeric: true }, { header: "Value", numeric: true, show: inr }],
+          rows: rows.map((r): CsvCell[] => [r.name, r.styles, r.qty, r.value]),
+          ...(rows.length > 0 ? { totals: ["Total", sum((r) => r.styles), sum((r) => r.qty), sum((r) => r.value)] } : {}),
+        };
+      }
       case "transfers":
         return {
           title: "Transfer register",
@@ -172,7 +193,7 @@ export function StockReportsPage() {
       default:
         return null;
     }
-  }, [report, asOf, from, to, kind, placeId, skuId, rangeInvalid, movements, styles, skus, tr.data, lv.data, m.locations, m.companies]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [report, asOf, level, tree, from, to, kind, placeId, skuId, rangeInvalid, movements, styles, skus, tr.data, lv.data, m.locations, m.companies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const columns: ComponentProps<typeof DataTable<CsvCell[]>>["columns"] = (table?.cols ?? []).map((c, i) => ({
     id: `c${i}`,
@@ -217,7 +238,7 @@ export function StockReportsPage() {
   };
 
   const exportCsv = () => {
-    if (table) downloadCsv(`stock-${report}-${report === "movements" ? `${from}-to-${to}` : report === "on-hand" || report === "valuation" || report === "ageing" ? asOf : today}.csv`, toCsv(table.cols.map((c) => c.header), table.totals ? [...table.rows, table.totals] : table.rows));
+    if (table) downloadCsv(`stock-${report}-${report === "movements" ? `${from}-to-${to}` : report === "on-hand" || report === "valuation" || report === "ageing" || report === "product-level" ? asOf : today}.csv`, toCsv(table.cols.map((c) => c.header), table.totals ? [...table.rows, table.totals] : table.rows));
   };
 
   if (!canSee(user, "stock")) return <AccessDenied area="Stock" />;
@@ -240,7 +261,7 @@ export function StockReportsPage() {
         </Field>
   );
 
-  const needsAsOf = report === "on-hand" || report === "valuation" || report === "ageing";
+  const needsAsOf = report === "on-hand" || report === "valuation" || report === "ageing" || report === "product-level";
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -264,6 +285,22 @@ export function StockReportsPage() {
             </Field>
           )}
           {report === "ageing" && placeField}
+          {report === "product-level" && (
+            <Field label="Level" htmlFor="srep-level">
+              <Select value={level} onValueChange={(v) => setLevel(v as LevelKind)}>
+                <SelectTrigger id="srep-level" className="w-44">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LEVELS.map((l) => (
+                    <SelectItem key={l.value} value={l.value}>
+                      {l.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
           {report === "movements" && (
             <>
               <Field label="From" htmlFor="srep-from">
@@ -315,14 +352,16 @@ export function StockReportsPage() {
           {table.note && <p className="text-xs text-muted-foreground">{table.note}</p>}
           {table.totals && (
             <p className="text-sm font-medium" aria-label="Totals">
-              Total on hand: {table.totals[6]} pieces ({AGEING_BUCKETS.map((b, i) => `${b} days: ${table.totals![2 + i]}`).join(" · ")})
+              {report === "product-level"
+                ? `Total: ${table.totals[1]} styles · ${table.totals[2]} pieces · ${inr(table.totals[3])}`
+                : `Total on hand: ${table.totals[6]} pieces (${AGEING_BUCKETS.map((b, i) => `${b} days: ${table.totals![2 + i]}`).join(" · ")})`}
             </p>
           )}
           <DataTable
             data={withActions ? table.rows.map((r, i) => [...r, table.movementIds![i]]) : table.rows}
             columns={columns}
             caption={`${table.rows.length} ${table.rows.length === 1 ? "row" : "rows"}`}
-            loading={lv.isPending || mv.isPending || sty.isPending || tr.isPending || m.loading}
+            loading={tree.isPending || lv.isPending || mv.isPending || sty.isPending || tr.isPending || m.loading}
             emptyText="Nothing matches."
           />
         </section>
