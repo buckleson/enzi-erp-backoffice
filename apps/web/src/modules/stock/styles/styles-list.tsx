@@ -1,25 +1,123 @@
 "use client";
 
+import { STANDARD_ATTRIBUTES, type AttributeDefinition, type AttributeField } from "@enzi/domain/product/attributes";
+import { levelPath } from "@enzi/domain/product/hierarchy";
 import { skusOf, STYLE_CATEGORIES, type Style } from "@enzi/domain/product/style";
-import { Button, DataTable, FilterChips, StatusPill, Swatch, formatINR, statusTone } from "@enzi/ui";
+import {
+  Button,
+  DataTable,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Field,
+  FilterChips,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  StatusPill,
+  Swatch,
+  formatINR,
+  statusTone,
+} from "@enzi/ui";
 import Link from "next/link";
 import { useState, type ComponentProps } from "react";
 import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
 import { recordHref } from "@/src/shell/links";
 import { canManageStyles } from "./access";
+import { useProductTree } from "../product-setup/data";
 import { ALL, launchText, stylesHooks } from "./data";
 
 const CHIPS = [{ value: "all", label: "All" }, ...STYLE_CATEGORIES.map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }))];
+
+const NONE = "all";
+const retiredMark = (status: string) => (status === "retired" ? " (retired)" : "");
+
+/** Style-level fields a style can carry: the standard catalogue plus active founder fields (each key once). */
+function styleFields(defs: AttributeDefinition[]): AttributeField[] {
+  const standard = STANDARD_ATTRIBUTES.filter((a) => a.appliesTo === "style").map((a): AttributeField => ({ ...a, required: false }));
+  const keys = new Set(standard.map((a) => a.key));
+  const founder = defs
+    .filter((d) => d.status === "active" && d.appliesTo === "style" && !keys.has(d.key))
+    .sort((a, b) => a.label.localeCompare(b.label))
+    .map((d): AttributeField => ({ key: d.key, label: d.label, type: d.type, options: d.options, group: d.group, appliesTo: d.appliesTo, required: d.required }));
+  return [...standard, ...founder];
+}
+
+function matchesValue(field: AttributeField, have: string | number | undefined, want: string): boolean {
+  if (want.trim() === "") return true;
+  if (have === undefined) return false;
+  if (field.type === "text") return String(have).toLowerCase().includes(want.trim().toLowerCase());
+  if (field.type === "number") return Number(have) === Number(want);
+  return String(have) === want;
+}
+
+function AllSelect({ id, label, value, onChange, options }: { id: string; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <Field label={label} htmlFor={id}>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={id} className="w-52">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NONE}>All</SelectItem>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
 
 export function StylesList() {
   const { user } = useSession();
   const manage = canManageStyles(user);
   const { data, isPending } = stylesHooks.useList(ALL);
+  const tree = useProductTree();
   const [category, setCategory] = useState("all");
+  const [division, setDivision] = useState(NONE);
+  const [section, setSection] = useState(NONE);
+  const [department, setDepartment] = useState(NONE);
+  const [fieldKey, setFieldKey] = useState(NONE);
+  const [fieldValue, setFieldValue] = useState("");
+  const [extra, setExtra] = useState<string[]>([]);
+
+  const fields = styleFields(tree.fields);
+  const filterField = fields.find((f) => f.key === fieldKey);
+  const pathOf = (s: Style) => (s.departmentId ? levelPath(s.departmentId, tree) : null);
+
+  const divisionName = (id: string) => tree.divisions.find((d) => d.id === id)?.name ?? "";
+  const sectionOptions = tree.sections
+    .filter((s) => division === NONE || s.divisionId === division)
+    .map((s) => ({ value: s.id, label: `${divisionName(s.divisionId)} · ${s.name}${retiredMark(s.status)}` }));
+  const departmentOptions = tree.departments.flatMap((d) => {
+    const p = levelPath(d.id, tree);
+    if (!p || (division !== NONE && p.division.id !== division) || (section !== NONE && p.section.id !== section)) return [];
+    return [{ value: d.id, label: `${p.division.name} · ${p.section.name} · ${d.name}${retiredMark(d.status)}` }];
+  });
 
   const all = data?.items ?? [];
-  const shown = all.filter((s) => category === "all" || s.category === category);
+  const shown = all.filter((s) => {
+    if (category !== "all" && s.category !== category) return false;
+    const p = pathOf(s);
+    if (division !== NONE && p?.division.id !== division) return false;
+    if (section !== NONE && p?.section.id !== section) return false;
+    if (department !== NONE && s.departmentId !== department) return false;
+    return !filterField || matchesValue(filterField, s.attributes?.[filterField.key], fieldValue);
+  });
+
+  const addable = fields.filter((f) => !extra.includes(f.key));
+  const fieldColumns: ComponentProps<typeof DataTable<Style>>["columns"] = extra.flatMap((key) => {
+    const f = fields.find((x) => x.key === key);
+    return f ? [{ id: `field-${f.key}`, header: f.label, accessorFn: (s: Style) => s.attributes?.[f.key] ?? "" }] : [];
+  });
 
   const columns: ComponentProps<typeof DataTable<Style>>["columns"] = [
     {
@@ -32,6 +130,9 @@ export function StylesList() {
       ),
     },
     { accessorKey: "code", header: "Code", cell: ({ getValue }) => <span className="font-mono text-[13px]">{getValue<string>()}</span> },
+    { id: "division", header: "Division", accessorFn: (s) => pathOf(s)?.division.name ?? "" },
+    { id: "section", header: "Section", accessorFn: (s) => pathOf(s)?.section.name ?? "" },
+    { id: "department", header: "Department", accessorFn: (s) => pathOf(s)?.department.name ?? "" },
     { accessorKey: "category", header: "Category", cell: ({ getValue }) => <span className="capitalize">{getValue<string>()}</span> },
     {
       id: "colours",
@@ -47,6 +148,7 @@ export function StylesList() {
         </span>
       ),
     },
+    ...fieldColumns,
     { id: "skus", header: "SKUs", accessorFn: (s) => skusOf(s).length },
     { accessorKey: "mrp", header: "MRP", cell: ({ getValue }) => formatINR(getValue<number>()) },
     { id: "launch", header: "Launch", accessorFn: (s) => (s.launchOn ? launchText(s.launchOn) : "") },
@@ -65,19 +167,99 @@ export function StylesList() {
         subtitle="Every style we sell, with its colours and sizes. Each colour in each size is one SKU."
         actions={
           manage && (
-            <Button asChild>
-              <Link href="/stock/styles/new">New style</Link>
-            </Button>
+            <div className="flex gap-2">
+              <Button asChild variant="outline">
+                <Link href="/stock/styles/setup">Product setup</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/stock/styles/new">New style</Link>
+              </Button>
+            </div>
           )
         }
       />
       <FilterChips aria-label="Category" options={CHIPS} value={category} onValueChange={setCategory} />
+      <div className="flex flex-wrap items-end gap-4">
+        <AllSelect
+          id="styles-division"
+          label="Division"
+          value={division}
+          onChange={(v) => {
+            setDivision(v);
+            setSection(NONE);
+            setDepartment(NONE);
+          }}
+          options={tree.divisions.map((d) => ({ value: d.id, label: d.name + retiredMark(d.status) }))}
+        />
+        <AllSelect
+          id="styles-section"
+          label="Section"
+          value={section}
+          onChange={(v) => {
+            setSection(v);
+            setDepartment(NONE);
+          }}
+          options={sectionOptions}
+        />
+        <AllSelect id="styles-department" label="Department" value={department} onChange={setDepartment} options={departmentOptions} />
+      </div>
+      <div className="flex flex-wrap items-end gap-4">
+        <AllSelect
+          id="styles-field"
+          label="Field"
+          value={fieldKey}
+          onChange={(v) => {
+            setFieldKey(v);
+            setFieldValue("");
+          }}
+          options={fields.map((f) => ({ value: f.key, label: f.label }))}
+        />
+        {filterField && (
+          <Field label="Value" htmlFor="styles-field-value">
+            {filterField.type === "pick" ? (
+              <Select value={fieldValue || NONE} onValueChange={(v) => setFieldValue(v === NONE ? "" : v)}>
+                <SelectTrigger id="styles-field-value" className="w-52">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>Any</SelectItem>
+                  {(filterField.options ?? []).map((o) => (
+                    <SelectItem key={o} value={o}>
+                      {o}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                id="styles-field-value"
+                type={filterField.type === "number" ? "number" : filterField.type === "date" ? "date" : "text"}
+                value={fieldValue}
+                onChange={(e) => setFieldValue(e.target.value)}
+                className="w-52"
+              />
+            )}
+          </Field>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">Add column</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {addable.map((f) => (
+              <DropdownMenuItem key={f.key} onSelect={() => setExtra([...extra, f.key])}>
+                {f.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       <DataTable
         data={shown}
         columns={columns}
         caption={`${shown.length} of ${all.length} styles`}
         searchable
-        loading={isPending}
+        loading={isPending || tree.isPending}
         emptyText="No style matches this filter."
       />
     </div>
