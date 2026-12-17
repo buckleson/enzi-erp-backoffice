@@ -1,9 +1,12 @@
 "use client";
 
 import { STOCK_STATES, type Movement, type StockState } from "@enzi/domain/stock/ledger";
-import { Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState, Swatch, formatDateTime } from "@enzi/ui";
+import { fieldsFor } from "@enzi/domain/product/attributes";
+import { levelPath } from "@enzi/domain/product/hierarchy";
+import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState, Swatch, formatDateTime } from "@enzi/ui";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { can } from "@enzi/domain/access";
 import { useSession } from "@/src/data/session";
 import { CustomsChange } from "../inspection/customs-change";
@@ -14,6 +17,9 @@ import { receiptHooks } from "../../buying/receipts/data";
 import { adjustmentHooks, ALL as ALL_DOCS, adjustmentHref } from "../adjustments/data";
 import { countHooks, countHref } from "../counts/data";
 import { transferHooks } from "../transfers/data";
+import { useProductTree } from "../product-setup/data";
+import { canManageStyles } from "../styles/access";
+import { SkuValuesDialog } from "./sku-values-dialog";
 import { PageHeader } from "@/src/shell/page-header";
 import { recordHref, skuHref } from "@/src/shell/links";
 
@@ -33,6 +39,8 @@ export function SkuDetail({ id }: { id: string }) {
   const stateParam = params.get("state");
   const state = (STOCK_STATES as readonly string[]).includes(stateParam ?? "") ? (stateParam as StockState) : undefined;
   const data = useStockData();
+  const tree = useProductTree();
+  const [editing, setEditing] = useState(false);
   const { user } = useSession();
   const history = useMovements({
     skuId: id,
@@ -69,6 +77,12 @@ export function SkuDetail({ id }: { id: string }) {
     );
   }
 
+  const path = style.departmentId ? levelPath(style.departmentId, tree) : null;
+  const detailFields =
+    path && !tree.isPending
+      ? fieldsFor({ divisionId: path.division.id, sectionId: path.section.id, departmentId: path.department.id, requiredKeys: path.department.requiredKeys }, tree.fields, "sku")
+      : [];
+  const savedValues = style.skuAttributes?.[sku.id] ?? {};
   const placeName = (pid: string) => data.locations.find((l) => l.id === pid)?.name ?? pid;
   const ownerName = (oid: string) => data.companies.find((c) => c.id === oid)?.name ?? oid;
   const avail = availability(data.rows, id, data.locations);
@@ -88,6 +102,34 @@ export function SkuDetail({ id }: { id: string }) {
         subtitle={sku.code}
         back={{ label: "Stock", href: "/stock" }}
       />
+      {detailFields.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Details</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
+              {detailFields.map((f) => {
+                const v = savedValues[f.key];
+                return (
+                  <div key={f.key} className="contents">
+                    <dt className="text-muted-foreground">{f.label}</dt>
+                    <dd className="m-0">{v === undefined || String(v).trim() === "" ? "Not set" : String(v)}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+            {canManageStyles(user) && (
+              <div>
+                <Button size="sm" variant="outline" onClick={() => setEditing(true)}>Edit details</Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+      {editing && <SkuValuesDialog style={style} sku={sku} fields={detailFields} onClose={() => setEditing(false)} />}
       <Card>
         <CardHeader>
           <CardTitle>

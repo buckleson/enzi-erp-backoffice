@@ -393,6 +393,14 @@ describe("access: read-only, and refused without the stock area", () => {
     guarded("/stock/sku/view", <SkuPage />);
     expect(await why(5, 82)).toBeInTheDocument();
     expect(screen.queryByText(/You don't have access/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /add|edit|adjust|delete|save|post|reverse/i })).toBeNull();
+    // E1.8: roles with style.manage (founder, sourcing) get exactly one extra button, "Edit details" (SKU values, not stock).
+    const manages = role === "founder" || role === "sourcing";
+    await screen.findByText("Weight in grams"); // the Details card has loaded, so a missing button is a real absence
+    if (manages) expect(await screen.findByRole("button", { name: "Edit details" })).toBeInTheDocument();
+    else expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
+    const stockEdits = screen
+      .queryAllByRole("button", { name: /add|edit|adjust|delete|save|post|reverse/i })
+      .filter((b) => !(manages && b.textContent === "Edit details"));
+    expect(stockEdits).toEqual([]);
   });
 });

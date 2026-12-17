@@ -100,6 +100,9 @@ describe("SkuDetail", () => {
   it("is read-only", async () => {
     ui(<SkuDetail id={id} />);
     await screen.findByText("Movement history");
-    expect(screen.queryByRole("button", { name: /add|edit|adjust|delete|save/i })).toBeNull();
+    await screen.findByText("Weight in grams");
+    expect(screen.getByRole("button", { name: "Edit details" })).toBeInTheDocument();
+    const others = screen.queryAllByRole("button", { name: /add|edit|adjust|delete|save/i }).filter((b) => b.textContent !== "Edit details");
+    expect(others).toEqual([]);
   });
 });
