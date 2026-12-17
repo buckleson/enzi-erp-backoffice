@@ -40,7 +40,7 @@ So nothing new was created in this part. The presenter opened existing documents
 | b_0090-96 | 12:49-12:56 | Job Order list | About 117 orders. Columns: Order No., Order Date, Jobber Name, Is Closed, Order Type, Process, Owner Site Short Name, No. of Attachment. **One job order per process per jobber.** Examples: OTTO_CUTTING, OTTO_STICHING, OTTO_WASHING, OTTO_FINISHING, OTTO_EMB, R1 Cutting, R1 Stiching, R1 Ironing & Pa.., HP1-HP5, T1-T4, NM_Cutting / NM_Dying / NM_Embroidery. Order types: Plan Based - Standard, Plan Based - Non-Standard (process "Repairing"). Jobbers include in-house ones (IN HOUSE JOBBER_EAST, Finsing Inhouse). Is Closed = No on every visible row. |
 | b_0097 | 13:01 | Edit: Job Order JOB/00000100/25-26 | Line TRNH001 LEHENGA, plan LOT/00000018/25-26, Open, 0. Start Process, qty 5, rate 10. |
 | b_0098 | 13:03 | Component popup | GSL50224:LACE and GSL50223:NET, Standard, Supply Type **Pull on Completion**, Issue Stock Point NOHM WAREHOUSE, 1.0 MTR each. |
-| b_0099 | 13:04 | JOB/100 loaded | Owner Site Vmart OS, Date 13/11/2025, Plan Based - Standard, Jobber "Wade Jobber 1 : PWV01", Process NT CUTING. Route Group, Issue Stock Point and Jobbers Stock Point are empty. |
+| b_0099 | 13:04 | JOB/100 loaded | Owner Site Vmart OS, Date 13/11/2025, Plan Based - Standard, Jobber "Demo Jobber 1 : PWV01", Process NT CUTING. Route Group, Issue Stock Point and Jobbers Stock Point are empty. |
 | b_0100 | 13:11 | Component popup again | Same as b_0098. |
 
 ## 2. The flow as demonstrated (and as the screens imply)

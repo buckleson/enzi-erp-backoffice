@@ -10,13 +10,13 @@ Context from tx_b.log 06:27-07:48: founder asked "a B2B customer wants 10 T-shir
 | 13:18-14:10 | b_0101-0107, 0109, 0112, 0114 | Production > Operation > Process > Edit: Job Order | Open existing JOB/00000100/25-26. Presenter highlights Job Order No. then Jobber Name. Clicks "Component" button on the plan line -> Component popup (BOM components) opens/closes 3 times. |
 | 13:45 | b_0108 | Production dashboard | Action / Alert / Summary panels all "No ... is available". Left menu: Planning (Master Plan, Working Plan), Process (Job Order, Job Order Cancel, WIP Material Transactions, WIP Clearance, Job Receipt). |
 | 13:54-14:07 | b_0110, 0111, 0113 | WIP Material Transactions list | First empty (default filter), then Clear Filter -> 135 rows (Displaying 1-50 of 135) of auto + manual issues. |
-| 14:07-14:10 | b_0115, 0116 | WIP list, search "Wade Jobber 1" | 7 rows for that jobber; "Loading... Please wait" on open. |
+| 14:07-14:10 | b_0115, 0116 | WIP list, search "Demo Jobber 1" | 7 rows for that jobber; "Loading... Please wait" on open. |
 | 14:30-14:51 | b_0117-0121 | Edit: WIP Material Transactions WIP/00000048/25-26 | Tag Job Order popup for component NET (empty grid until the Job Order row is clicked, then plan LOT/00000018/25-26 appears). Back to header. Back to list. |
-| 15:06-15:40 | b_0122-0126 | Job Receipt list (search "wade jobber") -> Edit: Job Receipt PRC/00000098/25-26 | Form loads empty first (b_0123), then filled. Tag Job Order popup on LEHENGA line. Back to list. |
+| 15:06-15:40 | b_0122-0126 | Job Receipt list (search "demo jobber") -> Edit: Job Receipt PRC/00000098/25-26 | Form loads empty first (b_0123), then filled. Tag Job Order popup on LEHENGA line. Back to list. |
 | 15:35-16:20 | b_0127-0131 | WIP list (cleared) -> Job Order again -> WIP list -> Edit WIP Auto-JOB/00000065/25-26 | Shows an AUTO-generated issue: SATFG1 buttons with sub-components BOTTOM/TOP, 5 PCS each, header fields blank/greyed (read-only auto doc). |
 | 16:29-16:42 | b_0132-0134 | Job Receipt list (26-27, KJOBBER) -> Edit PRC/00000052/26-27 | Stitching receipt: 2101 TOP CREAM XL, qty 2, service amount 100, Invoice Applicable Yes. Read-only (no Save button, only Close). |
 | 16:42-16:56 | b_0135-0137 | WIP list -> Edit Auto-JOB/00000074/26-27 | Auto issue to S--STITCHING of 2101 TOP CREAM XL qty 2 (the semi-finished output of cutting is the "component" of stitching). |
-| 17:03-17:23 | b_0138-0142 | Job Receipt list (empty, "Last 7 Days (System)") -> Edit PRC/00000053/26-27 | Finishing receipt: KJOBBER, S--FINISHING, 2101 TOP CREAM XL qty 2, service 120. Receive/Issue Stock Point "Wade Stock Point" highlighted. |
+| 17:03-17:23 | b_0138-0142 | Job Receipt list (empty, "Last 7 Days (System)") -> Edit PRC/00000053/26-27 | Finishing receipt: KJOBBER, S--FINISHING, 2101 TOP CREAM XL qty 2, service 120. Receive/Issue Stock Point "Demo Stock Point" highlighted. |
 | 17:22-17:55 | b_0143-0145 | "Loading Package..." -> Sales & Distribution (two "Loading..." spinners) -> back to Job Order | Starts toward delivery, returns to Job Order. |
 | 18:03-18:13 | b_0146-0149 | S&D > Delivery - Against Order list ("Delivery Challan (Against Order)") | Empty list (Last 7 Days). "Loading Package..." -> Production menu, hovers WIP Clearance (never opened) -> WIP list. |
 | 18:13-18:43 | b_0150-0159 | Meet | Screen share ends (blank, "You are presenting" mirror, calendar invite "Followup / Demo / Online / Ginesys <> Kalamandir, Hyderabad", Thu 17 Dec 11:00-12:00), participant tiles. Demo over. |
@@ -29,7 +29,7 @@ Upstream (shown earlier in the video, see part 1): Sales/Transfer Order -> Gener
 
 ### Step A - Job Order (per process, per jobber)  `JOB/00000100/25-26`
 Screen: Production > Operation > Process > Edit: Job Order.
-- Header fields: Owner Site* (Vmart OS), Job Order No. (series, auto), Jobber Name* (Wade Jobber 1 : PWV01), Route Group, Reference No., Issue Stock Point; Date* (13/11/2025), Job Type* (dropdown: "Plan Based - Standard"), Process* (NT CUTING), Previous Process*, Reference Date, Jobbers Stock Point; checkbox Job Order Closed.
+- Header fields: Owner Site* (Vmart OS), Job Order No. (series, auto), Jobber Name* (Demo Jobber 1 : PWV01), Route Group, Reference No., Issue Stock Point; Date* (13/11/2025), Job Type* (dropdown: "Plan Based - Standard"), Process* (NT CUTING), Previous Process*, Reference Date, Jobbers Stock Point; checkbox Job Order Closed.
 - Item Information: left grid Assembly Items (Select Item button; Barcode TRNH001, Assembly Item LEHENGA, Sub Assembly...). Right grid Plan Information: Plan No. LOT/00000018/25-26, Plan Status Open, Previous Process "0. Start Process", Quantity 5.000, Job Rate 10.0000000, [Component] button per line.
 - Component popup (BOM explosion for that line): Component Item GSL50224:LACE and GSL50223:NET, Component Type Standard, Supply Type "Pull on Completion", Issue Stock Point NOHM WAREHOUSE, BOM Quantity 1.0000000, UOM MTR, Shrinkage %...; Record Count 2, total 2.0000000. Buttons: Alter Component, Add Non-Standard Component, Pick-Up BoM, Ok, Cancel.
 - Footer: Component Summary, Generate Component Requirement, Save, Close.
@@ -38,7 +38,7 @@ Screen: Production > Operation > Process > Edit: Job Order.
 
 ### Step B - WIP Material Transaction (issue raw material to jobber)  `WIP/00000048/25-26` (manual) or `Auto-JOB/.../yy-yy` (auto)
 Screen: Production > Operations > Process > Edit: WIP Material Transactions.
-- Header: Owner Site* (Vmart OS), Transaction No. (auto), Jobber Name* (Wade Jobber 1 : PWV01), Process Name* (NT CUTING), Supply Type checkboxes Push / Pull on Order / Pull on Completion; Date* (13/11/2025), Reference No., Type* (Issue / Return / Wastage), Default Stock Point. Collapsible Logistics Information.
+- Header: Owner Site* (Vmart OS), Transaction No. (auto), Jobber Name* (Demo Jobber 1 : PWV01), Process Name* (NT CUTING), Supply Type checkboxes Push / Pull on Order / Pull on Completion; Date* (13/11/2025), Reference No., Type* (Issue / Return / Wastage), Default Stock Point. Collapsible Logistics Information.
 - Items: buttons Order Mode / FIFO Mode; grid Barcode, Component Item (GSL50223 NET, GSL50224 LACE), Sub Component Item, UOM MTR, Batch/Serial No. (link: NET00001, LCR00001), Quantity 5.000 each, [Tag Job Order] per line; total 10.000.
 - Tag Job Order popup (per component line!): left Job Order list (JOB/00000100/25-26); click it -> right Assembly Item grid: Plan No. LOT/00000018/25-26, Plan Status O(pen), Item Barcode TRNH001, Assembly Item LEHENGA, Sub Assembly Item, Issued Qty 5.000, Returned Qty, Wastage Qty, Quantity 5.000, Stock Point NOHM WARE...; Ok/Close.
 - Manual (Push): owner site, jobber, process, date, type, supply type, items, batch, qty, and a Tag Job Order popup per line. Jobber + process + site re-entered although the Job Order already has them.
@@ -46,8 +46,8 @@ Screen: Production > Operations > Process > Edit: WIP Material Transactions.
 
 ### Step C - Job Receipt (receive finished/semi-finished goods back from jobber)  `PRC/00000098/25-26`
 Screen: Production > Operations > Process > Edit: Job Receipt.
-- General: Owner Site*, Receipt No. (auto), Reference No., Document No., Jobber Name* (Wade Jobber 1), Invoice Applicable (No/Yes, read-only), Receipt Date*, Reference Date, Document Date, Process Name* (NT CUTING).
-- Default Information: Receive Stock Point (Wade Stock Point), Issue Stock Point (Wade Stock Point), Route Group.
+- General: Owner Site*, Receipt No. (auto), Reference No., Document No., Jobber Name* (Demo Jobber 1), Invoice Applicable (No/Yes, read-only), Receipt Date*, Reference Date, Document Date, Process Name* (NT CUTING).
+- Default Information: Receive Stock Point (Demo Stock Point), Issue Stock Point (Demo Stock Point), Route Group.
 - Logistics Information: Gate Entry No. + Date + Gate Entry Qty + Declaration Amount; Logistic No. + Date + Logistic Qty + Declaration Amount.
 - Items: Order Mode / FIFO Mode; grid Barcode TRNH001, Assembly Item LEHENGA, Sub Assembly Item, Quantity 5.000, Service Amount 50.00, [Tag Job Order].
 - Tag Job Order popup: Job Order JOB/00000100/25-26 -> Plan No. LOT/00000018/25-26, Plan Status O(pen), Completed Qty 5.000, Cancelled Qty 0, Received Qty 5.000, Job Rate 10.000000, Job Amount 50.00, Receive Stock Point NOHM WAREHOUSE, Route Group GSL50222 LEHE...
