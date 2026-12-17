@@ -1,7 +1,6 @@
 "use client";
 
 import { localToday } from "@enzi/domain/dates";
-import { STARTER_CHART } from "@enzi/domain/finance/books";
 import type { JournalLine } from "@enzi/domain/finance/journal";
 import { formatMinor, toMinor } from "@enzi/domain/finance/money";
 import { Button, Card, CardContent, EmptyState, Field, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, toast } from "@enzi/ui";
@@ -15,22 +14,25 @@ import { recordHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 
 import { useMasters } from "../../buying/masters";
+import { storeIdsOf, useChart } from "../chart/data";
 import { ViewOnly } from "../../buying/requisitions/shared";
 import { bookHooks, draftHooks, postJournals, type JournalDraft } from "../data";
 import { COMPANY_IDS, sumCredit, sumDebit } from "./shared";
 
-type Row = { account: string; side: "debit" | "credit"; amount: string; memo: string };
-const blank = (): Row => ({ account: "", side: "debit", amount: "", memo: "" });
+type Row = { account: string; side: "debit" | "credit"; amount: string; memo: string; store: string };
+const NO_STORE = "none";
+const blank = (): Row => ({ account: "", side: "debit", amount: "", memo: "", store: NO_STORE });
 
 const minor = (amount: string, ccy: string): number => {
   const n = Number(amount);
   return amount.trim() === "" || !Number.isFinite(n) || n <= 0 ? 0 : toMinor(n, ccy);
 };
 const toRows = (lines: readonly JournalLine[], ccy: string): Row[] =>
-  lines.map((l) => ({ account: l.account, side: l.debit > 0 ? "debit" : "credit", amount: formatMinor(l.debit || l.credit, ccy), memo: l.memo ?? "" }));
+  lines.map((l) => ({ account: l.account, side: l.debit > 0 ? "debit" : "credit", amount: formatMinor(l.debit || l.credit, ccy), memo: l.memo ?? "", store: l.locationId ?? NO_STORE }));
 
 function Body({ draft }: { draft?: JournalDraft }) {
-  const { company } = useMasters();
+  const { company, locations } = useMasters();
+  const live = useChart();
   const { user } = useSession();
   const router = useRouter();
   const qc = useQueryClient();
@@ -45,10 +47,13 @@ function Body({ draft }: { draft?: JournalDraft }) {
   const [rows, setRows] = useState<Row[]>(draft ? toRows(draft.lines, books.data?.items.find((b) => b.companyId === draft.companyId)?.currency ?? "INR") : [blank(), blank()]);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const headings = new Set(live.chart.flatMap((a) => (a.parentCode ? [a.parentCode] : [])));
+  const pickable = live.chart.filter((a) => a.status === "active" && !headings.has(a.code));
+  const stores = storeIdsOf(locations).map((id) => ({ id, name: locations.find((l) => l.id === id)?.name ?? id }));
 
   const lines: JournalLine[] = rows.map((r) => {
     const n = minor(r.amount, ccy);
-    return { account: r.account, debit: r.side === "debit" ? n : 0, credit: r.side === "credit" ? n : 0, ...(r.memo.trim() ? { memo: r.memo.trim() } : {}) };
+    return { account: r.account, debit: r.side === "debit" ? n : 0, credit: r.side === "credit" ? n : 0, ...(r.memo.trim() ? { memo: r.memo.trim() } : {}), ...(r.store !== NO_STORE ? { locationId: r.store } : {}) };
   });
   const dr = sumDebit(lines);
   const cr = sumCredit(lines);
@@ -126,9 +131,24 @@ function Body({ draft }: { draft?: JournalDraft }) {
                       <SelectValue placeholder="Choose an account" />
                     </SelectTrigger>
                     <SelectContent>
-                      {STARTER_CHART.map((a) => (
+                      {pickable.map((a) => (
                         <SelectItem key={a.code} value={a.code}>
                           {a.code} {a.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field label={`Store ${i + 1}`} htmlFor={`mj-store-${i}`}>
+                  <Select value={r.store} onValueChange={(v) => setRow(i, { store: v })}>
+                    <SelectTrigger id={`mj-store-${i}`} className="w-44">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_STORE}>No store</SelectItem>
+                      {stores.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -198,8 +218,9 @@ export function ManualJournalForm({ id }: { id?: string }) {
   const { can } = useSession();
   const q = draftHooks.useOne(id);
   const books = bookHooks.useList({ pageSize: 10_000 });
+  const live = useChart();
   if (!can("money.post")) return <ViewOnly backHref="/money/journals" backLabel="Journals" />;
-  if (id && (q.isPending || books.isPending)) return <Skeleton className="h-40 w-full" />;
+  if (live.isPending || (id && (q.isPending || books.isPending))) return <Skeleton className="h-40 w-full" />;
   if (id && !q.data) {
     return (
       <EmptyState

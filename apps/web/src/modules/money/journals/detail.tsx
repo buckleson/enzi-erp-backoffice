@@ -1,6 +1,5 @@
 "use client";
 
-import { account } from "@enzi/domain/finance/books";
 import { formatMinor } from "@enzi/domain/finance/money";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, DataTable, DetailPanel, EmptyState, Skeleton, formatDate } from "@enzi/ui";
 import Link from "next/link";
@@ -11,28 +10,22 @@ import { recordHref } from "@/src/shell/links";
 import { PageHeader } from "@/src/shell/page-header";
 
 import { useMasters } from "../../buying/masters";
+import { useChart } from "../chart/data";
 import { bookHooks, journalHooks } from "../data";
 import { ReverseDialog } from "./reverse-dialog";
 import { sourceKind, sourceLabel, sumCredit, sumDebit } from "./shared";
 
 const ALL = { pageSize: 10_000 } as const;
 
-const accountName = (code: string) => {
-  try {
-    return account(code).name;
-  } catch {
-    return "";
-  }
-};
-
 export function JournalDetail({ id }: { id: string }) {
   const router = useRouter();
-  const { company } = useMasters();
+  const { company, location } = useMasters();
   const { can } = useSession();
+  const live = useChart();
   const q = journalHooks.useOne(id);
   const list = journalHooks.useList(ALL);
   const books = bookHooks.useList(ALL);
-  if (q.isPending || list.isPending) return <Skeleton className="h-40 w-full" />;
+  if (q.isPending || list.isPending || live.isPending) return <Skeleton className="h-40 w-full" />;
   const j = q.data;
   if (!j) {
     return (
@@ -101,10 +94,11 @@ export function JournalDetail({ id }: { id: string }) {
               data={j.lines}
               emptyText="No lines."
               columns={[
-                { id: "account", header: "Account", accessorFn: (l) => `${l.account} ${accountName(l.account)}` },
+                { id: "account", header: "Account", accessorFn: (l) => `${l.account} ${live.chart.find((a) => a.code === l.account)?.name ?? ""}` },
                 { id: "debit", header: "Debit", accessorFn: (l) => l.debit, cell: ({ row: { original: l } }) => (l.debit ? formatMinor(l.debit, ccy) : ""), meta: { numeric: true } },
                 { id: "credit", header: "Credit", accessorFn: (l) => l.credit, cell: ({ row: { original: l } }) => (l.credit ? formatMinor(l.credit, ccy) : ""), meta: { numeric: true } },
                 { id: "fx", header: "Foreign amount", accessorFn: (l) => (l.fx ? `${l.fx.currency} ${formatMinor(l.fx.amount, l.fx.currency)}` : "") },
+                { id: "store", header: "Store", accessorFn: (l) => (l.locationId ? (location(l.locationId)?.name ?? l.locationId) : "–") },
                 { id: "memo", header: "Memo", accessorFn: (l) => l.memo ?? "" },
               ]}
             />
