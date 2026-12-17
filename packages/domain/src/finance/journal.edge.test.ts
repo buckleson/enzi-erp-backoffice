@@ -296,9 +296,14 @@ describe("trialBalance edges (AC4)", () => {
     const openNet = rows.reduce((s, r) => s + (debitSide.has(r.code) ? r.opening : -r.opening), 0);
     expect(openNet).toBe(0);
   });
-  it("silently skips a line on an account outside the chart (journal never validated)", () => {
+  it("shows a line on an account outside the chart as Unknown account, never dropped (E8.2 AC3)", () => {
     const rows = trialBalance([j({ lines: [L("9999", 5, 0), L("4000", 0, 5)] })], { companyId: co, from: "2026-01-01", to: "2026-12-31" });
-    expect(rows.map((r) => r.code)).toEqual(["4000"]);
+    expect(rows.map((r) => r.code)).toEqual(["4000", "9999"]);
+    const unknown = rows.find((r) => r.code === "9999")!;
+    expect(unknown.name).toBe("Unknown account");
+    expect(unknown).not.toHaveProperty("type");
+    expect(unknown).not.toHaveProperty("subType");
+    expect(unknown).not.toHaveProperty("parentCode");
   });
 });
 
