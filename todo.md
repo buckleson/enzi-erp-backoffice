@@ -3,13 +3,14 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 2
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 inception | main | [.] |
 | Planner | Opus | research + stories (BMAD inception) | E8 research (Bigcapital, ERPNext, ENZI books) + stories with AC | main (read-only) | [.] |
+| Explorer | Sonnet | read-only research | ENZI-ERP-V1 fresh review (10k new commits) mapped to epics | scratchpad clone | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
