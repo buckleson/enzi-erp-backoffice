@@ -8,8 +8,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 5 | main | [.] |
-| Dev C | Sonnet | developer | E8.9 end-to-end spec (chart → journal → trial balance → store P&L) | e8-9-e2e | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 release | main | [.] |
+| Test runner | Haiku | runs checks | E8 release gate: all unit suites, lint, typecheck, whole e2e, Pages build + e2e | main | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
@@ -22,7 +22,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E8.6 Chart of accounts screen | L | Dev B (Sonnet) | merged 7edfb79 (1 fix round, 702 tests) | [x] |
 | E8.7 Store P&L report | M | Dev B (Sonnet) | merged d9d0f53 (1 fix round, 787 tests) | [x] |
 | E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | merged 9ac5330 (719 money tests) | [x] |
-| E8.9 End-to-end test + publish | M | Dev C (Sonnet) | writing the e2e spec | [.] |
+| E8.9 End-to-end test + publish | M | Dev C (Sonnet) | e2e merged 7a55fc7 (9 browser tests) · release gate (Haiku) · then publish | [.] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
@@ -351,7 +351,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.6 Chart of accounts screen [x] 7edfb79
   - E8.7 Store P&L report [x] d9d0f53
   - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
-  - E8.9 E2E and publish [.] (e2e spec)
+  - E8.9 E2E and publish [.] (e2e merged 7a55fc7; release gate, then publish)
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
