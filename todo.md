@@ -9,12 +9,12 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 1 | main | [.] |
-| Dev A | Sonnet | developer | E8.1 Chart domain | e8-1-chart-domain | [.] |
+| Test writer | Opus | edge-case tests | E8.1 Chart domain | e8-1-chart-domain | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | building | [.] |
+| E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | built (943 finance tests) · edge tests (Opus) | [.] |
 | E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | after E8.1 | [ ] |
 | E8.3 Chart seed and data layer | M | Dev B (Sonnet) | after E8.1 | [ ] |
 | E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
