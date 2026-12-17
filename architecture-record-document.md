@@ -419,3 +419,16 @@ Retrospective (BMAD Learn and adjust): 10 stories, 5 fix rounds, none needed a s
 1 gap before merge. Keep: run each story's module suite on top of latest main before merging (found a stale overview test); rule on
 older "no edit controls" tests whenever a new permitted action is added; Haiku runs strictly one heavy job at a time. Change for E8:
 the inception planner lists existing tests that a schema change will break (spec-change list) up front, as E1 did — it saved rounds.
+
+### ADR-068 — Editable chart of accounts and store P&L (E8, 2026-12-17; supersedes ADR-055's fixed chart)
+Decision (from docs/bmad/epics/e8-chart-of-accounts.md §5): the chart becomes editable. The 37 starter accounts are locked system
+accounts (code, type, sub-type fixed; never retired; may be renamed and put under a heading); posting rules keep using their codes
+as the stable key, so no role-to-account remap is built (ENZI-ERP-V1 needs one because it exports to an external package; we own the
+books — a remap would be a later ADR). 18 sub-types under the 5 types drive the statements (replaces hard-coded P&L codes). Founder
+accounts: 4-digit code with the type's first digit; code/type/sub-type freeze once posted; retire, never delete; retire refused for
+system accounts, headings with active children, and non-zero balances. One heading level; nothing posts to a heading. Cost centre =
+optional store `locationId` on income/expense lines of store documents, checked against the location master (demo default for Q11:
+per store; other lines "Not by store"). Store P&L = trial balance filtered by location through the same P&L function, so store
+columns add up to the company P&L. Validation lists every bad line in one refusal. Chart-taking domain functions default to
+STARTER_CHART; live callers pass the chart from data. Screen at /money/books/chart, permission `money.post`, no nav change.
+Later system accounts (E19 WIP, E20 TDS) are appended to STARTER_CHART without schema change.

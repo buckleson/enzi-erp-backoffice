@@ -8,13 +8,23 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 inception | main | [.] |
-| Planner | Opus | research + stories (BMAD inception) | E8 research (Bigcapital, ERPNext, ENZI books) + stories with AC | main (read-only) | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 1 | main | [.] |
+| Dev A | Sonnet | developer | E8.1 Chart domain | e8-1-chart-domain | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E8 inception: research, spec, stories, waves | — | Planner (Opus) | in progress | [.] |
+| E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | building | [.] |
+| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | after E8.1 | [ ] |
+| E8.3 Chart seed and data layer | M | Dev B (Sonnet) | after E8.1 | [ ] |
+| E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
+| E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | after E8.2 + E8.3 | [ ] |
+| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | after E8.3 | [ ] |
+| E8.7 Store P&L report | M | Dev B (Sonnet) | after E8.4 | [ ] |
+| E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
+| E8.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
+
+Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
 ### Done epics
 | Epic | Result | Status |
@@ -332,7 +342,16 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
   - E1.8 Per-SKU values on the SKU page [x] dd53fd1
   - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
-- E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [.] (inception: research + stories)
+- E8 Editable chart of accounts + store P&L (ADR-068) [.] (stories in docs/bmad/epics/e8-chart-of-accounts.md)
+  - E8.1 Chart domain: sub-types, account records, rules [.] (building)
+  - E8.2 Chart-aware journal, statements, store P&L function, store tag [ ]
+  - E8.3 Chart seed (45 accounts) and data layer [ ]
+  - E8.4 Posting runner: live chart, store tags, all-lines refusal [ ]
+  - E8.5 Reports and trial balance on the live chart [ ]
+  - E8.6 Chart of accounts screen [ ]
+  - E8.7 Store P&L report [ ]
+  - E8.8 Manual journal: live accounts, store per line [ ]
+  - E8.9 E2E and publish [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
