@@ -3,13 +3,12 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes · **Agents working now:** 1
+**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes — published, waiting for approval · **Agents working now:** 0 (E1 published, waiting for founder review)
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 5 (last) | main | [.] |
-| Test runner | Haiku | runs checks | E1 final gate: build, whole e2e suite, Pages build + e2e | e1-9-e2e | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | waiting for founder review of E1 | main | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -23,7 +22,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | merged 79750b3 (1 fix round, 9,947 tests) | [x] |
 | E1.8 Per-SKU values | M | Dev B (Sonnet) | merged dd53fd1 (1 fix round, 1,412 stock tests) | [x] |
 | E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | merged c30d435 (1,327 stock tests) | [x] |
-| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | e2e 1 + edge 4 passing · final gate (Haiku) | [.] |
+| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | merged f1ca51b · 154 e2e + Pages green · published gh-pages 838fcc5 | [x] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
@@ -327,7 +326,7 @@ Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · res
 - UX flow design (Fable) and initiative with 28 epics + founder questions Q1–Q15 [x]
 - Founder answers: B2B yes; own website + stores only; CSV + Save as PDF; stage split across jobbers allowed; rest demo defaults [x]
 Thread A — founder's test thread (order → stock → buy → make → deliver)
-- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (stories in docs/bmad/epics/e1-product-hierarchy.md)
+- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (all 10 stories merged and published; waiting for founder approval)
   - E1.1 Hierarchy domain (division/section/department schemas, path, retire rule) [x] 42ed62c
   - E1.2 Field catalogue + founder field definitions + value checks [x] 5740e85
   - E1.3 Seed (2 divisions, 5 sections, 11 departments) + data layer [x] e037899
@@ -337,7 +336,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.7 Stock report "By product level" [x] 661dabf
   - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
   - E1.8 Per-SKU values on the SKU page [x] dd53fd1
-  - E1.9 E2E and Pages publish [.] (building)
+  - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
 - E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]

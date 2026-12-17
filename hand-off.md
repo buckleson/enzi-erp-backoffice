@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-17 — research done (Ginesys videos, procurement, Bigcapital); BMAD back-office initiative drafted; waiting for founder answers Q1–Q15
+**Updated:** 2026-12-17 — E1 Product hierarchy built (10 stories), published gh-pages 838fcc5 (main f1ca51b); waiting for founder approval
 
 ## State
 - Approved modules: Buying, Stock, Warehouse, Selling, wave G gap closure, Phase 5 Production and Quality (approved 2026-12-14).
@@ -22,17 +22,18 @@
 - ENZI-ERP-V1 (user's own repo): Postgres + S3 containers run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri). Screenshots in sources/benchmark/enzi-erp-v1-screens/.
 
 ## Next step
-1. Founder answers Q1–Q15 in docs/bmad/initiative-back-office.md §5 (unanswered → labelled demo default, recorded).
-2. Epic inception for E1 (product hierarchy + named attributes): research per module (memory rule), lean-planner writes stories
-   with AC + verify, then build under R2 (Sonnet devs, Opus test writer, Haiku runner), publish, founder approval, retrospective.
-3. Thread order: A (E1 → E8 → E11 + E16 → E17 + E18 → E19 → E25), then B, C; D only after Q1–Q3.
-4. Method: BMAD (ADR-065) — artifacts in docs/bmad/; Fable session for big design calls; YAGNI. After these modules: the AI CRM,
-   worked on collaboratively with the founder (he will share the app).
-5. Follow-ups in todo "Phase 0 — Follow-ups".
-Research sources: docs/benchmark/census/ginesys/ (video notes with transcript alignment, research-procurement.md, gap-matrix.md),
-docs/benchmark/census/bigcapital/, docs/bmad/ux-flows.md. Video frames/transcripts (not in repo) are in the session scratchpad
-`ginesys/` (cropped frames a_*, b_*, a2/*, tx/b_audio.srt). Founder's verdict on Ginesys: "has most of the things required, but looks
-very old, like a legacy application".
+1. Founder reviews E1 on https://vjk7989.github.io/enzi-erp-backoffice/ — Stock › Styles and sizes › "Product setup" (divisions,
+   sections, departments with defaults; founder fields), New style (department first), styles list filters, SKU page Details,
+   Stock › Reports › "By product level". On approval: record the approval in the ADR log, short retrospective, mark E1 [x].
+2. Then Thread A continues: E8 editable chart + store P&L (needs an ADR superseding ADR-055's frozen chart) → E11 suggested buys →
+   E16 stage list + multi-level BOM → E17 + E18 → E19 → E25. Epic inception first (lean-planner writes stories, like
+   docs/bmad/epics/e1-product-hierarchy.md), research per module, then build under R2.
+3. todo.md opens with a live board (agents now / kanban / up next) — update it on every agent start/finish (ADR-065 addendum 1).
+4. E29 storefront website is the last epic (founder request). After the modules: AI CRM study with the founder.
+5. Follow-ups in todo "Phase 0 — Follow-ups"; new small one: shared number check accepts "0x10" as a number (Number()).
+E1 lessons: run each story's full module suite on top of latest main before merging (E1.8 found an old overview test only then);
+older "no edit buttons" tests need a ruling when a new permitted action is added; first Pages load can show stale CSS (reload).
+GitHub CLI: active account must be vjk7989 (it had switched to another account once; `gh auth switch -u vjk7989`).
 
 ## Resources
 cpu 16 logical | ram 15.4 GB | GTX 1650 4 GB | developers 3 | heavy jobs at once 1
