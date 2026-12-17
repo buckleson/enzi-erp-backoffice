@@ -369,3 +369,23 @@ passes alone). apps/web/vitest.config.ts sets testTimeout to 15 s. This closes t
 #### Approval — Phase 6 Finance (2026-12-15)
 The user approved Phase 6 Finance ("Approve, continue") after publishing (gh-pages 3659ab5, main d5092e6). Phase 6c Stock master
 top-up (ADR-062) starts next, after research.
+
+### ADR-065 — Work follows the BMAD method on top of R1 roles (2026-12-17)
+Context: the user asked that work follow BMAD (github.com/bmad-code-org/bmad-method, v7, MIT): Clarify → Plan → Build and verify →
+Learn and adjust, with the ticket as the spec. Decision: BMAD artifacts live as markdown in `docs/bmad/` (initiative with brief and
+epics; UX flows; per-epic stories written at epic inception). Roles map onto R1: analyst/PM/architect/product-owner work = Opus
+(orchestrator or lean-planner); UX design and big forks = one Fable session; developer = Sonnet; test architect = Opus test writer;
+runs = Haiku. The BMAD installer and plugins are not installed (R9) — only the method is followed. YAGNI unchanged.
+Consequences: an epic retrospective is added after each founder approval; todo.md, ADRs and hand-off stay the source of truth.
+
+### ADR-066 — Back-office initiative replaces Phases 6c and 6d (2026-12-17)
+Context: the Ginesys demo videos, procurement research and the Bigcapital study produced one capability matrix (133 rows, 28 missing)
+and target flows (`docs/bmad/initiative-back-office.md`, `docs/bmad/ux-flows.md`). Decision: the planned Phases 6c (ADR-062) and 6d
+(ADR-063) are superseded by the initiative's epics E1–E28 in four threads, built in the order "founder's test thread first"
+(order → stock → buy → make → deliver). Production follows the stage-board design: stage job order, issue and receipt are created by
+the system as children of one production order; no route-group, sub-assembly or "previous process" masters; the route is a stage list
+on the style. Ten design principles apply to every epic (one record carries data once; actions on the record; suggest then confirm;
+exceptions only; confirm is posting; lists open on open work; plain words; every automatic step explains itself, writes history and
+can be undone; one page shows the chain). B2B and channel epics wait for the founder. Phase 7 HR moves behind the initiative.
+Consequences: ADR-062/063 sub-task ids map into epics (S6C.* → E1–E7, E22; S6D.* → E7, E16, E18, E19). Each epic's stories are written
+at its inception; new ADRs follow for the frozen chart (E8), named attributes (E1) and the automation policy.
