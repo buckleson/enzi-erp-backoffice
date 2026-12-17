@@ -9,9 +9,9 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 3 merges | main | [.] |
-| Test runner | Haiku | runs checks | E8.5 money/reports/attention, lint, typecheck | e8-5-reports-live-chart | [.] |
+| Test runner | Haiku | runs checks | E8.6 money/reports, lint, typecheck | e8-6-chart-screen | [.] |
 
-Queued for a full run (one heavy run at a time): E8.6 (fix round 1 green, 142 tests) → E8.4 (fix round 1 green, 101 tests).
+Queued for a full run (one heavy run at a time): E8.4 (fix round 1 green, 101 tests).
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
@@ -20,8 +20,8 @@ Queued for a full run (one heavy run at a time): E8.6 (fix round 1 green, 142 te
 | E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | merged 1a2274e (8,945 domain + 4,169 web tests) | [x] |
 | E8.3 Chart seed and data layer | M | Dev B (Sonnet) | merged 69b9530 (1,254 tests) | [x] |
 | E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | edge tests green · fix round 1 (no-status store = active) green · waiting for full run | [.] |
-| E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | edge tests green (165) · full run (Haiku) | [.] |
-| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | edge tests found 1 bug (bring back under retired heading) · fixed · waiting for full run | [.] |
+| E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | merged eb1fe18 (1,404 tests) | [x] |
+| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | edge tests found 1 bug (bring back under retired heading) · fixed · full run (Haiku) | [.] |
 | E8.7 Store P&L report | M | Dev B (Sonnet) | after E8.4 | [ ] |
 | E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
 | E8.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
@@ -349,7 +349,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.2 Chart-aware journal, statements, store P&L function, store tag [x] 1a2274e
   - E8.3 Chart seed (45 accounts) and data layer [x] 69b9530
   - E8.4 Posting runner: live chart, store tags, all-lines refusal [.] (building)
-  - E8.5 Reports and trial balance on the live chart [.] (building)
+  - E8.5 Reports and trial balance on the live chart [x] eb1fe18
   - E8.6 Chart of accounts screen [.] (building)
   - E8.7 Store P&L report [ ]
   - E8.8 Manual journal: live accounts, store per line [ ]
