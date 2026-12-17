@@ -3,22 +3,21 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 3
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 2
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 1 | main | [.] |
-| Dev A | Sonnet | developer | E11.1 Checkbox + DataTable row selection | e11-1-ui-selection | [.] |
+| Test writer | Opus | edge-case tests | E11.1 Checkbox + DataTable selection | e11-1-ui-selection | [.] |
 | Test writer | Opus | edge-case tests | E11.2 suggestion engine | e11-2-suggest-engine | [.] |
-| Test writer | Opus | edge-case tests | E11.3 draft POs | e11-3-draft-pos | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | building | [.] |
-| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | built (21 tests) · edge tests (Opus) | [.] |
-| E11.3 Overrides + draft POs | M | Dev C (Sonnet) | built (13 tests) · edge tests (Opus) | [.] |
+| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | built (341 ui tests) · edge tests (Opus) | [.] |
+| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | edge tests found 2 bugs · fixed · test update, then full run | [.] |
+| E11.3 Overrides + draft POs | M | Dev C (Sonnet) | merged 2e6a6e3f (1 fix round, 8,998 domain tests) | [x] |
 | E11.4 Seed + data layer | M | Dev B (Sonnet) | after E11.2 | [ ] |
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | after E11.1 + E11.3 + E11.4 | [ ] |
 | E11.6 Reorder levels page | M | Dev A (Sonnet) | after E11.1 + E11.4 | [ ] |
@@ -359,7 +358,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
 - E11 Suggested buys (ADR-069) [.] (stories in docs/bmad/epics/e11-suggested-buys.md)
   - E11.1 @enzi/ui Checkbox + DataTable row selection [.] (building)
   - E11.2 Domain: reorder levels + suggestion engine [.] (building)
-  - E11.3 Domain: overrides + draft POs from ticked lines [.] (building)
+  - E11.3 Domain: overrides + draft POs from ticked lines [x] 2e6a6e3f
   - E11.4 Seed + data layer (useSuggestedBuys) [ ]
   - E11.5 Suggested buys screen + nav [ ]
   - E11.6 Reorder levels page [ ]
