@@ -292,9 +292,9 @@ Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · res
 - Founder answers: B2B yes; own website + stores only; CSV + Save as PDF; stage split across jobbers allowed; rest demo defaults [x]
 Thread A — founder's test thread (order → stock → buy → make → deliver)
 - E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (stories in docs/bmad/epics/e1-product-hierarchy.md)
-  - E1.1 Hierarchy domain (division/section/department schemas, path, retire rule) [.] (building)
-  - E1.2 Field catalogue + founder field definitions + value checks [.] (building)
-  - E1.3 Seed (2 divisions, 5 sections, 11 departments) + data layer [ ]
+  - E1.1 Hierarchy domain (division/section/department schemas, path, retire rule) [x] 42ed62c
+  - E1.2 Field catalogue + founder field definitions + value checks [x] 5740e85
+  - E1.3 Seed (2 divisions, 5 sections, 11 departments) + data layer [.] (building)
   - E1.4 Product setup screen: hierarchy and department defaults [ ]
   - E1.5 Product setup screen: founder fields [ ]
   - E1.6 Style form and detail by department [ ]
