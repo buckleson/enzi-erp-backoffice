@@ -432,3 +432,12 @@ per store; other lines "Not by store"). Store P&L = trial balance filtered by lo
 columns add up to the company P&L. Validation lists every bad line in one refusal. Chart-taking domain functions default to
 STARTER_CHART; live callers pass the chart from data. Screen at /money/books/chart, permission `money.post`, no nav change.
 Later system accounts (E19 WIP, E20 TDS) are appended to STARTER_CHART without schema change.
+
+### Approval — E8 Editable chart of accounts and store P&L (2026-12-18)
+Founder approved E8 as published (gh-pages 51ac41e, main 7a55fc7): "Approve, start E11".
+Retrospective: 9 stories in 5 waves, 3 developers. Edge tests found 4 product bugs (retire message without currency symbol; bring
+back under a retired heading; CSV negatives exported as text; store with no status not treated as active), each fixed in one round.
+Spec-change lists missed 3 old tests (book detail 37→45 accounts; finance now sees "Edit chart"; a fixture used a non-existent
+"retired" location status), ruled like E1. One story (E8.8) was started before the story it relied on (E8.4) merged and went red for
+that reason only. Keep: inception file with waves and file ownership; one heavy run at a time. Change: list cross-story web wiring
+as a hard dependency; ask the test writer to check money formats in every new sentence.

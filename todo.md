@@ -3,38 +3,30 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 0
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | waiting for founder review of E8 | — | main | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 inception | main | [.] |
+| Planner | Opus | research + stories (BMAD inception) | E11 research (ERPNext, Odoo, Ginesys, ENZI-ERP-V1 C3, ENZI replenishment code) + stories with AC | main (read-only) | [.] |
 
-### Kanban — E8
+### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | merged 5bc5ba1 (1 fix round, 8,894 domain tests) | [x] |
-| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | merged 1a2274e (8,945 domain + 4,169 web tests) | [x] |
-| E8.3 Chart seed and data layer | M | Dev B (Sonnet) | merged 69b9530 (1,254 tests) | [x] |
-| E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | merged 1c2a381 (1 fix round, 2,895 tests) | [x] |
-| E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | merged eb1fe18 (1,404 tests) | [x] |
-| E8.6 Chart of accounts screen | L | Dev B (Sonnet) | merged 7edfb79 (1 fix round, 702 tests) | [x] |
-| E8.7 Store P&L report | M | Dev B (Sonnet) | merged d9d0f53 (1 fix round, 787 tests) | [x] |
-| E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | merged 9ac5330 (719 money tests) | [x] |
-| E8.9 End-to-end test + publish | M | Dev C (Sonnet) | merged 7a55fc7 · gate green (domain 8,945 · web 11,778 · e2e 163 · pages 2) · published gh-pages 51ac41e | [x] |
-
-Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
+| E11 inception: research + stories | M | Planner (Opus) | researching | [.] |
 
 ### Done epics
 | Epic | Result | Status |
 |---|---|---|
 | E1 Product hierarchy + named attributes | 10 stories, published gh-pages 838fcc5, approved 2026-12-17 | [x] |
+| E8 Editable chart of accounts + store P&L | 9 | 7a55fc7 | gh-pages 51ac41e | approved 2026-12-18 |
 
 ### Up next (after E1)
 | Order | Epic | Size | Status |
 |---|---|---|---|
 | 1 | E8 Editable chart of accounts + store P&L | L | [.] |
-| 2 | E11 Suggested buys | M | [ ] |
+| 2 | E11 Suggested buys | M | [.] |
 | 3 | E16 Stage list + multi-level BOM | L | [ ] |
 | 4 | E17 + E18 BOM shortage to buys; production stage board | S + L | [ ] |
 | 5 | E19 WIP value | M | [ ] |
@@ -343,7 +335,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
   - E1.8 Per-SKU values on the SKU page [x] dd53fd1
   - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
-- E8 Editable chart of accounts + store P&L (ADR-068) [.] (built and published; waiting for founder approval)
+- E8 Editable chart of accounts + store P&L (ADR-068) [x] 7a55fc7 (approved 2026-12-18)
   - E8.1 Chart domain: sub-types, account records, rules [x] 5bc5ba1
   - E8.2 Chart-aware journal, statements, store P&L function, store tag [x] 1a2274e
   - E8.3 Chart seed (45 accounts) and data layer [x] 69b9530
@@ -353,7 +345,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.7 Store P&L report [x] d9d0f53
   - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
   - E8.9 E2E and publish [x] 7a55fc7 (gh-pages 51ac41e)
-- E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
+- E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [.] (inception: research + stories)
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
 - E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]
