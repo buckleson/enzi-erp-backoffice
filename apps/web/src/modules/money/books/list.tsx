@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTable, ErrorState, StatusPill } from "@enzi/ui";
+import { Button, DataTable, ErrorState, StatusPill } from "@enzi/ui";
 import Link from "next/link";
 
 import { recordHref } from "@/src/shell/links";
@@ -14,7 +14,16 @@ export function BookList() {
   const books = bookHooks.useList({ pageSize: 10_000 });
   return (
     <>
-      <PageHeader eyebrow="Money" title="Books" subtitle="One book per company: its currency, chart of accounts and settings." />
+      <PageHeader
+        eyebrow="Money"
+        title="Books"
+        subtitle="One book per company: its currency, chart of accounts and settings."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/money/books/chart">Chart of accounts</Link>
+          </Button>
+        }
+      />
       <div className="mt-6">
         {books.isError ? (
           <ErrorState message="The books could not be loaded." onRetry={() => void books.refetch()} />

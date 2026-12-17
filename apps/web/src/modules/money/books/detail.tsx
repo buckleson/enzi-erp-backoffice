@@ -1,12 +1,15 @@
 "use client";
 
-import { SETTING_KEYS, STARTER_CHART, type BookSetting, type SettingKey } from "@enzi/domain/finance/books";
+import { SETTING_KEYS, type BookSetting, type SettingKey } from "@enzi/domain/finance/books";
 import { Button, Card, CardContent, CardHeader, CardTitle, DataTable, DetailPanel, EmptyState, Skeleton, StatusPill } from "@enzi/ui";
 import Link from "next/link";
 
+import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
 
 import { useMasters } from "../../buying/masters";
+import { SUBTYPE_LABELS, TYPE_LABELS } from "../chart/account-dialog";
+import { useChart } from "../chart/data";
 import { bookHooks } from "../data";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -18,6 +21,8 @@ const shown = (v: BookSetting["value"]) => (typeof v === "boolean" ? (v ? "Yes" 
 
 export function BookDetail({ id }: { id: string }) {
   const { company } = useMasters();
+  const { chart } = useChart();
+  const { can } = useSession();
   const q = bookHooks.useOne(id);
   if (q.isPending) return <Skeleton className="h-40 w-full" />;
   const book = q.data;
@@ -81,20 +86,27 @@ export function BookDetail({ id }: { id: string }) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>
+            <CardTitle className="flex items-center justify-between gap-2">
               <h2>Chart of accounts</h2>
+              {can("money.post") && (
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/money/books/chart">Edit chart</Link>
+                </Button>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <DataTable
               caption="Chart of accounts"
-              data={[...STARTER_CHART]}
+              data={chart}
               emptyText="No accounts."
               columns={[
                 { id: "code", header: "Code", accessorFn: (a) => a.code },
                 { id: "name", header: "Name", accessorFn: (a) => a.name },
-                { id: "type", header: "Type", accessorFn: (a) => a.type },
+                { id: "type", header: "Type", accessorFn: (a) => TYPE_LABELS[a.type] },
+                { id: "subType", header: "Sub-type", accessorFn: (a) => SUBTYPE_LABELS[a.subType] },
                 { id: "normal", header: "Normal side", accessorFn: (a) => a.normal },
+                { id: "status", header: "Status", accessorFn: (a) => (a.status === "retired" ? "Retired" : "Active") },
               ]}
             />
           </CardContent>

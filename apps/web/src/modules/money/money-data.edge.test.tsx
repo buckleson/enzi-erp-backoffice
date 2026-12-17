@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import ViewPage from "@/app/(console)/money/books/view/page";
 import ListPage from "@/app/(console)/money/books/page";
 import { AppProviders } from "@/src/data/providers";
+import accountsSeed from "@/src/data/seed/money/accounts.json";
 import { SESSION_KEY } from "@/src/data/session";
 import { AreaGuard } from "@/src/shell/area-guard";
 import { nav as menu } from "@/src/shell/nav";
@@ -275,16 +276,20 @@ describe("books screens (AC 3, AC 5)", () => {
     expect(screen.queryByText("co-sg")).not.toBeInTheDocument();
   });
 
-  it("detail renders the whole 37-account chart", async () => {
+  // E8.6 spec change (§4 item 1): the card lists the live chart (37 system + 8 founder accounts), sorted by code.
+  it("detail renders the whole live 45-account chart", async () => {
     as("usr-farah", <BookDetail id="co-in" />);
     const table = await screen.findByRole("table", { name: "Chart of accounts" });
     expect(STARTER_CHART).toHaveLength(37);
     const box = within(table.parentElement!.parentElement!);
-    expect(box.getByText("1–25 of 37")).toBeInTheDocument();
+    expect(await box.findByText("1–25 of 45")).toBeInTheDocument();
     const seen = within(table).getAllByRole("row").slice(1).map((r) => r.querySelector("td")?.textContent);
     fireEvent.click(box.getByRole("button", { name: "Next" }));
     seen.push(...within(table).getAllByRole("row").slice(1).map((r) => r.querySelector("td")?.textContent));
-    expect(seen).toEqual(STARTER_CHART.map((a) => a.code));
+    const seeded = accountsSeed.map((a) => a.code).sort();
+    expect(seeded).toHaveLength(45);
+    expect(seen).toEqual(seeded);
+    expect(seen).toEqual(expect.arrayContaining(["6300", "6310", "6320", "6330", "6400", "6410", "6420", "6500"]));
   });
 
   it("settings show labels, values and Placeholder chips, and no Confirmed chip", async () => {
@@ -308,7 +313,18 @@ describe("books screens (AC 3, AC 5)", () => {
     expect(ddFor("Company")?.textContent?.trim()).not.toBe("");
   });
 
-  it.each([["usr-farah"], ["usr-sujith"], ["usr-anil"]])("%s sees a read-only detail: no inputs, no edit or confirm action", async (user) => {
+  // E8.6 spec change: money.post holders (finance, founder) get the "Edit chart" link (AC5); nothing else editable.
+  it.each([["usr-farah"], ["usr-sujith"]])("%s sees a read-only detail except the Edit chart link", async (user) => {
+    as(user, <BookDetail id="co-sg" />);
+    await screen.findByRole("heading", { level: 1, name: "ENZI Singapore" });
+    expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: /edit|confirm|save|post/i })).not.toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Edit chart" })).toHaveAttribute("href", "/money/books/chart");
+    expect(screen.getAllByRole("link", { name: /edit/i })).toHaveLength(1);
+  });
+
+  it.each([["usr-anil"]])("%s sees a read-only detail: no inputs, no edit or confirm action", async (user) => {
     as(user, <BookDetail id="co-sg" />);
     await screen.findByRole("heading", { level: 1, name: "ENZI Singapore" });
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
