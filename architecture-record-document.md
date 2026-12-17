@@ -441,3 +441,17 @@ Spec-change lists missed 3 old tests (book detail 37→45 accounts; finance now 
 "retired" location status), ruled like E1. One story (E8.8) was started before the story it relied on (E8.4) merged and went red for
 that reason only. Keep: inception file with waves and file ownership; one heavy run at a time. Change: list cross-story web wiring
 as a hard dependency; ask the test writer to check money formats in every new sentence.
+
+### ADR-069 — Suggested buys: one list, reorder levels per material, draft POs (E11, 2026-12-18)
+Decision (from docs/bmad/epics/e11-suggested-buys.md §5): Buying › Suggested buys is one computed list, one line per material ×
+delivery location, each with a `source` (reorder-level | order-shortage | bom-shortage — the last reserved for E17). Position =
+ready + awaiting inspection + on the way + open PO remaining (drafts included) − waiting web-order pieces; strictly below min → buy up
+to max; an order shortage without a level buys −position; rounded up to whole units (ENZI-ERP-V1 RULE-C3-06 adapted; no capacity,
+safety, coverage-days or pack multiple). Reorder levels live per material and place in a new store `buying-reorder-levels`
+(not the per-store SKU `stock-levels`); garments buy through their garment material (style + colour), sizes go in the reason.
+Lines are not stored: ticking creates draft goods POs per supplier × place (reusing the quote-award shape); the draft counts as on
+order so the line leaves the list; inputs and any override reason go into the PO notes and history; no PO schema change; approvals
+run on Send as today. Defaults: preferred supplier → last PO supplier → none; price list → last PO rate → 0; supplier on hold
+refused. `@enzi/ui` gains a hand-built Checkbox (no new dependency) and opt-in controlled DataTable row selection without
+select-all; Replenishment moves to it. Permissions reuse `po.raise` and `stockLevels.manage`. Demo scope: Bhiwandi / co-in;
+due today + 21 days; tax and tolerance 5 %.

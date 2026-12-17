@@ -3,18 +3,29 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 3
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 inception | main | [.] |
-| Planner | Opus | research + stories (BMAD inception) | E11 research (ERPNext, Odoo, Ginesys, ENZI-ERP-V1 C3, ENZI replenishment code) + stories with AC | main (read-only) | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 1 | main | [.] |
+| Dev A | Sonnet | developer | E11.1 Checkbox + DataTable row selection | e11-1-ui-selection | [.] |
+| Dev B | Sonnet | developer | E11.2 Reorder levels + suggestion engine | e11-2-suggest-engine | [.] |
+| Dev C | Sonnet | developer | E11.3 Overrides + draft POs | e11-3-draft-pos | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E11 inception: research + stories | M | Planner (Opus) | researching | [.] |
+| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | building | [.] |
+| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | building | [.] |
+| E11.3 Overrides + draft POs | M | Dev C (Sonnet) | building | [.] |
+| E11.4 Seed + data layer | M | Dev B (Sonnet) | after E11.2 | [ ] |
+| E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | after E11.1 + E11.3 + E11.4 | [ ] |
+| E11.6 Reorder levels page | M | Dev A (Sonnet) | after E11.1 + E11.4 | [ ] |
+| E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | after E11.1 | [ ] |
+| E11.8 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
+
+Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
 ### Done epics
 | Epic | Result | Status |
@@ -345,7 +356,15 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.7 Store P&L report [x] d9d0f53
   - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
   - E8.9 E2E and publish [x] 7a55fc7 (gh-pages 51ac41e)
-- E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [.] (inception: research + stories)
+- E11 Suggested buys (ADR-069) [.] (stories in docs/bmad/epics/e11-suggested-buys.md)
+  - E11.1 @enzi/ui Checkbox + DataTable row selection [.] (building)
+  - E11.2 Domain: reorder levels + suggestion engine [.] (building)
+  - E11.3 Domain: overrides + draft POs from ticked lines [.] (building)
+  - E11.4 Seed + data layer (useSuggestedBuys) [ ]
+  - E11.5 Suggested buys screen + nav [ ]
+  - E11.6 Reorder levels page [ ]
+  - E11.7 Replenishment uses Checkbox selection [ ]
+  - E11.8 E2E and publish [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
 - E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]
