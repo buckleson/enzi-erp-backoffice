@@ -3,21 +3,20 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 2
+**Updated:** 2026-12-17 · **Epic:** E8 Editable chart of accounts + store P&L · **Agents working now:** 1
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 2 | main | [.] |
-| Test writer | Opus | edge-case tests | E8.2 journal + statements (plus 1 spec change) | e8-2-journal-statements | [.] |
-| Test writer | Opus | edge-case tests | E8.3 chart seed + data layer | e8-3-chart-seed | [.] |
+| Test runner | Haiku | runs checks | E8.2 domain + web money/selling/buying, lint, typecheck | e8-2-journal-statements | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
 | E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | merged 5bc5ba1 (1 fix round, 8,894 domain tests) | [x] |
-| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | built · edge tests (Opus) | [.] |
-| E8.3 Chart seed and data layer | M | Dev B (Sonnet) | built (280 tests) · edge tests (Opus) | [.] |
+| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | edge tests green (1,095) · full run (Haiku) | [.] |
+| E8.3 Chart seed and data layer | M | Dev B (Sonnet) | merged 69b9530 (1,254 tests) | [x] |
 | E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
 | E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | after E8.2 + E8.3 | [ ] |
 | E8.6 Chart of accounts screen | L | Dev B (Sonnet) | after E8.3 | [ ] |
@@ -345,8 +344,8 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.9 E2E and Pages publish [x] f1ca51b (gh-pages 838fcc5)
 - E8 Editable chart of accounts + store P&L (ADR-068) [.] (stories in docs/bmad/epics/e8-chart-of-accounts.md)
   - E8.1 Chart domain: sub-types, account records, rules [x] 5bc5ba1
-  - E8.2 Chart-aware journal, statements, store P&L function, store tag [.] (building)
-  - E8.3 Chart seed (45 accounts) and data layer [.] (building)
+  - E8.2 Chart-aware journal, statements, store P&L function, store tag [.] (full run)
+  - E8.3 Chart seed (45 accounts) and data layer [x] 69b9530
   - E8.4 Posting runner: live chart, store tags, all-lines refusal [ ]
   - E8.5 Reports and trial balance on the live chart [ ]
   - E8.6 Chart of accounts screen [ ]
