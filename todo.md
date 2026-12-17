@@ -291,7 +291,7 @@ Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · res
 - UX flow design (Fable) and initiative with 28 epics + founder questions Q1–Q15 [x]
 - Founder answers: B2B yes; own website + stores only; CSV + Save as PDF; stage split across jobbers allowed; rest demo defaults [x]
 Thread A — founder's test thread (order → stock → buy → make → deliver)
-- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [ ]
+- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (inception: stories being written)
 - E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
@@ -318,6 +318,8 @@ Thread C — statutory and finance depth
 - E22 Reporting depth incl. inventory turns (S6C.9), cash flow, GST summary [ ]
 - E23 Bank and cash with reconciliation [ ]
 - E24 Controls: lock by module, editable roles, import mapper, saved views, unrealised FX [ ]
+Thread E — storefront (last)
+- E29 Basic ENZI customer website from the brand material (Zara/H&M/HRX/Puma as pattern references) [ ]
 Thread D — B2B (founder: in scope)
 - E26 B2B receivables [ ]
 - E27 Franchise and marketplace sales — N/R (founder: own website and stores only) [x]

@@ -84,6 +84,11 @@ Sizes: S 1–3 stories · M 4–6 · L 7+. Replaces planned Phases 6c and 6d (AD
 | E26 | B2B receivables (quotation, invoice with due date, payment allocation, ageing, write-off, recurring) | L |
 | E27 | ~~Franchise and marketplace sales~~ — N/R (founder 2026-12-17: own website and stores only) | — |
 
+**Thread E — storefront (last, founder request 2026-12-17)**
+| # | Epic | Size | Depends |
+|---|---|---|---|
+| E29 | Basic customer-facing ENZI website (athleisure): home, collection/category, product page, cart, checkout stub — from ENZI's brand material (sources/pdf/enzi-intro.md); reference big-brand patterns (Zara, H&M, HRX, Puma) for layout and flow, not their look; reads the product data the back office already holds | L | E1, E6 |
+
 New @enzi/ui parts (only): `Checkbox` + row selection on `DataTable`; `StageCard`.
 
 ## 5. Founder questions (block only the epics named)
