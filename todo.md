@@ -3,14 +3,15 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes · **Agents working now:** 3 developers
+**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes · **Agents working now:** 3
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 3 | main | [.] |
-| Test runner | Haiku | runs checks | E1.4 stock + app tests, lint, typecheck | e1-4-setup-hierarchy | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 4 | main | [.] |
+| Dev A | Sonnet | developer | E1.5 Setup screen: founder fields | e1-5-founder-fields | [.] |
 | Dev B | Sonnet | developer (fix round 1) | E1.6 detail loading state + ITC wording | e1-6-style-form | [.] |
+| Test runner | Haiku | runs checks | E1.7 stock tests, lint, typecheck | e1-7-stock-report | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -18,10 +19,10 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.1 Hierarchy domain | M | Dev A (Sonnet) | merged 42ed62c | [x] |
 | E1.2 Field catalogue + value checks | M | Dev B (Sonnet) | merged 5740e85 (1 fix round) | [x] |
 | E1.3 Seed + data layer | M | Dev C (Sonnet) | merged e037899 (10,292 web tests green) | [x] |
-| E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | fix green (83/83) · full run (Haiku) | [.] |
+| E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | merged b1c2c55 (1 fix round) | [x] |
 | E1.6 Style form + detail by department | L | Dev B (Sonnet) | edge tests 200/201 (detail flashes "No department" while loading) · fixing | [.] |
-| E1.7 Stock report "By product level" | M | Dev C (Sonnet) | fix green (251 report tests, lint, typecheck) · waits for Haiku run | [.] |
-| E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | after E1.4 | [ ] |
+| E1.7 Stock report "By product level" | M | Dev C (Sonnet) | fix green (251 report tests) · full run (Haiku) | [.] |
+| E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | building | [.] |
 | E1.8 Per-SKU values | M | Dev B (Sonnet) | after E1.6 | [ ] |
 | E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | after E1.7 | [ ] |
 | E1.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
@@ -332,8 +333,8 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.1 Hierarchy domain (division/section/department schemas, path, retire rule) [x] 42ed62c
   - E1.2 Field catalogue + founder field definitions + value checks [x] 5740e85
   - E1.3 Seed (2 divisions, 5 sections, 11 departments) + data layer [x] e037899
-  - E1.4 Product setup screen: hierarchy and department defaults [.] (building)
-  - E1.5 Product setup screen: founder fields [ ]
+  - E1.4 Product setup screen: hierarchy and department defaults [x] b1c2c55
+  - E1.5 Product setup screen: founder fields [.] (building)
   - E1.6 Style form and detail by department [.] (building)
   - E1.7 Stock report "By product level" [.] (building)
   - E1.7a Styles list: level filters, field filter, columns, setup link [ ]
