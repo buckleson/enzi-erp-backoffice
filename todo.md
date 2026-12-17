@@ -9,7 +9,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 4 | main | [.] |
-| Test writer | Opus | edge-case tests | E8.7 Store P&L report | e8-7-store-pnl | [.] |
+| Test runner | Haiku | runs checks | E8.7 money/reports, lint, typecheck | e8-7-store-pnl | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
@@ -20,7 +20,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | merged 1c2a381 (1 fix round, 2,895 tests) | [x] |
 | E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | merged eb1fe18 (1,404 tests) | [x] |
 | E8.6 Chart of accounts screen | L | Dev B (Sonnet) | merged 7edfb79 (1 fix round, 702 tests) | [x] |
-| E8.7 Store P&L report | M | Dev B (Sonnet) | built (+ SG note, period test; 80 tests) · edge tests (Opus) | [.] |
+| E8.7 Store P&L report | M | Dev B (Sonnet) | edge tests found 1 bug (CSV negatives as text) · fixed · full run (Haiku) | [.] |
 | E8.8 Manual journal: live accounts, store per line | M | Dev C (Sonnet) | merged 9ac5330 (719 money tests) | [x] |
 | E8.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
