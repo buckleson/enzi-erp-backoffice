@@ -4,9 +4,12 @@ import { recordHref, type RecordKind } from "@/src/shell/links";
 
 import { can } from "@enzi/domain/access";
 import { localToday } from "@enzi/domain/dates";
-import type { Material } from "@enzi/domain";
+import type { Location, Material } from "@enzi/domain";
 import { bookProblem, type Book } from "@enzi/domain/finance/books";
 import type { Period } from "@enzi/domain/finance/calendar";
+import type { ChartAccount } from "@enzi/domain/finance/books";
+import { chartFrom } from "@enzi/domain/finance/chart";
+import { tagStore } from "@enzi/domain/finance/statements";
 import { sourceKey, validateJournal, type Journal, type NewJournal } from "@enzi/domain/finance/journal";
 import type { LandedCost } from "@enzi/domain/finance/landed-cost";
 import { convertUnits, allocateUnits, rateOn, toMinor, type RateRow } from "@enzi/domain/finance/money";
@@ -39,7 +42,7 @@ import { lineSkuIds } from "@enzi/domain/stock/receipt-stock";
 
 import { invoiceRepo } from "../buying/invoices/data";
 import { materialRepo } from "../buying/materials/data";
-import { fxRepo } from "../buying/masters";
+import { fxRepo, locationRepo } from "../buying/masters";
 import { poRepo } from "../buying/purchase-orders/data";
 import { receiptRepo } from "../buying/receipts/data";
 import { returnRepo } from "../buying/returns/data";
@@ -50,6 +53,7 @@ import { creditNoteRepo, taxInvoiceRepo, type StoredCreditNote, type StoredInvoi
 import { saleRepo, sessionRepo, type SaleRow, type SessionRow } from "../selling/till/data";
 import { ledgerRepo } from "../stock/ledger/data";
 import { styleRepo } from "../stock/styles/data";
+import { accountRepo, storeIdsOf } from "./chart/data";
 import { bookRepo, journalRepo, periodRepo, postJournals } from "./data";
 import { companyCode } from "./data";
 
@@ -75,6 +79,10 @@ export type PostingData = {
   returns: readonly ReturnRow[];
   sessions: readonly SessionRow[];
   movements: readonly Movement[];
+  /** Without locations nothing is tagged by store and store ids are not checked. */
+  locations?: readonly Location[];
+  /** The live chart; the starter chart when absent. */
+  chart?: readonly ChartAccount[];
 };
 
 /** A journal ready to number: `postJournals` needs `by` and `at` added. */
@@ -102,6 +110,12 @@ const fromStock = (p: StockPosting): Outcome => p;
 const plain = (d: JournalDraft | NewJournal): PendingDraft => {
   const { by: _by, at: _at, ...rest } = d as JournalDraft & { by?: string; at?: string };
   return rest;
+};
+
+/** Tags the income and expense lines with the store; a location that is not a store leaves the drafts as they are. */
+const tagged = (data: PostingData, out: Outcome, locationId: string | undefined): Outcome => {
+  if (!out || "refusal" in out || locationId === undefined || !data.locations || !storeIdsOf(data.locations).includes(locationId)) return out;
+  return { drafts: out.drafts.map((d) => tagStore(d, locationId, data.chart)) };
 };
 
 const sameDay = (at: string) => dayOf(at);
@@ -186,7 +200,7 @@ export function pendingPostings(data: PostingData): Pending {
     if (invoice.refType === "pos-sale") {
       add("pos-invoice", invoice.id, `POS invoice ${invoice.number}`, invoice.date, IN, () => {
         const sale = data.sales.find((s) => s.number === invoice.refId);
-        return sale ? fromPosting(postPosInvoice(invoice, sale)) : { refusal: `POS invoice ${invoice.number}: sale ${invoice.refId} is not in the data.` };
+        return sale ? tagged(data, fromPosting(postPosInvoice(invoice, sale)), sale.storeId) : { refusal: `POS invoice ${invoice.number}: sale ${invoice.refId} is not in the data.` };
       });
     } else {
       add("web-invoice", invoice.id, `Web invoice ${invoice.number}`, invoice.date, IN, () => fromPosting(postWebInvoice(invoice)));
@@ -205,7 +219,7 @@ export function pendingPostings(data: PostingData): Pending {
       const restored = ret
         ? data.pointEntries.filter((e) => e.kind === "restore" && e.ref === ret.orderNumber && e.customerId === ret.customerId && e.at === note.date).reduce((s, e) => s + e.points, 0)
         : 0;
-      return fromPosting(postCreditNote(note, issued, restored));
+      return tagged(data, fromPosting(postCreditNote(note, issued, restored)), ret?.locationId);
     });
   }
   const noted = new Set(data.returns.filter((r) => r.creditNoteId).map((r) => r.id));
@@ -216,7 +230,7 @@ export function pendingPostings(data: PostingData): Pending {
     add("points", `${entry.ref}:${entry.kind}`, `Points ${entry.kind} ${entry.ref}`, dayOf(entry.at), IN, () => fromPosting(postPoints(entry)));
   }
   for (const session of data.sessions.filter((s) => s.status !== "open")) {
-    add("till-close", session.id, `Till close ${session.id}`, session.closedAt ? dayOf(session.closedAt) : dayOf(session.openedAt), IN, () => fromPosting(postTillClose(session)));
+    add("till-close", session.id, `Till close ${session.id}`, session.closedAt ? dayOf(session.closedAt) : dayOf(session.openedAt), IN, () => tagged(data, fromPosting(postTillClose(session)), session.storeId));
   }
 
   // Customs transfers first: what lands in co-in is a cost event for its later sales.
@@ -249,7 +263,10 @@ export function pendingPostings(data: PostingData): Pending {
     if (keys.includes(sourceKey(type, refId, owner))) continue;
     const label = kind === "consumption" ? `Capitalisation ${refId}` : kind === "sale" ? `COGS ${refId}` : `COGS return ${refId}`;
     const out = kind === "consumption" ? postCapitalisation(rows, events) : postCogs(rows, events, data.styles);
-    sources.push({ type, id: refId, label, date: rows.map((m) => dayOf(m.at)).sort().pop()!, companyId: owner, out: fromStock(out) });
+    const at = new Set(rows.map((m) => m.locationId));
+    const refType = kind === "sale" ? "pos-sale" : "customer-return";
+    const place = kind !== "consumption" && at.size === 1 && rows.every((m) => m.refType === refType) ? rows[0]!.locationId : undefined;
+    sources.push({ type, id: refId, label, date: rows.map((m) => dayOf(m.at)).sort().pop()!, companyId: owner, out: tagged(data, fromStock(out), place) });
   }
 
   return finish(data, sources);
@@ -261,6 +278,7 @@ function finish(data: PostingData, sources: readonly Source[]): Pending & { earl
   const drafts: PendingDraft[] = [];
   const exceptions: PostingException[] = [];
   const known = new Set(data.journals.flatMap((j) => (j.source === "manual" ? [] : [j.source.key])));
+  const storeIds = data.locations ? storeIdsOf(data.locations) : undefined;
   for (const s of sources) {
     const refuse = (reason: string) => exceptions.push({ sourceType: s.type, sourceId: s.id, label: s.label, reason, href: sourceHref(s.type, s.id), companyId: s.companyId, date: s.date });
     if (!s.out) continue;
@@ -277,7 +295,7 @@ function finish(data: PostingData, sources: readonly Source[]): Pending & { earl
     const problem = mine
       .map((d) => {
         const book = data.books.find((b) => b.companyId === d.companyId);
-        return !book ? `There is no book for ${d.companyId}.` : (bookProblem(book) ?? validateJournal(d, book) ?? postingRefusal([...data.periods], d.companyId, d.date));
+        return !book ? `There is no book for ${d.companyId}.` : (bookProblem(book) ?? validateJournal(d, book, data.chart, storeIds) ?? postingRefusal([...data.periods], d.companyId, d.date));
       })
       .find((p) => p !== undefined);
     if (problem) refuse(problem);
@@ -333,18 +351,19 @@ const ALL = { pageSize: 10_000 } as const;
 export const POSTING_KEY = "money-posting";
 
 export async function loadPostingData(): Promise<PostingData> {
-  const [books, rates, periods, journals, materials, styles, pos, receipts, invoices, notes, taxInvoices, sales, orders, creditNotes, creditEntries, pointEntries, returns, sessions, movements] =
+  const [books, rates, periods, journals, materials, styles, pos, receipts, invoices, notes, taxInvoices, sales, orders, creditNotes, creditEntries, pointEntries, returns, sessions, movements, locations, accounts] =
     await Promise.all([
       bookRepo.list(ALL), fxRepo.list(ALL), periodRepo.list(ALL), journalRepo.list(ALL), materialRepo.list(ALL), styleRepo.list(ALL),
       poRepo.list(ALL), receiptRepo.list(ALL), invoiceRepo.list(ALL), returnRepo.list(ALL), taxInvoiceRepo.list(ALL), saleRepo.list(ALL),
       orderRepo.list(ALL), creditNoteRepo.list(ALL), creditRepo.list(ALL), pointsRepo.list(ALL), customerReturnRepo.list(ALL), sessionRepo.list(ALL),
-      ledgerRepo.list({ pageSize: Number.MAX_SAFE_INTEGER }),
+      ledgerRepo.list({ pageSize: Number.MAX_SAFE_INTEGER }), locationRepo.list(ALL), accountRepo.list(ALL),
     ]);
   return {
     books: books.items, rates: rates.items, periods: periods.items, journals: journals.items, materials: materials.items, styles: styles.items,
     pos: pos.items, receipts: receipts.items, invoices: invoices.items, notes: notes.items, taxInvoices: taxInvoices.items, sales: sales.items,
     orders: orders.items, creditNotes: creditNotes.items, creditEntries: creditEntries.items, pointEntries: pointEntries.items,
     returns: returns.items, sessions: sessions.items, movements: movements.items,
+    locations: locations.items, chart: chartFrom(accounts.items),
   };
 }
 

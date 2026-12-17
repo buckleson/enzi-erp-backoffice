@@ -175,10 +175,16 @@ describe("storeIdsOf (AC4)", () => {
   const loc = (id: string, name: string, kind: string, status = "active") =>
     ({ id, name, kind, status, country: "India", createdAt: "t", updatedAt: "t" }) as unknown as Location;
 
-  it("excludes retired stores and non-store locations", () => {
+  it("includes a store with no status", () => {
+    const { status: _omit, ...noStatus } = loc("loc-n", "No-status store", "store") as unknown as Record<string, unknown>;
+    expect("status" in noStatus).toBe(false);
+    expect(storeIdsOf([noStatus as unknown as Location, loc("loc-i", "Inactive store", "store", "inactive")])).toEqual(["loc-n"]);
+  });
+
+  it("excludes inactive stores and non-store locations", () => {
     const ids = storeIdsOf([
       loc("loc-a", "A store", "store"),
-      loc("loc-b", "B store", "store", "retired"),
+      loc("loc-b", "B store", "store", "inactive"),
       loc("loc-c", "C warehouse", "warehouse"),
       loc("loc-d", "D office", "office"),
       loc("loc-e", "E factory", "factory"),

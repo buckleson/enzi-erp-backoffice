@@ -26,6 +26,6 @@ export function useChart() {
 /** Ids of the active stores, sorted by name. */
 export const storeIdsOf = (locations: readonly Location[]): string[] =>
   locations
-    .filter((l) => l.kind === "store" && l.status === "active")
+    .filter((l) => l.kind === "store" && l.status !== "inactive")
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((l) => l.id);

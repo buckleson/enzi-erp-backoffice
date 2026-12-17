@@ -7,11 +7,14 @@ import { can } from "@enzi/domain/access";
 import { bookProblem, BookSchema } from "@enzi/domain/finance/books";
 import { periodOf, PeriodSchema } from "@enzi/domain/finance/calendar";
 import { findBySource, isReversed, JournalLineSchema, JournalSchema, nextJournalNumber, validateJournal, type Journal, type NewJournal } from "@enzi/domain/finance/journal";
+import { chartFrom } from "@enzi/domain/finance/chart";
 import { postingRefusal } from "@enzi/domain/finance/periods";
 import type { Ctx } from "@enzi/domain/procurement/requisition";
 import { z } from "zod";
 
+import { locationRepo } from "../buying/masters";
 import { serial } from "../making/tech-packs/data";
+import { accountRepo, storeIdsOf } from "./chart/data";
 
 const stamps = { id: z.string().min(1), createdAt: z.string(), updatedAt: z.string() };
 const BookRecordSchema = BookSchema.extend({ ...stamps, name: z.string().min(1) });
@@ -86,7 +89,9 @@ export type PostResult =
 export function postJournals(drafts: readonly NewJournal[], ctx: Ctx): Promise<PostResult> {
   return serial(async () => {
     if (!can(ctx.user, "money.post")) return { ok: false, refusals: [{ index: 0, error: "Only finance or the founder can post journals." }] };
-    const [books, periods, journals] = await Promise.all([bookRepo.list(ALL), periodRepo.list(ALL), journalRepo.list(ALL)]);
+    const [books, periods, journals, accounts, locations] = await Promise.all([bookRepo.list(ALL), periodRepo.list(ALL), journalRepo.list(ALL), accountRepo.list(ALL), locationRepo.list(ALL)]);
+    const chart = chartFrom(accounts.items);
+    const storeIds = storeIdsOf(locations.items);
     const all: Journal[] = [...journals.items];
     const numbers = all.map((j) => j.number);
     const refusals: Refusal[] = [];
@@ -96,7 +101,7 @@ export function postJournals(drafts: readonly NewJournal[], ctx: Ctx): Promise<P
       const refuse = (error: string) => void refusals.push({ index, error });
       const book = books.items.find((b) => b.companyId === d.companyId);
       if (!book) return refuse(`No book exists for ${d.companyId}.`);
-      const problem = bookProblem(book) ?? validateJournal(d, book) ?? postingRefusal(periods.items, d.companyId, d.date);
+      const problem = bookProblem(book) ?? validateJournal(d, book, chart, storeIds) ?? postingRefusal(periods.items, d.companyId, d.date);
       if (problem) return refuse(problem);
       if (d.reversalOf) {
         const original = all.find((j) => j.companyId === d.companyId && j.number === d.reversalOf);
