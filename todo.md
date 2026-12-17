@@ -9,9 +9,9 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 4 | main | [.] |
-| Dev A | Sonnet | developer (fix round 1) | E1.5 refuse founder fields that copy a standard field ("Wash care") | e1-5-founder-fields | [.] |
+| (queued) | Haiku | runs checks | E1.5 full run after E1.6's run | e1-5-founder-fields | [ ] |
 | Test runner | Haiku | runs checks | E1.6 domain + stock + selling/making/buying, lint, typecheck | e1-6-style-form | [.] |
-| Dev C | Sonnet | developer | E1.7a Styles list: levels, filters, columns | e1-7a-styles-list | [.] |
+| Test writer | Opus | edge-case tests | E1.7a Styles list | e1-7a-styles-list | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -22,9 +22,9 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | merged b1c2c55 (1 fix round) | [x] |
 | E1.6 Style form + detail by department | L | Dev B (Sonnet) | fix green · full run (Haiku) | [.] |
 | E1.7 Stock report "By product level" | M | Dev C (Sonnet) | merged 661dabf (1 fix round) | [x] |
-| E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | edge tests 140/140 · closing a duplicate-name gap | [.] |
+| E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | fix green (143 + 1059 tests) · full run queued | [.] |
 | E1.8 Per-SKU values | M | Dev B (Sonnet) | after E1.6 | [ ] |
-| E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | building | [.] |
+| E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | built (144 tests) · edge tests (Opus) | [.] |
 | E1.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
