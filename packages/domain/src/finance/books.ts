@@ -27,61 +27,78 @@ export const BookSchema = z.object({
 export type Book = z.infer<typeof BookSchema>;
 
 export type AccountType = "asset" | "liability" | "equity" | "income" | "expense";
-export type ChartAccount = { code: string; name: string; type: AccountType; normal: "debit" | "credit" };
 
-const a = (code: string, name: string, type: AccountType): ChartAccount =>
-  Object.freeze({
-    code,
-    name,
-    type,
-    // 4050 Sales returns is contra-income: it normally carries a debit.
-    normal: type === "asset" || type === "expense" || code === "4050" ? ("debit" as const) : ("credit" as const),
-  });
+/** The sub-types under each type; a sub-type drives the statement line (ADR-068). */
+export const ACCOUNT_SUBTYPES = {
+  asset: ["cash", "receivable", "inventory", "current-asset", "fixed-asset"],
+  liability: ["payable", "tax", "current-liability", "long-term-liability"],
+  equity: ["equity"],
+  income: ["sales", "sales-returns", "other-income", "exchange-gain"],
+  expense: ["cost-of-sales", "price-variance", "operating-expense", "exchange-loss"],
+} as const satisfies Record<AccountType, readonly string[]>;
+export type AccountSubType = (typeof ACCOUNT_SUBTYPES)[AccountType][number];
+
+export type ChartAccount = {
+  code: string;
+  name: string;
+  type: AccountType;
+  subType: AccountSubType;
+  normal: "debit" | "credit";
+  parentCode?: string;
+  status?: "active" | "retired";
+};
+
+/** Normal side comes from the type; sales-returns is contra-income and carries a debit. */
+export const normalSide = (type: AccountType, subType: AccountSubType): "debit" | "credit" =>
+  type === "asset" || type === "expense" || subType === "sales-returns" ? "debit" : "credit";
+
+const a = (code: string, name: string, type: AccountType, subType: AccountSubType): ChartAccount =>
+  Object.freeze({ code, name, type, subType, normal: normalSide(type, subType) });
 
 /** The starter chart, the same in every book (ADR-055). */
 export const STARTER_CHART: readonly ChartAccount[] = Object.freeze([
-  a("1100", "Bank", "asset"),
-  a("1110", "Cash in transit", "asset"),
-  a("1120", "Till cash", "asset"),
-  a("1130", "Card/UPI clearing", "asset"),
-  a("1140", "Gateway clearing", "asset"),
-  a("1250", "IC receivable", "asset"),
-  a("1300", "Inventory finished goods", "asset"),
-  a("1310", "Inventory raw materials", "asset"),
-  a("1320", "Goods in transit (SG)", "asset"),
-  a("1400", "GST input", "asset"),
-  a("1410", "Import IGST recoverable", "asset"),
-  a("2000", "Trade payables", "liability"),
-  a("2100", "GRNI", "liability"),
-  a("2150", "Accrued freight", "liability"),
-  a("2160", "Customs duty payable", "liability"),
-  a("2200", "CGST output", "liability"),
-  a("2210", "SGST output", "liability"),
-  a("2220", "IGST output", "liability"),
-  a("2300", "Customer advances", "liability"),
-  a("2400", "Store credit liability", "liability"),
-  a("2410", "Points liability", "liability"),
-  a("2500", "IC payable", "liability"),
-  a("3000", "Share capital", "equity"),
-  a("3100", "Retained earnings", "equity"),
-  a("4000", "Sales store", "income"),
-  a("4010", "Sales online", "income"),
-  a("4050", "Sales returns", "income"),
-  a("4100", "IC sales", "income"),
-  a("4200", "Penalty and claims income", "income"),
-  a("4900", "Exchange gain", "income"),
-  a("5000", "COGS", "expense"),
-  a("5010", "IC cost of sales", "expense"),
-  a("5100", "Purchase price variance", "expense"),
-  a("6000", "Loyalty points expense", "expense"),
-  a("6100", "Gateway fees", "expense"),
-  a("6200", "Cash over/short", "expense"),
-  a("6900", "Exchange loss", "expense"),
+  a("1100", "Bank", "asset", "cash"),
+  a("1110", "Cash in transit", "asset", "cash"),
+  a("1120", "Till cash", "asset", "cash"),
+  a("1130", "Card/UPI clearing", "asset", "cash"),
+  a("1140", "Gateway clearing", "asset", "cash"),
+  a("1250", "IC receivable", "asset", "receivable"),
+  a("1300", "Inventory finished goods", "asset", "inventory"),
+  a("1310", "Inventory raw materials", "asset", "inventory"),
+  a("1320", "Goods in transit (SG)", "asset", "inventory"),
+  a("1400", "GST input", "asset", "current-asset"),
+  a("1410", "Import IGST recoverable", "asset", "current-asset"),
+  a("2000", "Trade payables", "liability", "payable"),
+  a("2100", "GRNI", "liability", "payable"),
+  a("2150", "Accrued freight", "liability", "payable"),
+  a("2160", "Customs duty payable", "liability", "tax"),
+  a("2200", "CGST output", "liability", "tax"),
+  a("2210", "SGST output", "liability", "tax"),
+  a("2220", "IGST output", "liability", "tax"),
+  a("2300", "Customer advances", "liability", "current-liability"),
+  a("2400", "Store credit liability", "liability", "current-liability"),
+  a("2410", "Points liability", "liability", "current-liability"),
+  a("2500", "IC payable", "liability", "payable"),
+  a("3000", "Share capital", "equity", "equity"),
+  a("3100", "Retained earnings", "equity", "equity"),
+  a("4000", "Sales store", "income", "sales"),
+  a("4010", "Sales online", "income", "sales"),
+  a("4050", "Sales returns", "income", "sales-returns"),
+  a("4100", "IC sales", "income", "sales"),
+  a("4200", "Penalty and claims income", "income", "other-income"),
+  a("4900", "Exchange gain", "income", "exchange-gain"),
+  a("5000", "COGS", "expense", "cost-of-sales"),
+  a("5010", "IC cost of sales", "expense", "cost-of-sales"),
+  a("5100", "Purchase price variance", "expense", "price-variance"),
+  a("6000", "Loyalty points expense", "expense", "operating-expense"),
+  a("6100", "Gateway fees", "expense", "operating-expense"),
+  a("6200", "Cash over/short", "expense", "operating-expense"),
+  a("6900", "Exchange loss", "expense", "exchange-loss"),
 ]);
 
 /** The chart account for a code; refuses a code the chart does not have. */
-export function account(code: string): ChartAccount {
-  const found = STARTER_CHART.find((c) => c.code === code);
+export function account(code: string, chart: readonly ChartAccount[] = STARTER_CHART): ChartAccount {
+  const found = chart.find((c) => c.code === code);
   if (!found) throw new Error(`Account ${code} is not in the chart.`);
   return found;
 }
