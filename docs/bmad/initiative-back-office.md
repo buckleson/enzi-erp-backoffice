@@ -82,7 +82,7 @@ Sizes: S 1–3 stories · M 4–6 · L 7+. Replaces planned Phases 6c and 6d (AD
 | # | Epic | Size |
 |---|---|---|
 | E26 | B2B receivables (quotation, invoice with due date, payment allocation, ageing, write-off, recurring) | L |
-| E27 | Franchise and marketplace sales | M |
+| E27 | ~~Franchise and marketplace sales~~ — N/R (founder 2026-12-17: own website and stores only) | — |
 
 New @enzi/ui parts (only): `Checkbox` + row selection on `DataTable`; `StageCard`.
 
@@ -104,6 +104,13 @@ New @enzi/ui parts (only): `Checkbox` + row selection on `DataTable`; `StageCard
 | Q13 | How many bank accounts per company, which currencies? | E23 |
 | Q14 | May one stage of one order be split across two jobbers? | E18 |
 | Q15 | Demo defaults OK: invoice tolerance ±0.5 % or ±₹500; bank auto-match exact amount within 3 days? | E13, E23 |
+
+### Founder answers (2026-12-17)
+- **Q1 B2B / wholesale: yes, build it.** E25 (deliver to B2B customers) and E26 (B2B receivables) are in scope.
+- **Q2/Q3 channels: own website (e-commerce store) and own stores only.** No franchise, no marketplaces — E27 is N/R.
+- **Q7 export: CSV + browser "Save as PDF".** No new library.
+- **Q14 jobbers: one stage of one order may be split across jobbers**, with a quantity per jobber.
+- Q4–Q6, Q8–Q13, Q15: labelled demo defaults, recorded at each epic's inception; the founder can change them any time.
 
 ## 6. Next
 1. Founder answers (any subset; unanswered ones get a labelled demo default, as before).

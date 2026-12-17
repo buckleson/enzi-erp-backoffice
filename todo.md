@@ -289,7 +289,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · research: docs/benchmark/census/ginesys/, bigcapital/
 - Research: Ginesys demo videos (frames + transcript), procurement research, Bigcapital finance study, gap matrix (133 rows) [x]
 - UX flow design (Fable) and initiative with 28 epics + founder questions Q1–Q15 [x]
-- Founder answers Q1–Q15 (or labelled demo defaults) [.] (waiting for the founder)
+- Founder answers: B2B yes; own website + stores only; CSV + Save as PDF; stage split across jobbers allowed; rest demo defaults [x]
 Thread A — founder's test thread (order → stock → buy → make → deliver)
 - E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [ ]
 - E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
@@ -318,9 +318,9 @@ Thread C — statutory and finance depth
 - E22 Reporting depth incl. inventory turns (S6C.9), cash flow, GST summary [ ]
 - E23 Bank and cash with reconciliation [ ]
 - E24 Controls: lock by module, editable roles, import mapper, saved views, unrealised FX [ ]
-Thread D — B2B and channels (gated by Q1–Q3)
+Thread D — B2B (founder: in scope)
 - E26 B2B receivables [ ]
-- E27 Franchise and marketplace sales [ ]
+- E27 Franchise and marketplace sales — N/R (founder: own website and stores only) [x]
 
 ## Phase 7 — HR and payroll (user decision 2026-12-12, ADR-036 addendum 1)
 - Plan Phase 7 tasks [ ]

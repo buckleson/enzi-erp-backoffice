@@ -389,3 +389,9 @@ exceptions only; confirm is posting; lists open on open work; plain words; every
 can be undone; one page shows the chain). B2B and channel epics wait for the founder. Phase 7 HR moves behind the initiative.
 Consequences: ADR-062/063 sub-task ids map into epics (S6C.* → E1–E7, E22; S6D.* → E7, E16, E18, E19). Each epic's stories are written
 at its inception; new ADRs follow for the frozen chart (E8), named attributes (E1) and the automation policy.
+
+#### ADR-066 addendum 1 — founder answers (2026-12-17)
+B2B / wholesale is in scope (E25 delivery to B2B customers, E26 receivables). Channels are ENZI's own website and own stores only:
+no franchise, no marketplaces (E27 dropped). Export stays CSV plus browser "Save as PDF" (no new library). One production stage of
+one order may be split across several jobbers, each with its own quantity (E18). Other open questions get labelled demo defaults at
+each epic's inception.
