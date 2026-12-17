@@ -35,7 +35,19 @@
     "memberPrice": 2299,
     "cost": 820,
     "hsn": "6109",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-tops",
+    "attributes": {
+      "fabric": "Cotton jersey",
+      "composition": "95% cotton, 5% elastane",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Regular",
+      "gsm": 160,
+      "weave": "Knit",
+      "stretch": "2-way",
+      "sustainability": "Recycled"
+    }
   },
   {
     "id": "sty-shift-hoodie",
@@ -68,7 +80,19 @@
     "memberPrice": 3999,
     "cost": 1560,
     "hsn": "6110",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-layers",
+    "attributes": {
+      "fabric": "French terry",
+      "composition": "70% cotton, 30% polyester",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "fit": "Regular",
+      "gsm": 300,
+      "weave": "Fleece",
+      "stretch": "None",
+      "sustainability": "Recycled"
+    }
   },
   {
     "id": "sty-flex-jogger",
@@ -101,7 +125,19 @@
     "memberPrice": 2999,
     "cost": 1120,
     "hsn": "6103",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-bottoms",
+    "attributes": {
+      "fabric": "Brushed fleece",
+      "composition": "80% cotton, 20% polyester",
+      "brand": "ENZI",
+      "activity": "Running",
+      "fit": "Regular",
+      "gsm": 280,
+      "weave": "Fleece",
+      "stretch": "None",
+      "sustainability": "Recycled"
+    }
   },
   {
     "id": "sty-base-layer",
@@ -127,7 +163,18 @@
     "mrp": 2799,
     "cost": 940,
     "hsn": "6109",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-men-layers",
+    "attributes": {
+      "fabric": "Ripstop nylon",
+      "composition": "100% nylon",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "fit": "Relaxed",
+      "gsm": 90,
+      "weave": "Woven",
+      "stretch": "None"
+    }
   },
   {
     "id": "sty-drift-crew",
@@ -154,7 +201,18 @@
     "mrp": 3799,
     "cost": 1290,
     "hsn": "6110",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-tops",
+    "attributes": {
+      "fabric": "Recycled polyester jersey",
+      "composition": "88% polyester, 12% elastane",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Slim",
+      "gsm": 150,
+      "weave": "Knit",
+      "stretch": "4-way"
+    }
   },
   {
     "id": "sty-pulse-tank",
@@ -190,7 +248,19 @@
     "mrp": 1999,
     "cost": 640,
     "hsn": "6109",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-men-tops",
+    "attributes": {
+      "fabric": "Poly-cotton blend",
+      "composition": "60% cotton, 40% polyester",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Relaxed",
+      "gsm": 180,
+      "weave": "Knit",
+      "stretch": "None",
+      "sustainability": "None"
+    }
   },
   {
     "id": "sty-stride-long-sleeve",
@@ -221,7 +291,18 @@
     "mrp": 2999,
     "cost": 1010,
     "hsn": "6109",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-men-tops",
+    "attributes": {
+      "fabric": "Cotton jersey",
+      "composition": "95% cotton, 5% elastane",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Oversized",
+      "gsm": 160,
+      "weave": "Knit",
+      "stretch": "2-way"
+    }
   },
   {
     "id": "sty-aura-tee",
@@ -257,7 +338,19 @@
     "mrp": 2399,
     "cost": 780,
     "hsn": "6109",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-tops",
+    "attributes": {
+      "fabric": "Recycled polyester jersey",
+      "composition": "88% polyester, 12% elastane",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Regular",
+      "gsm": 150,
+      "weave": "Knit",
+      "stretch": "4-way",
+      "sustainability": "Recycled"
+    }
   },
   {
     "id": "sty-glide-crop-tee",
@@ -287,7 +380,19 @@
     "mrp": 2199,
     "cost": 720,
     "hsn": "6109",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-tops",
+    "attributes": {
+      "fabric": "Poly-cotton blend",
+      "composition": "60% cotton, 40% polyester",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Slim",
+      "gsm": 180,
+      "weave": "Knit",
+      "stretch": "None",
+      "sustainability": "None"
+    }
   },
   {
     "id": "sty-lunge-bra-top",
@@ -318,7 +423,19 @@
     "mrp": 2599,
     "cost": 860,
     "hsn": "6212",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-tops",
+    "attributes": {
+      "fabric": "Cotton jersey",
+      "composition": "95% cotton, 5% elastane",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Relaxed",
+      "gsm": 160,
+      "weave": "Knit",
+      "stretch": "2-way",
+      "sustainability": "Organic"
+    }
   },
   {
     "id": "sty-steady-short",
@@ -354,7 +471,18 @@
     "mrp": 2299,
     "cost": 760,
     "hsn": "6103",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-men-bottoms",
+    "attributes": {
+      "fabric": "Nylon-elastane knit",
+      "composition": "76% nylon, 24% elastane",
+      "brand": "ENZI",
+      "activity": "Running",
+      "fit": "Compression",
+      "gsm": 240,
+      "weave": "Knit",
+      "stretch": "4-way"
+    }
   },
   {
     "id": "sty-sprint-short",
@@ -385,7 +513,19 @@
     "mrp": 1899,
     "cost": 610,
     "hsn": "6103",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-men-bottoms",
+    "attributes": {
+      "fabric": "Stretch twill",
+      "composition": "92% polyester, 8% elastane",
+      "brand": "ENZI",
+      "activity": "Running",
+      "fit": "Relaxed",
+      "gsm": 200,
+      "weave": "Woven",
+      "stretch": "2-way",
+      "sustainability": "None"
+    }
   },
   {
     "id": "sty-form-legging",
@@ -422,7 +562,18 @@
     "memberPrice": 2699,
     "cost": 980,
     "hsn": "6104",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-bottoms",
+    "attributes": {
+      "fabric": "Brushed fleece",
+      "composition": "80% cotton, 20% polyester",
+      "brand": "ENZI",
+      "activity": "Running",
+      "fit": "Slim",
+      "gsm": 280,
+      "weave": "Fleece",
+      "stretch": "None"
+    }
   },
   {
     "id": "sty-trail-pant",
@@ -454,7 +605,19 @@
     "mrp": 3999,
     "cost": 1380,
     "hsn": "6103",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-bottoms",
+    "attributes": {
+      "fabric": "Nylon-elastane knit",
+      "composition": "76% nylon, 24% elastane",
+      "brand": "ENZI",
+      "activity": "Running",
+      "fit": "Regular",
+      "gsm": 240,
+      "weave": "Knit",
+      "stretch": "4-way",
+      "sustainability": "Recycled"
+    }
   },
   {
     "id": "sty-core-bike-short",
@@ -484,7 +647,19 @@
     "mrp": 1999,
     "cost": 640,
     "hsn": "6104",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-bottoms",
+    "attributes": {
+      "fabric": "Stretch twill",
+      "composition": "92% polyester, 8% elastane",
+      "brand": "ENZI",
+      "activity": "Running",
+      "fit": "Compression",
+      "gsm": 200,
+      "weave": "Woven",
+      "stretch": "2-way",
+      "sustainability": "None"
+    }
   },
   {
     "id": "sty-shell-jacket",
@@ -516,7 +691,19 @@
     "mrp": 5999,
     "cost": 2150,
     "hsn": "6201",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-layers",
+    "attributes": {
+      "fabric": "Rib knit",
+      "composition": "65% acrylic, 35% cotton",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "fit": "Oversized",
+      "gsm": 320,
+      "weave": "Knit",
+      "stretch": "2-way",
+      "sustainability": "None"
+    }
   },
   {
     "id": "sty-warm-up-zip",
@@ -547,7 +734,18 @@
     "mrp": 4299,
     "cost": 1480,
     "hsn": "6110",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-men-layers",
+    "attributes": {
+      "fabric": "French terry",
+      "composition": "70% cotton, 30% polyester",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "fit": "Regular",
+      "gsm": 300,
+      "weave": "Fleece",
+      "stretch": "None"
+    }
   },
   {
     "id": "sty-cozy-cardigan",
@@ -577,7 +775,19 @@
     "mrp": 3999,
     "cost": 1340,
     "hsn": "6110",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-layers",
+    "attributes": {
+      "fabric": "Ripstop nylon",
+      "composition": "100% nylon",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "fit": "Relaxed",
+      "gsm": 90,
+      "weave": "Woven",
+      "stretch": "None",
+      "sustainability": "Recycled"
+    }
   },
   {
     "id": "sty-flow-vest",
@@ -607,7 +817,19 @@
     "mrp": 3499,
     "cost": 1190,
     "hsn": "6110",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-layers",
+    "attributes": {
+      "fabric": "Rib knit",
+      "composition": "65% acrylic, 35% cotton",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "fit": "Oversized",
+      "gsm": 320,
+      "weave": "Knit",
+      "stretch": "2-way",
+      "sustainability": "None"
+    }
   },
   {
     "id": "sty-arch-cap",
@@ -640,7 +862,15 @@
     "mrp": 1299,
     "cost": 380,
     "hsn": "6505",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-accessories",
+    "attributes": {
+      "fabric": "Cotton twill",
+      "composition": "100% cotton",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "weave": "Woven"
+    }
   },
   {
     "id": "sty-carry-tote",
@@ -667,7 +897,15 @@
     "mrp": 1799,
     "cost": 540,
     "hsn": "4202",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-accessories",
+    "attributes": {
+      "fabric": "Canvas",
+      "composition": "100% cotton canvas",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "weave": "Woven"
+    }
   },
   {
     "id": "sty-grip-socks",
@@ -701,7 +939,15 @@
     "mrp": 699,
     "cost": 190,
     "hsn": "6115",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-unisex-accessories",
+    "attributes": {
+      "fabric": "Cotton terry blend",
+      "composition": "78% cotton, 20% polyester, 2% elastane",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "weave": "Knit"
+    }
   },
   {
     "id": "sty-headband",
@@ -728,7 +974,15 @@
     "mrp": 599,
     "cost": 150,
     "hsn": "6217",
-    "status": "active"
+    "status": "active",
+    "departmentId": "dep-women-accessories",
+    "attributes": {
+      "fabric": "Cotton twill",
+      "composition": "100% cotton",
+      "brand": "ENZI",
+      "activity": "Everyday",
+      "weave": "Woven"
+    }
   },
   {
     "id": "sty-classic-tee",
@@ -759,6 +1013,17 @@
     "mrp": 2199,
     "cost": 700,
     "hsn": "6109",
-    "status": "discontinued"
+    "status": "discontinued",
+    "departmentId": "dep-men-tops",
+    "attributes": {
+      "fabric": "Recycled polyester jersey",
+      "composition": "88% polyester, 12% elastane",
+      "brand": "ENZI",
+      "activity": "Training",
+      "fit": "Oversized",
+      "gsm": 150,
+      "weave": "Knit",
+      "stretch": "4-way"
+    }
   }
 ]

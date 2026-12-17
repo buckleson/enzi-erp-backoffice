@@ -1,0 +1,278 @@
+{
+  "divisions": [
+    {
+      "id": "div-apparel",
+      "name": "Apparel",
+      "status": "active"
+    },
+    {
+      "id": "div-accessories",
+      "name": "Accessories",
+      "status": "active"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-apparel-men",
+      "name": "Men",
+      "status": "active",
+      "divisionId": "div-apparel",
+      "gender": "men"
+    },
+    {
+      "id": "sec-apparel-women",
+      "name": "Women",
+      "status": "active",
+      "divisionId": "div-apparel",
+      "gender": "women"
+    },
+    {
+      "id": "sec-apparel-unisex",
+      "name": "Unisex",
+      "status": "active",
+      "divisionId": "div-apparel",
+      "gender": "unisex"
+    },
+    {
+      "id": "sec-accessories-unisex",
+      "name": "Unisex",
+      "status": "active",
+      "divisionId": "div-accessories",
+      "gender": "unisex"
+    },
+    {
+      "id": "sec-accessories-women",
+      "name": "Women",
+      "status": "active",
+      "divisionId": "div-accessories",
+      "gender": "women"
+    }
+  ],
+  "departments": [
+    {
+      "id": "dep-unisex-tops",
+      "name": "Unisex tops",
+      "status": "active",
+      "sectionId": "sec-apparel-unisex",
+      "category": "tops",
+      "hsn": "6109",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-unisex-layers",
+      "name": "Unisex layers",
+      "status": "active",
+      "sectionId": "sec-apparel-unisex",
+      "category": "layers",
+      "hsn": "6110",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-unisex-bottoms",
+      "name": "Unisex bottoms",
+      "status": "active",
+      "sectionId": "sec-apparel-unisex",
+      "category": "bottoms",
+      "hsn": "6103",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-men-layers",
+      "name": "Men layers",
+      "status": "active",
+      "sectionId": "sec-apparel-men",
+      "category": "layers",
+      "hsn": "6109",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-men-tops",
+      "name": "Men tops",
+      "status": "active",
+      "sectionId": "sec-apparel-men",
+      "category": "tops",
+      "hsn": "6109",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-women-tops",
+      "name": "Women tops",
+      "status": "active",
+      "sectionId": "sec-apparel-women",
+      "category": "tops",
+      "hsn": "6109",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-men-bottoms",
+      "name": "Men bottoms",
+      "status": "active",
+      "sectionId": "sec-apparel-men",
+      "category": "bottoms",
+      "hsn": "6103",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-women-bottoms",
+      "name": "Women bottoms",
+      "status": "active",
+      "sectionId": "sec-apparel-women",
+      "category": "bottoms",
+      "hsn": "6104",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-women-layers",
+      "name": "Women layers",
+      "status": "active",
+      "sectionId": "sec-apparel-women",
+      "category": "layers",
+      "hsn": "6110",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "requiredKeys": [
+        "fabric",
+        "fit"
+      ]
+    },
+    {
+      "id": "dep-unisex-accessories",
+      "name": "Unisex accessories",
+      "status": "active",
+      "sectionId": "sec-accessories-unisex",
+      "category": "accessories",
+      "hsn": "6505",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "requiredKeys": [
+        "fabric"
+      ]
+    },
+    {
+      "id": "dep-women-accessories",
+      "name": "Women accessories",
+      "status": "active",
+      "sectionId": "sec-accessories-women",
+      "category": "accessories",
+      "hsn": "6217",
+      "itc": "inputs",
+      "unit": "pcs",
+      "sizes": [
+        "M"
+      ],
+      "requiredKeys": [
+        "fabric"
+      ]
+    }
+  ]
+}

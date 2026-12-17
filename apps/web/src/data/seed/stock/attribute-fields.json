@@ -1,0 +1,35 @@
+[
+  {
+    "id": "fld-sustainability",
+    "key": "sustainability",
+    "label": "Sustainability",
+    "type": "pick",
+    "options": [
+      "Recycled",
+      "Organic",
+      "None"
+    ],
+    "level": {
+      "kind": "division",
+      "id": "div-apparel"
+    },
+    "appliesTo": "style",
+    "required": false,
+    "group": "Fabric",
+    "status": "active"
+  },
+  {
+    "id": "fld-inseam-cm",
+    "key": "inseam-in-cm",
+    "label": "Inseam in cm",
+    "type": "number",
+    "level": {
+      "kind": "department",
+      "id": "dep-women-bottoms"
+    },
+    "appliesTo": "sku",
+    "required": false,
+    "group": "Fit and construction",
+    "status": "active"
+  }
+]
