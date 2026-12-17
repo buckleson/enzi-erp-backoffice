@@ -95,3 +95,10 @@ Unicommerce, Increff, Vinculum, LS Central, Lightspeed, Shopify, Easyrewardz, Ap
 `bigcapital/` — study of https://github.com/bigcapitalhq/bigcapital (AGPL-3.0; Enterprise `EE` folders not opened) for re-implementing
 QuickBooks-class finance features in our own code: `sales.md`, `purchases.md`, `accounting-reports.md`, `banking-inventory.md`, and
 `gap-check.md` (each feature vs ENZI: have / partial / missing, plus ranked candidate sub-phases). No Bigcapital source is copied.
+
+## Ginesys demo (incumbent, 2026-12-17)
+`ginesys/` — what the incumbent Indian fashion ERP has and how its flow works, from two recorded demo calls (frames read screen by
+screen, no copying of its look): `notes-video1.md` (admin, inventory, procurement, S&D lists, item master), `notes-video2-part1..3.md`
+(module map, sales order, BOM, production plan → job order → WIP issue → job receipt), `research-procurement.md` (procurement and
+back-office best practice, India compliance, automation patterns), `gap-matrix.md` (133 capabilities vs ENZI, 27 epics in 7 initiatives,
+founder questions).
