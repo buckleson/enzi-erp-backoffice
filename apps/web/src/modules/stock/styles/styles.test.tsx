@@ -17,6 +17,11 @@ vi.mock("./access", () => ({ canManageStyles: vi.fn(() => true) }));
 
 const ui = (node: ReactNode) => render(<AppProviders>{node}</AppProviders>);
 
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+});
+
 beforeEach(() => {
   resetAll();
   push.mockClear();
@@ -112,6 +117,11 @@ describe("Style detail", () => {
 
 describe("Style form", () => {
   const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const department = async (name: string) => {
+    fireEvent.keyDown(await screen.findByRole("combobox", { name: "Department" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("option", { name }));
+    fill("Fabric", "Cotton");
+  };
 
   it("is read-only without the permission", () => {
     vi.mocked(canManageStyles).mockReturnValue(false);
@@ -122,9 +132,11 @@ describe("Style form", () => {
 
   it("refuses a form with no sizes, a missing colour and no price", async () => {
     ui(<StyleForm />);
+    await department("Accessories · Women · Women accessories");
     fill("Style name", "Test Tee");
     fill("Code", "test-tee");
     fill("HSN code", "6109");
+    fireEvent.click(screen.getByRole("button", { name: "M" }));
     fireEvent.click(screen.getByRole("button", { name: "Save style" }));
     expect(await screen.findByText("Pick at least one size")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -132,6 +144,7 @@ describe("Style form", () => {
 
   it("refuses a duplicate code and a non-positive MRP or cost", async () => {
     ui(<StyleForm />);
+    await department("Accessories · Women · Women accessories");
     fill("Style name", "Test Tee");
     fill("Code", "pace-tee");
     fill("MRP in rupees", "0");
@@ -139,7 +152,6 @@ describe("Style form", () => {
     fill("HSN code", "6109");
     fill("Colour name", "Ember");
     fill("Colour code", "ember");
-    fireEvent.click(screen.getByRole("button", { name: "S" }));
     fireEvent.click(screen.getByRole("button", { name: "Save style" }));
     expect(await screen.findAllByText(/too small|greater than/i)).toHaveLength(2);
     fill("MRP in rupees", "999");
@@ -151,6 +163,7 @@ describe("Style form", () => {
 
   it("creates a style with edited colours and sizes", async () => {
     ui(<StyleForm />);
+    await department("Accessories · Unisex · Unisex accessories");
     fill("Style name", "Test Tee");
     fill("Code", "Test-Tee");
     fill("MRP in rupees", "1999");
@@ -161,8 +174,7 @@ describe("Style form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add a colour" }));
     fireEvent.change(screen.getAllByLabelText("Colour name")[1], { target: { value: "Bone" } });
     fireEvent.change(screen.getAllByLabelText("Colour code")[1], { target: { value: "Bone" } });
-    fireEvent.click(screen.getByRole("button", { name: "S" }));
-    fireEvent.click(screen.getByRole("button", { name: "M" }));
+    fireEvent.click(screen.getByRole("button", { name: "L" }));
     fireEvent.click(screen.getByRole("button", { name: "Save style" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/styles"));
     const saved = (await styleRepo.list({ pageSize: 10_000 })).items.find((s) => s.code === "test-tee")!;

@@ -3,6 +3,12 @@ import { UOMS } from "../masters";
 import { STYLE_CATEGORIES, STYLE_GENDERS, STYLE_SIZES, type Style, type StyleSize } from "./style";
 
 export const ITC_ELIGIBILITY = ["inputs", "capital-goods", "ineligible"] as const;
+export type ItcEligibility = (typeof ITC_ELIGIBILITY)[number];
+export const ITC_LABELS: Record<ItcEligibility, string> = {
+  inputs: "Input tax credit allowed",
+  "capital-goods": "Capital goods",
+  ineligible: "Not allowed",
+};
 export const LEVEL_STATUSES = ["active", "retired"] as const;
 
 const record = {

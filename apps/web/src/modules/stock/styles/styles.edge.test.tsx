@@ -25,6 +25,11 @@ vi.mock("@enzi/domain/access", async (orig) => {
 const ui = (node: ReactNode) => render(<AppProviders>{node}</AppProviders>);
 const byCode = (code: string) => ({ ...seed.find((s) => s.code === code)!, createdAt: "x", updatedAt: "x" }) as Style;
 
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+});
+
 beforeEach(() => {
   resetAll();
   push.mockClear();
@@ -124,17 +129,21 @@ describe("Style detail edges", () => {
 
 describe("Style form edges", () => {
   const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  const valid = (over: Record<string, string> = {}) => {
-    const v = { "Style name": "Edge Tee", Code: "edge-tee", "MRP in rupees": "1999", "Cost in rupees": "600", "HSN code": "6109", "Colour name": "Ember", "Colour code": "ember", ...over };
+  // E1.6: a new style needs a department first. "Women accessories" brings exactly size M (what the old helper toggled on)
+  // and requires only Fabric; the HSN typed afterwards overrides the department's.
+  const valid = async (over: Record<string, string> = {}) => {
+    fireEvent.keyDown(await screen.findByRole("combobox", { name: "Department" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("option", { name: "Accessories · Women · Women accessories" }));
+    const v = { "Style name": "Edge Tee", Code: "edge-tee", "MRP in rupees": "1999", "Cost in rupees": "600", "HSN code": "6109", "Colour name": "Ember", "Colour code": "ember", Fabric: "Cotton", ...over };
     for (const [k, val] of Object.entries(v)) fill(k, val);
-    fireEvent.click(screen.getByRole("button", { name: "M" }));
+    expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual(["M"]);
   };
   const save = () => fireEvent.click(screen.getByRole("button", { name: "Save style" }));
   const saved = async (code: string) => (await styleRepo.list({ pageSize: 10_000 })).items.find((s) => s.code === code);
 
   it.each(["PACE-TEE", "Pace-Tee", "  pace-tee  ", "pace-TEE"])("refuses duplicate code %j whatever its case or spaces", async (code) => {
     ui(<StyleForm />);
-    valid({ Code: code });
+    await valid({ Code: code });
     save();
     expect(await screen.findByText("Another style already uses this code.")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -160,7 +169,7 @@ describe("Style form edges", () => {
     ["Cost in rupees", ""],
   ])("refuses %s = %j", async (label, value) => {
     ui(<StyleForm />);
-    valid({ [label]: value });
+    await valid({ [label]: value });
     save();
     await new Promise((r) => setTimeout(r, 50));
     expect(push).not.toHaveBeenCalled();
@@ -169,7 +178,7 @@ describe("Style form edges", () => {
 
   it("accepts the smallest positive MRP and cost", async () => {
     ui(<StyleForm />);
-    valid({ "MRP in rupees": "0.01", "Cost in rupees": "0.01" });
+    await valid({ "MRP in rupees": "0.01", "Cost in rupees": "0.01" });
     save();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/styles"));
     expect((await saved("edge-tee"))!.mrp).toBe(0.01);
@@ -177,7 +186,7 @@ describe("Style form edges", () => {
 
   it("needs at least one colour", async () => {
     ui(<StyleForm />);
-    valid();
+    await valid();
     fireEvent.click(screen.getByRole("button", { name: "Remove colour 1" }));
     save();
     expect(await screen.findByText("Add at least one colour")).toBeInTheDocument();
@@ -186,7 +195,7 @@ describe("Style form edges", () => {
 
   it("needs at least one size (a size toggled on then off counts as none)", async () => {
     ui(<StyleForm />);
-    valid();
+    await valid();
     fireEvent.click(screen.getByRole("button", { name: "M" }));
     expect(screen.getByRole("button", { name: "M" })).toHaveAttribute("aria-pressed", "false");
     save();
@@ -196,7 +205,7 @@ describe("Style form edges", () => {
 
   it("refuses a colour code with a hyphen", async () => {
     ui(<StyleForm />);
-    valid({ "Colour code": "dark-red" });
+    await valid({ "Colour code": "dark-red" });
     save();
     await new Promise((r) => setTimeout(r, 50));
     expect(push).not.toHaveBeenCalled();
@@ -205,7 +214,7 @@ describe("Style form edges", () => {
 
   it("refuses two colours with the same code in different case", async () => {
     ui(<StyleForm />);
-    valid();
+    await valid();
     fireEvent.click(screen.getByRole("button", { name: "Add a colour" }));
     fireEvent.change(screen.getAllByLabelText("Colour name")[1], { target: { value: "Ember again" } });
     fireEvent.change(screen.getAllByLabelText("Colour code")[1], { target: { value: "EMBER" } });
@@ -216,7 +225,7 @@ describe("Style form edges", () => {
 
   it("normalises style and colour codes to lower case and trims them", async () => {
     ui(<StyleForm />);
-    valid({ Code: "  Edge-TEE-2  ", "Colour code": "  EMBER " });
+    await valid({ Code: "  Edge-TEE-2  ", "Colour code": "  EMBER " });
     save();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/styles"));
     const s = (await saved("edge-tee-2"))!;
@@ -253,7 +262,7 @@ describe("read-only for a role without style.manage", () => {
   it("with the permission the form and actions appear", async () => {
     perm.manage = true;
     ui(<StyleForm />);
-    expect(screen.getByRole("button", { name: "Save style" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Save style" })).toBeInTheDocument();
   });
 
   it("the Buying notice keeps its own sentence by default", () => {

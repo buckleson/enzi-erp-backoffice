@@ -1,9 +1,9 @@
 "use client";
 
 import { ValidationError } from "@enzi/domain";
+import { STANDARD_ATTRIBUTES, checkValues, fieldsFor } from "@enzi/domain/product/attributes";
+import { ITC_LABELS, departmentDefaults, isPickable, levelPath } from "@enzi/domain/product/hierarchy";
 import {
-  STYLE_CATEGORIES,
-  STYLE_GENDERS,
   STYLE_SIZES,
   STYLE_STATUSES,
   StyleFieldsSchema,
@@ -14,6 +14,8 @@ import {
 import {
   Button,
   EmptyState,
+  FactCell,
+  FactRow,
   Field,
   Input,
   Select,
@@ -31,28 +33,33 @@ import { useLogActivity } from "@/src/data/activity";
 import { useSession } from "@/src/data/session";
 import { PageHeader } from "@/src/shell/page-header";
 import { ReadOnlyNotice } from "../../buying/read-only";
+import { useProductTree } from "../product-setup/data";
 import { canManageStyles } from "./access";
+import { AttributeInput, groupFields } from "./attribute-inputs";
 import { ALL, styleRepo, stylesHooks } from "./data";
 
 const FormSchema = StyleFieldsSchema.omit({ id: true, createdAt: true, updatedAt: true });
 const SWATCHES = ["ember", "bone", "charcoal", "sage", "navy", "stone"];
 const BACK = { label: "Back to styles", href: "/stock/styles" };
 
+const typeLookup = (key: string, founder: { key: string; type: string }[]) =>
+  [...STANDARD_ATTRIBUTES, ...founder].find((a) => a.key === key)?.type;
 const num = (v: string) => (v.trim() === "" ? undefined : Number(v));
 const sentence = (v: string) => v[0].toUpperCase() + v.slice(1);
 
 export function StyleForm({ id }: { id?: string }) {
   const { data: existing, isPending } = stylesHooks.useOne(id);
+  const tree = useProductTree();
   const { user } = useSession();
   if (!canManageStyles(user)) return <ReadOnlyNotice back={BACK} description="Sourcing and the founder keep the styles list." />;
-  if (id && isPending) return <PageHeader eyebrow="Stock" title="Edit style" />;
+  if ((id && isPending) || tree.isPending) return <PageHeader eyebrow="Stock" title="Edit style" />;
   if (id && !existing) {
     return <EmptyState title="We could not find this style." action={<Link href={BACK.href} className="text-sm font-medium text-primary-text underline">{BACK.label}</Link>} />;
   }
-  return <FormBody existing={existing ?? undefined} />;
+  return <FormBody existing={existing ?? undefined} tree={tree} />;
 }
 
-function FormBody({ existing }: { existing?: Style }) {
+function FormBody({ existing, tree }: { existing?: Style; tree: ReturnType<typeof useProductTree> }) {
   const router = useRouter();
   const { user } = useSession();
   const create = stylesHooks.useCreate();
@@ -61,8 +68,9 @@ function FormBody({ existing }: { existing?: Style }) {
 
   const [code, setCode] = useState(existing?.code ?? "");
   const [name, setName] = useState(existing?.name ?? "");
-  const [category, setCategory] = useState<Style["category"]>(existing?.category ?? "tops");
-  const [gender, setGender] = useState<Style["gender"]>(existing?.gender ?? "unisex");
+  const [departmentId, setDepartmentId] = useState(existing?.departmentId ?? "");
+  const [attrs, setAttrs] = useState<Record<string, string | number>>(existing?.attributes ?? {});
+  const [moreOpen, setMoreOpen] = useState(false);
   const [season, setSeason] = useState(existing?.season ?? "SS27");
   const [mrp, setMrp] = useState(existing?.mrp.toString() ?? "");
   const [memberPrice, setMemberPrice] = useState(existing?.memberPrice?.toString() ?? "");
@@ -75,15 +83,49 @@ function FormBody({ existing }: { existing?: Style }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const setColour = (i: number, patch: Partial<StyleColour>) => setColours(colours.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  const path = departmentId ? levelPath(departmentId, tree) : null;
+  const defaults = path ? departmentDefaults(path.department, path.section) : null;
+  const fields = path
+    ? fieldsFor(
+        { divisionId: path.division.id, sectionId: path.section.id, departmentId: path.department.id, requiredKeys: path.department.requiredKeys },
+        tree.fields,
+        "style",
+      )
+    : [];
+  const required = fields.filter((f) => f.required);
+  const others = groupFields(fields.filter((f) => !f.required));
+  const attrText = (key: string) => (attrs[key] === undefined ? "" : String(attrs[key]));
+  const pathText = (p: NonNullable<typeof path>) => `${p.division.name} · ${p.section.name} · ${p.department.name}`;
+  const departmentOptions = tree.departments
+    .filter((d) => isPickable({ kind: "department", id: d.id }, tree) || d.id === existing?.departmentId)
+    .map((d) => ({ id: d.id, path: levelPath(d.id, tree)! }))
+    .filter((o) => o.path)
+    .map((o) => ({ id: o.id, text: pathText(o.path) + (isPickable({ kind: "department", id: o.id }, tree) ? "" : " (retired)") }))
+    .sort((a, b) => a.text.localeCompare(b.text));
+  const chooseDepartment = (next: string) => {
+    setDepartmentId(next);
+    const p = levelPath(next, tree);
+    if (!p) return;
+    const d = departmentDefaults(p.department, p.section);
+    setHsn(d.hsn);
+    if (!existing) setSizes(d.sizes);
+  };
   const toggleSize = (s: StyleSize) => setSizes(sizes.includes(s) ? sizes.filter((x) => x !== s) : [...sizes, s]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const attrErrors = checkValues(fields, attrs);
     const parsed = FormSchema.safeParse({
       code: code.trim().toLowerCase(),
       name: name.trim(),
-      category,
-      gender,
+      departmentId: departmentId || undefined,
+      category: defaults?.category ?? existing?.category,
+      gender: defaults?.gender ?? existing?.gender,
+      attributes: Object.fromEntries(
+        Object.entries(attrs)
+          .filter(([, v]) => String(v).trim() !== "")
+          .map(([k, v]) => [k, typeof v === "string" && typeLookup(k, tree.fields) === "number" ? Number(v.trim()) : v]),
+      ),
       season: season.trim(),
       colours: colours.map((c) => ({ ...c, code: c.code.trim().toLowerCase(), name: c.name.trim() })),
       sizes,
@@ -94,9 +136,14 @@ function FormBody({ existing }: { existing?: Style }) {
       memberPrice: num(memberPrice),
       launchOn: launchOn || undefined,
     });
-    if (!parsed.success) {
-      const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
+    if (!parsed.success || !defaults || Object.keys(attrErrors).length > 0) {
+      const next: Record<string, string> = { ...attrErrors };
+      if (!parsed.success) for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
+      delete next.category;
+      delete next.gender;
+      delete next.departmentId;
+      if (!defaults) next.department = "Pick a department.";
+      if (others.some((g) => g.fields.some((f) => attrErrors[f.key]))) setMoreOpen(true);
       setErrors(next);
       return;
     }
@@ -153,6 +200,30 @@ function FormBody({ existing }: { existing?: Style }) {
         subtitle="Each colour in each size becomes one SKU, with a code made from the style, colour and size."
         back={{ label: "Stock · Styles and sizes", href: "/stock/styles" }}
       />
+      <div className="flex flex-col gap-3">
+        <Field label="Department" htmlFor="s-department" error={errors.department}>
+          <Select value={departmentId} onValueChange={chooseDepartment}>
+            <SelectTrigger id="s-department">
+              <SelectValue placeholder="Pick a department" />
+            </SelectTrigger>
+            <SelectContent>
+              {departmentOptions.map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.text}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        {defaults && (
+          <FactRow>
+            <FactCell label="Category" value={sentence(defaults.category)} />
+            <FactCell label="For" value={sentence(defaults.gender)} />
+            <FactCell label="Unit" value={defaults.unit} />
+            <FactCell label="ITC eligibility" value={ITC_LABELS[defaults.itc]} />
+          </FactRow>
+        )}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Style name" htmlFor="s-name" error={errors.name} className="sm:col-span-2">
           <Input id="s-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -163,8 +234,6 @@ function FormBody({ existing }: { existing?: Style }) {
         <Field label="Season" htmlFor="s-season" error={errors.season}>
           <Input id="s-season" value={season} onChange={(e) => setSeason(e.target.value)} />
         </Field>
-        {pick("Category", "s-category", category, STYLE_CATEGORIES, setCategory)}
-        {pick("For", "s-gender", gender, STYLE_GENDERS, setGender)}
         <Field label="MRP in rupees" htmlFor="s-mrp" error={errors.mrp}>
           <Input id="s-mrp" inputMode="decimal" value={mrp} onChange={(e) => setMrp(e.target.value)} />
         </Field>
@@ -199,6 +268,17 @@ function FormBody({ existing }: { existing?: Style }) {
         </div>
         {errors.sizes && <p role="alert" className="text-sm text-destructive">{errors.sizes}</p>}
       </fieldset>
+
+      {path && required.length > 0 && (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 text-sm font-medium">Required for {path.department.name}</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {required.map((f) => (
+              <AttributeInput key={f.key} field={f} value={attrText(f.key)} error={errors[f.key]} onChange={(v) => setAttrs({ ...attrs, [f.key]: v })} />
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium">Colours</legend>
@@ -237,6 +317,24 @@ function FormBody({ existing }: { existing?: Style }) {
           </Button>
         </div>
       </fieldset>
+
+      {others.length > 0 && (
+        <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} className="flex flex-col gap-3">
+          <summary className="cursor-pointer text-sm font-medium">More details</summary>
+          <div className="mt-3 flex flex-col gap-4">
+            {others.map((g) => (
+              <fieldset key={g.group} className="flex flex-col gap-3">
+                <legend className="mb-1 text-sm font-medium text-muted-foreground">{g.group}</legend>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {g.fields.map((f) => (
+                    <AttributeInput key={f.key} field={f} value={attrText(f.key)} error={errors[f.key]} onChange={(v) => setAttrs({ ...attrs, [f.key]: v })} />
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        </details>
+      )}
 
       <div className="flex gap-2">
         <Button type="submit">Save style</Button>
