@@ -8,9 +8,11 @@ import { PageHeader } from "@/src/shell/page-header";
 import { BalanceSheetReport } from "./balance-sheet";
 import { LiabilitiesReport } from "./liabilities";
 import { PnlReport } from "./pnl";
+import { StorePnlReport } from "./store-pnl";
 
 const REPORTS = [
   { id: "pnl", label: "Profit and loss" },
+  { id: "store-pnl", label: "Store P&L" },
   { id: "balance-sheet", label: "Balance sheet" },
   { id: "liabilities", label: "Liabilities and export" },
 ] as const;
@@ -28,7 +30,7 @@ export function MoneyReports() {
           </Link>
         ))}
       </nav>
-      <div className="mt-6">{report.id === "pnl" ? <PnlReport /> : report.id === "balance-sheet" ? <BalanceSheetReport /> : <LiabilitiesReport />}</div>
+      <div className="mt-6">{report.id === "pnl" ? <PnlReport /> : report.id === "store-pnl" ? <StorePnlReport /> : report.id === "balance-sheet" ? <BalanceSheetReport /> : <LiabilitiesReport />}</div>
     </>
   );
 }
