@@ -1,0 +1,367 @@
+[
+  {
+    "id": "acc-1100",
+    "code": "1100",
+    "name": "Bank",
+    "type": "asset",
+    "subType": "cash",
+    "status": "active"
+  },
+  {
+    "id": "acc-1110",
+    "code": "1110",
+    "name": "Cash in transit",
+    "type": "asset",
+    "subType": "cash",
+    "status": "active"
+  },
+  {
+    "id": "acc-1120",
+    "code": "1120",
+    "name": "Till cash",
+    "type": "asset",
+    "subType": "cash",
+    "status": "active"
+  },
+  {
+    "id": "acc-1130",
+    "code": "1130",
+    "name": "Card/UPI clearing",
+    "type": "asset",
+    "subType": "cash",
+    "status": "active"
+  },
+  {
+    "id": "acc-1140",
+    "code": "1140",
+    "name": "Gateway clearing",
+    "type": "asset",
+    "subType": "cash",
+    "status": "active"
+  },
+  {
+    "id": "acc-1250",
+    "code": "1250",
+    "name": "IC receivable",
+    "type": "asset",
+    "subType": "receivable",
+    "status": "active"
+  },
+  {
+    "id": "acc-1300",
+    "code": "1300",
+    "name": "Inventory finished goods",
+    "type": "asset",
+    "subType": "inventory",
+    "status": "active"
+  },
+  {
+    "id": "acc-1310",
+    "code": "1310",
+    "name": "Inventory raw materials",
+    "type": "asset",
+    "subType": "inventory",
+    "status": "active"
+  },
+  {
+    "id": "acc-1320",
+    "code": "1320",
+    "name": "Goods in transit (SG)",
+    "type": "asset",
+    "subType": "inventory",
+    "status": "active"
+  },
+  {
+    "id": "acc-1400",
+    "code": "1400",
+    "name": "GST input",
+    "type": "asset",
+    "subType": "current-asset",
+    "status": "active"
+  },
+  {
+    "id": "acc-1410",
+    "code": "1410",
+    "name": "Import IGST recoverable",
+    "type": "asset",
+    "subType": "current-asset",
+    "status": "active"
+  },
+  {
+    "id": "acc-2000",
+    "code": "2000",
+    "name": "Trade payables",
+    "type": "liability",
+    "subType": "payable",
+    "status": "active"
+  },
+  {
+    "id": "acc-2100",
+    "code": "2100",
+    "name": "GRNI",
+    "type": "liability",
+    "subType": "payable",
+    "status": "active"
+  },
+  {
+    "id": "acc-2150",
+    "code": "2150",
+    "name": "Accrued freight",
+    "type": "liability",
+    "subType": "payable",
+    "status": "active"
+  },
+  {
+    "id": "acc-2160",
+    "code": "2160",
+    "name": "Customs duty payable",
+    "type": "liability",
+    "subType": "tax",
+    "status": "active"
+  },
+  {
+    "id": "acc-2200",
+    "code": "2200",
+    "name": "CGST output",
+    "type": "liability",
+    "subType": "tax",
+    "status": "active"
+  },
+  {
+    "id": "acc-2210",
+    "code": "2210",
+    "name": "SGST output",
+    "type": "liability",
+    "subType": "tax",
+    "status": "active"
+  },
+  {
+    "id": "acc-2220",
+    "code": "2220",
+    "name": "IGST output",
+    "type": "liability",
+    "subType": "tax",
+    "status": "active"
+  },
+  {
+    "id": "acc-2300",
+    "code": "2300",
+    "name": "Customer advances",
+    "type": "liability",
+    "subType": "current-liability",
+    "status": "active"
+  },
+  {
+    "id": "acc-2400",
+    "code": "2400",
+    "name": "Store credit liability",
+    "type": "liability",
+    "subType": "current-liability",
+    "status": "active"
+  },
+  {
+    "id": "acc-2410",
+    "code": "2410",
+    "name": "Points liability",
+    "type": "liability",
+    "subType": "current-liability",
+    "status": "active"
+  },
+  {
+    "id": "acc-2500",
+    "code": "2500",
+    "name": "IC payable",
+    "type": "liability",
+    "subType": "payable",
+    "status": "active"
+  },
+  {
+    "id": "acc-3000",
+    "code": "3000",
+    "name": "Share capital",
+    "type": "equity",
+    "subType": "equity",
+    "status": "active"
+  },
+  {
+    "id": "acc-3100",
+    "code": "3100",
+    "name": "Retained earnings",
+    "type": "equity",
+    "subType": "equity",
+    "status": "active"
+  },
+  {
+    "id": "acc-4000",
+    "code": "4000",
+    "name": "Sales store",
+    "type": "income",
+    "subType": "sales",
+    "status": "active"
+  },
+  {
+    "id": "acc-4010",
+    "code": "4010",
+    "name": "Sales online",
+    "type": "income",
+    "subType": "sales",
+    "status": "active"
+  },
+  {
+    "id": "acc-4050",
+    "code": "4050",
+    "name": "Sales returns",
+    "type": "income",
+    "subType": "sales-returns",
+    "status": "active"
+  },
+  {
+    "id": "acc-4100",
+    "code": "4100",
+    "name": "IC sales",
+    "type": "income",
+    "subType": "sales",
+    "status": "active"
+  },
+  {
+    "id": "acc-4200",
+    "code": "4200",
+    "name": "Penalty and claims income",
+    "type": "income",
+    "subType": "other-income",
+    "status": "active"
+  },
+  {
+    "id": "acc-4900",
+    "code": "4900",
+    "name": "Exchange gain",
+    "type": "income",
+    "subType": "exchange-gain",
+    "status": "active"
+  },
+  {
+    "id": "acc-5000",
+    "code": "5000",
+    "name": "COGS",
+    "type": "expense",
+    "subType": "cost-of-sales",
+    "status": "active"
+  },
+  {
+    "id": "acc-5010",
+    "code": "5010",
+    "name": "IC cost of sales",
+    "type": "expense",
+    "subType": "cost-of-sales",
+    "status": "active"
+  },
+  {
+    "id": "acc-5100",
+    "code": "5100",
+    "name": "Purchase price variance",
+    "type": "expense",
+    "subType": "price-variance",
+    "status": "active"
+  },
+  {
+    "id": "acc-6000",
+    "code": "6000",
+    "name": "Loyalty points expense",
+    "type": "expense",
+    "subType": "operating-expense",
+    "status": "active"
+  },
+  {
+    "id": "acc-6100",
+    "code": "6100",
+    "name": "Gateway fees",
+    "type": "expense",
+    "subType": "operating-expense",
+    "status": "active"
+  },
+  {
+    "id": "acc-6200",
+    "code": "6200",
+    "name": "Cash over/short",
+    "type": "expense",
+    "subType": "operating-expense",
+    "status": "active"
+  },
+  {
+    "id": "acc-6900",
+    "code": "6900",
+    "name": "Exchange loss",
+    "type": "expense",
+    "subType": "exchange-loss",
+    "status": "active"
+  },
+  {
+    "id": "acc-6300",
+    "code": "6300",
+    "name": "Store running costs",
+    "type": "expense",
+    "subType": "operating-expense",
+    "status": "active"
+  },
+  {
+    "id": "acc-6310",
+    "code": "6310",
+    "name": "Store rent",
+    "type": "expense",
+    "subType": "operating-expense",
+    "parentId": "acc-6300",
+    "status": "active"
+  },
+  {
+    "id": "acc-6320",
+    "code": "6320",
+    "name": "Store staff salaries",
+    "type": "expense",
+    "subType": "operating-expense",
+    "parentId": "acc-6300",
+    "status": "active"
+  },
+  {
+    "id": "acc-6330",
+    "code": "6330",
+    "name": "Store electricity",
+    "type": "expense",
+    "subType": "operating-expense",
+    "parentId": "acc-6300",
+    "status": "active"
+  },
+  {
+    "id": "acc-6400",
+    "code": "6400",
+    "name": "Selling and marketing",
+    "type": "expense",
+    "subType": "operating-expense",
+    "status": "active"
+  },
+  {
+    "id": "acc-6410",
+    "code": "6410",
+    "name": "Marketing",
+    "type": "expense",
+    "subType": "operating-expense",
+    "parentId": "acc-6400",
+    "status": "active"
+  },
+  {
+    "id": "acc-6420",
+    "code": "6420",
+    "name": "Shipping and courier",
+    "type": "expense",
+    "subType": "operating-expense",
+    "parentId": "acc-6400",
+    "status": "active"
+  },
+  {
+    "id": "acc-6500",
+    "code": "6500",
+    "name": "Bank charges",
+    "type": "expense",
+    "subType": "operating-expense",
+    "status": "active"
+  }
+]
