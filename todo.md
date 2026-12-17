@@ -285,32 +285,42 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 - S6.24 E2E Money (test writer) 49af86f [x]
 - S6.25 Republish Pages + user approval (gh-pages 3659ab5; approved 2026-12-15) [x]
 
-## Phase 6c — Stock master top-up (user request 2026-12-15, ADR-062; after Finance approval, before HR)
-- Research item masters of Ginesys, Odoo, Zoho Inventory, Increff and ENZI-ERP-V1; adjust AC [ ]
-- S6C.1 Product hierarchy (Division → Section → Department → Article → Item) [ ]
-- S6C.2 Standard (≥40) and user-defined fields [ ]
-- S6C.3 Bulk import and edit by CSV [ ]
-- S6C.4 Saved item lists, copy item, copy lines from a prior transaction [ ]
-- S6C.5 Batch, serial and expiry tracking [ ]
-- S6C.6 GS1 barcodes (GTIN-13, EAN-13 SVG labels, GS1-128 lot/expiry) [ ]
-- S6C.7 Bulk HSN and GST update with effective date [ ]
-- S6C.8 Bundles and combos at child-SKU level [ ]
-- S6C.9 Inventory turns and days-on-hand report [ ]
-- S6C.10 Item images per style and colour [ ]
-- S6C.11 E2E and publish; user approval [ ]
-
-## Phase 6d — Production top-up (user request 2026-12-15, ADR-063; after Phase 6c, before HR)
-- Research Ginesys, Odoo MRP, ERPNext manufacturing and ENZI-ERP-V1; adjust AC [ ]
-- S6D.1 Multi-level BOM with semi-finished items; make-to-order / make-to-stock [ ]
-- S6D.2 Process routes, alternate plans, semi-finished tracking [ ]
-- S6D.3 Jobber master and rate cards [ ]
-- S6D.4 Job orders end to end (issue, receive, shortage/excess, jobber bill) [ ]
-- S6D.5 Direct and indirect issuance, manual or auto by consumption factor [ ]
-- S6D.6 WIP valuation split material vs labour, posted in Money [ ]
-- S6D.7 Cost sheet to MRP; sample-run costing [ ]
-- S6D.8 Stuck WIP clearance [ ]
-- S6D.9 Item conversion without a BOM [ ]
-- S6D.10 E2E and publish; user approval [ ]
+## Back-office initiative (BMAD, ADR-065/066; replaces Phases 6c and 6d — S6C.*/S6D.* mapped into epics)
+Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · research: docs/benchmark/census/ginesys/, bigcapital/
+- Research: Ginesys demo videos (frames + transcript), procurement research, Bigcapital finance study, gap matrix (133 rows) [x]
+- UX flow design (Fable) and initiative with 28 epics + founder questions Q1–Q15 [x]
+- Founder answers Q1–Q15 (or labelled demo defaults) [.] (waiting for the founder)
+Thread A — founder's test thread (order → stock → buy → make → deliver)
+- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [ ]
+- E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
+- E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
+- E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
+- E17 BOM shortage feeds Suggested buys [ ]
+- E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]
+- E19 WIP value, stuck-WIP clearance, cost sheet to MRP (S6D.6–S6D.8) [ ]
+- E25 Deliver as an action on the order (B2B part gated by Q1) [ ]
+Thread B — masters and buying controls
+- E2 Tax master: HSN, ITC, bulk update with effective date (S6C.7) [ ]
+- E3 Company, site and GSTIN settings, GST accounts mapped automatically [ ]
+- E4 Batch, serial, expiry, fabric roll/lot/shade (S6C.5) [ ]
+- E5 CSV import/export, saved lists, copy (S6C.3, S6C.4) [ ]
+- E6 GS1 barcodes, labels, item images (S6C.6, S6C.10) [ ]
+- E7 Bundles, conversion and split (S6C.8, S6D.9) [ ]
+- E9 Opening balances + stock adjustments to shrinkage; month close checklist page [ ]
+- E10 Supplier onboarding/KYC + MSME 45-day due date + scorecard standing [ ]
+- E12 Open-to-buy budget on the PO; approval delegation + phone approval [ ]
+- E13 Payables controls: advances, tolerance, duplicate check, DN/CN matching, vendor credit apply/refund, packing-list scan receipt [ ]
+- E14 Services and expenses: service PO, bill without PO, direct expenses [ ]
+- E28 Size curve and store split on receipt [ ]
+Thread C — statutory and finance depth
+- E20 TDS on purchases and job work [ ]
+- E21 Transfer documents between own GSTINs + e-way bill fields [ ]
+- E22 Reporting depth incl. inventory turns (S6C.9), cash flow, GST summary [ ]
+- E23 Bank and cash with reconciliation [ ]
+- E24 Controls: lock by module, editable roles, import mapper, saved views, unrealised FX [ ]
+Thread D — B2B and channels (gated by Q1–Q3)
+- E26 B2B receivables [ ]
+- E27 Franchise and marketplace sales [ ]
 
 ## Phase 7 — HR and payroll (user decision 2026-12-12, ADR-036 addendum 1)
 - Plan Phase 7 tasks [ ]

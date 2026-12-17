@@ -1,6 +1,6 @@
 # Hand-off
 
-**Updated:** 2026-12-16 — Phase 6 Finance approved; Bigcapital finance study done; waiting for the user's Ginesys screenshots
+**Updated:** 2026-12-17 — research done (Ginesys videos, procurement, Bigcapital); BMAD back-office initiative drafted; waiting for founder answers Q1–Q15
 
 ## State
 - Approved modules: Buying, Stock, Warehouse, Selling, wave G gap closure, Phase 5 Production and Quality (approved 2026-12-14).
@@ -22,14 +22,17 @@
 - ENZI-ERP-V1 (user's own repo): Postgres + S3 containers run under Kiri (DOCKER_HOST=npipe:////./pipe/kiri). Screenshots in sources/benchmark/enzi-erp-v1-screens/.
 
 ## Next step
-1. The user sends Ginesys screenshots (2026-12-17). They are a feature checklist, not a look to copy: every feature shown must exist in
-   ENZI, integrated and working. Save them under sources/benchmark/, gap-check each screen against what is built.
-2. Plan both together (user's choice 2026-12-16): Ginesys gaps + the Bigcapital finance gaps in
-   docs/benchmark/census/bigcapital/gap-check.md (6 candidate sub-phases: reporting depth; chart + cost centres; bank and cash;
-   expenses/adjustments/opening balances; B2B receivables; controls). Merge with the already-planned Phase 6c (stock master, ADR-062)
-   and 6d (production, ADR-063). Planner (Opus) writes sub-tasks with AC; ADRs; then build phase by phase with approval after each.
-3. Bigcapital is AGPL-3.0 (EE folders = proprietary, never open): study its logic, write our own code, never paste its source.
-4. Follow-ups in todo "Phase 0 — Follow-ups".
+1. Founder answers Q1–Q15 in docs/bmad/initiative-back-office.md §5 (unanswered → labelled demo default, recorded).
+2. Epic inception for E1 (product hierarchy + named attributes): research per module (memory rule), lean-planner writes stories
+   with AC + verify, then build under R2 (Sonnet devs, Opus test writer, Haiku runner), publish, founder approval, retrospective.
+3. Thread order: A (E1 → E8 → E11 + E16 → E17 + E18 → E19 → E25), then B, C; D only after Q1–Q3.
+4. Method: BMAD (ADR-065) — artifacts in docs/bmad/; Fable session for big design calls; YAGNI. After these modules: the AI CRM,
+   worked on collaboratively with the founder (he will share the app).
+5. Follow-ups in todo "Phase 0 — Follow-ups".
+Research sources: docs/benchmark/census/ginesys/ (video notes with transcript alignment, research-procurement.md, gap-matrix.md),
+docs/benchmark/census/bigcapital/, docs/bmad/ux-flows.md. Video frames/transcripts (not in repo) are in the session scratchpad
+`ginesys/` (cropped frames a_*, b_*, a2/*, tx/b_audio.srt). Founder's verdict on Ginesys: "has most of the things required, but looks
+very old, like a legacy application".
 
 ## Resources
 cpu 16 logical | ram 15.4 GB | GTX 1650 4 GB | developers 3 | heavy jobs at once 1

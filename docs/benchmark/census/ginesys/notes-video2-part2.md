@@ -124,3 +124,28 @@ For one shirt with a 3-step route: 1 working plan, 3 job orders, about 3 issues 
 - Supply rule in plain words per component: "issue before start" / "consume on receipt".
 - Default list filter = open items, not "today".
 - Inline status and costs on the order, no separate report app.
+
+## 7. Transcript alignment (tx/b_audio.srt, 07:00-13:15)
+
+What the presenter said, mapped to the frames:
+- 07:48-08:20 (b_0047, b_0070): Working Plan. "GSL65944 is my finished code, planned for 2 qty." The item barcode "defines top, cream colour, size XL". There are three processes: cutting, stitching, finishing.
+- 08:26-09:10 (b_0049-b_0063): he goes to Route Group, then copies the barcode into **Bill of Materials**, because "it includes all the raw material". The steps are scan the finished barcode, then Populate, and "I need to select the route group as well". Populate brings up the route group.
+- 10:30-11:15 (b_0073-b_0080): he opens the reports because he is "searching what route group has been assigned to this barcode". There is no lookup from the item. He then cites a "comparing summary" report that lists the raw materials per barcode. **Correction:** the report detour was a lookup workaround, not a planned reporting demo.
+- He admits: "Production is a little bit complicated in Ginesys... there will be some learning curve". He points to their Knowledge Bank portal for help.
+- 12:30-13:11 (b_0085-b_0100): lehenga TRNH001. "Component = raw material, assembly item = finished code." Lace and net are the components. The job order carries the plan number.
+
+The full chain as he narrated it (confirms and adds to section 2):
+1. Job Order against the plan number.
+2. **WIP Material Transaction**, type **Issue**. You pick the process name (Cutting) and the **tagged job order**. The raw materials are issued from the stock point to the jobber. In his example this was "WIP 48".
+3. **Job Receipt** for the process. You select the material and the job order again. The output goes into the stock point as a **semi-finished good**.
+4. Back to the WIP transaction, now for the next process (stitching), with the **same jobber**. Then a receipt. Then a WIP transaction for finishing. Then the final receipt, where "the system automatically recognises the last product" as the finished good.
+5. **Delivery Against Order**, then pack, then tell the customer "ready to dispatch". After the customer confirms, Delivery plus Sales Invoice. Only finished goods can be selected at delivery.
+6. The WIP transactions post the raw-material and semi-finished stock "as a negative".
+
+Corrections and unconfirmed points:
+- **Supply types (Push / Pull on Order / Pull on Completion) were never explained.** The meanings in section 2 step 5 are still inferred. As narrated, the issue is a separate manual WIP document for every process.
+- **The receipt-to-bill link was not mentioned.** "Invoice Applicable / Service Amount" (job-work bill) is still only inferred from the column names.
+- Master Plan, BOM approval, tolerance and shrinkage were not mentioned at all.
+- Item attributes: he reads the item as top / cream / XL, so the Category slots hold colour = cream and size = XL in shifted fields. The pain point stays (the field labels do not match the data).
+- Extra duplicate entry: the job order is picked again in both the WIP issue and the receipt, and the material is picked again in the receipt.
+- A colleague of the founder ended the call with: "has most of the things required, but looks very old, like a legacy application".

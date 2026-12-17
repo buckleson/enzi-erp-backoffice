@@ -111,3 +111,26 @@ Same data typed more than once:
 - b_0116, 0122, 0132, 0143, 0147: loading overlays.
 - b_0150-0159: share ended (blank, Meet, calendar) - no product content.
 - Component popup columns right of "Shrinkage %" cut off; WIP list "Displaying 1-50 of 135" partly obscured.
+
+## 7. Transcript alignment (tx/b_audio.srt 13:02-19:10)
+
+| Time | Frames | What the presenter said |
+|---|---|---|
+| 13:02-13:45 | b_0101-0107 | Barcode TRNH001 = LEHENGA (assembly item = finished good). Its components = raw materials LACE and NET; both are needed before the lehenga can be made. The Job Order carries the plan number, i.e. what will be produced from that plan; the plan holds the raw materials. "Against this order we create a WIP transaction." |
+| 14:08-14:46 | b_0115-0120 | WIP 48 issues both raw materials from the stock point, for process CUTTING, type Issue, to the jobber. "Tag order" shows the same Job Order inside the WIP transaction. |
+| 15:03-15:20 | b_0122-0125 | Job Receipt for cutting: select the item and the job order. On save, stock lands in the jobber-side stock point as a SEMI-FINISHED good. |
+| 15:29-16:27 | b_0127-0134 | Next process (stitching): go back to WIP transaction, pick process stitching, issue the CUT semi-finished stock to the same jobber; after stitching, receive it with a Job Receipt. |
+| 16:39-16:58 | b_0135-0141 | Last process finishing: issue, then Job Receipt for the final product; "system will automatically recognise that last product" as the finished good. |
+| 17:15-17:52 | b_0142-0146 | After the final receipt: S&D > Delivery Against Order -> pick the order -> pack. Inform the customer the order is ready to dispatch; on confirmation do the delivery and the Sales Invoice. |
+| 17:52-18:11 | b_0147-0149 | Delivery must pick the finished good only, not semi-finished or raw material. WIP transactions reduce (negative impact) raw material and semi-finished inventory. |
+| 18:24-19:10 | b_0150+ | Demo ends. Founder side's verdict: "it has most of the things required", but "looks very old ... like a legacy application"; another call to be scheduled. |
+
+Not mentioned in audio: WIP Clearance, the jobber Service Invoice, Job Order Cancel, auto/backflush issues, purchase of missing material. These stay frame-only inferences.
+
+New or corrected points:
+- Correction: the presenter describes the WIP issue as a manual step done for EVERY process ("go back to WIP transaction" each time); he never used or mentioned the Pull on Order / Pull on Completion auto issues. The Auto-JOB/AUTOI rows exist in data but are not part of the flow he teaches.
+- Correction: he did not walk a separate Job Order per process in speech; he spoke of "the order" and repeated only WIP issue + Job Receipt per process. Frames still show one Job Order per process (process field is on the Job Order), so per-stage job orders remain likely.
+- New: each Job Receipt converts stock to semi-finished at the stock point; the final process's receipt is recognised as the finished good automatically.
+- New: dispatch has a manual customer-confirmation loop (pack -> tell customer ready -> confirmation -> delivery + sales invoice), done outside the system.
+- New rule: delivery allows only finished goods; WIP issues post negative stock movement for raw/semi-finished.
+- Founder question answered only partly: raw-material availability check and purchase step were never shown or explained.
