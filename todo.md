@@ -9,15 +9,15 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E8 wave 2 | main | [.] |
-| Dev A | Sonnet | developer | E8.2 Chart-aware journal, statements, store P&L function | e8-2-journal-statements | [.] |
-| Dev B | Sonnet | developer | E8.3 Chart seed (45 accounts) + data layer | e8-3-chart-seed | [.] |
+| Test writer | Opus | edge-case tests | E8.2 journal + statements (plus 1 spec change) | e8-2-journal-statements | [.] |
+| Test writer | Opus | edge-case tests | E8.3 chart seed + data layer | e8-3-chart-seed | [.] |
 
 ### Kanban — E8
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
 | E8.1 Chart domain: sub-types, account records, rules | M | Dev A (Sonnet) | merged 5bc5ba1 (1 fix round, 8,894 domain tests) | [x] |
-| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | building | [.] |
-| E8.3 Chart seed and data layer | M | Dev B (Sonnet) | building | [.] |
+| E8.2 Chart-aware journal, statements, store tag | M | Dev A (Sonnet) | built · edge tests (Opus) | [.] |
+| E8.3 Chart seed and data layer | M | Dev B (Sonnet) | built (280 tests) · edge tests (Opus) | [.] |
 | E8.4 Posting runner: live chart, store tags | M | Dev C (Sonnet) | after E8.2 + E8.3 | [ ] |
 | E8.5 Reports and trial balance on the live chart | M | Dev A (Sonnet) | after E8.2 + E8.3 | [ ] |
 | E8.6 Chart of accounts screen | L | Dev B (Sonnet) | after E8.3 | [ ] |
