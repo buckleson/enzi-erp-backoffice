@@ -10,15 +10,15 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 1 | main | [.] |
 | Dev A | Sonnet | developer | E11.1 Checkbox + DataTable row selection | e11-1-ui-selection | [.] |
-| Dev B | Sonnet | developer | E11.2 Reorder levels + suggestion engine | e11-2-suggest-engine | [.] |
-| Dev C | Sonnet | developer | E11.3 Overrides + draft POs | e11-3-draft-pos | [.] |
+| Test writer | Opus | edge-case tests | E11.2 suggestion engine | e11-2-suggest-engine | [.] |
+| Test writer | Opus | edge-case tests | E11.3 draft POs | e11-3-draft-pos | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
 | E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | building | [.] |
-| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | building | [.] |
-| E11.3 Overrides + draft POs | M | Dev C (Sonnet) | building | [.] |
+| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | built (21 tests) · edge tests (Opus) | [.] |
+| E11.3 Overrides + draft POs | M | Dev C (Sonnet) | built (13 tests) · edge tests (Opus) | [.] |
 | E11.4 Seed + data layer | M | Dev B (Sonnet) | after E11.2 | [ ] |
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | after E11.1 + E11.3 + E11.4 | [ ] |
 | E11.6 Reorder levels page | M | Dev A (Sonnet) | after E11.1 + E11.4 | [ ] |
