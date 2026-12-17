@@ -9,7 +9,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 3 | main | [.] |
-| Dev A | Sonnet | developer (fix round 1) | E1.4 size order bug | e1-4-setup-hierarchy | [.] |
+| Test runner | Haiku | runs checks | E1.4 stock + app tests, lint, typecheck | e1-4-setup-hierarchy | [.] |
 | Dev B | Sonnet | developer | E1.6 Style form + detail by department | e1-6-style-form | [.] |
 | Dev C | Sonnet | developer (fix round 1) | E1.7 totals row + group by id | e1-7-stock-report | [.] |
 | Test writer | Opus | edge-case tests | E1.7 test update for group-by-id ruling | e1-7-stock-report | [.] |
@@ -20,7 +20,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.1 Hierarchy domain | M | Dev A (Sonnet) | merged 42ed62c | [x] |
 | E1.2 Field catalogue + value checks | M | Dev B (Sonnet) | merged 5740e85 (1 fix round) | [x] |
 | E1.3 Seed + data layer | M | Dev C (Sonnet) | merged e037899 (10,292 web tests green) | [x] |
-| E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | edge tests found 1 bug (size order) · fixing | [.] |
+| E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | fix green (83/83) · full run (Haiku) | [.] |
 | E1.6 Style form + detail by department | L | Dev B (Sonnet) | building | [.] |
 | E1.7 Stock report "By product level" | M | Dev C (Sonnet) | edge tests: Total row sorts away; same-named levels merged · fixing | [.] |
 | E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | after E1.4 | [ ] |
