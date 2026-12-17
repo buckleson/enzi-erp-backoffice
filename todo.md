@@ -291,7 +291,17 @@ Spec: docs/bmad/initiative-back-office.md · flows: docs/bmad/ux-flows.md · res
 - UX flow design (Fable) and initiative with 28 epics + founder questions Q1–Q15 [x]
 - Founder answers: B2B yes; own website + stores only; CSV + Save as PDF; stage split across jobbers allowed; rest demo defaults [x]
 Thread A — founder's test thread (order → stock → buy → make → deliver)
-- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (inception: stories being written)
+- E1 Product hierarchy + named attributes per department (S6C.1, S6C.2) [.] (stories in docs/bmad/epics/e1-product-hierarchy.md)
+  - E1.1 Hierarchy domain (division/section/department schemas, path, retire rule) [.] (building)
+  - E1.2 Field catalogue + founder field definitions + value checks [.] (building)
+  - E1.3 Seed (2 divisions, 5 sections, 11 departments) + data layer [ ]
+  - E1.4 Product setup screen: hierarchy and department defaults [ ]
+  - E1.5 Product setup screen: founder fields [ ]
+  - E1.6 Style form and detail by department [ ]
+  - E1.7 Stock report "By product level" [ ]
+  - E1.7a Styles list: level filters, field filter, columns, setup link [ ]
+  - E1.8 Per-SKU values on the SKU page [ ]
+  - E1.9 E2E and Pages publish [ ]
 - E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]

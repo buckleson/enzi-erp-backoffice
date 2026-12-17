@@ -395,3 +395,14 @@ B2B / wholesale is in scope (E25 delivery to B2B customers, E26 receivables). Ch
 no franchise, no marketplaces (E27 dropped). Export stays CSV plus browser "Save as PDF" (no new library). One production stage of
 one order may be split across several jobbers, each with its own quantity (E18). Other open questions get labelled demo defaults at
 each epic's inception.
+
+### ADR-067 — Product hierarchy and named attributes (E1, 2026-12-17)
+Decision (from the E1 inception, docs/bmad/epics/e1-product-hierarchy.md §5): three levels Division > Section > Department, no Article
+level (a style is the article, the SKU the item). Named fields replace Ginesys's numbered Category 1–6 slots: a catalogue of 27
+standard fields in named groups plus founder-defined fields (text/number/date/pick list) defined at a level and inherited below, for
+the style or each SKU. The department carries HSN default, ITC eligibility, unit, size run, category and required fields; the section
+carries gender; `category`/`gender` stay on the style as copies (lookbook, similar-in-stock, finance read them). New Style fields
+(`departmentId`, `attributes`, `skuAttributes`) are optional in the schema — required by the form and the seed test — because a failing
+saved row reseeds the store and 13 fixtures build Styles. Per-SKU values live on the style keyed by SKU id. Levels are retired, never
+deleted, refused while active styles sit below. Setup lives at /stock/styles/setup (no nav change), permission `style.manage`.
+Demo defaults D1–D11 in the epic file are labelled and changeable by the founder.
