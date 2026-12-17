@@ -3,14 +3,13 @@
 Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 
 ## Live board (updated by the orchestrator each time an agent starts or finishes)
-**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes · **Agents working now:** 2
+**Updated:** 2026-12-17 · **Epic:** E1 Product hierarchy + named attributes · **Agents working now:** 1
 
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 4 | main | [.] |
-| Test writer | Opus | edge-case tests + 1 spec change | E1.8 Per-SKU values | e1-8-sku-values | [.] |
-| Test runner | Haiku | runs checks | E1.7a stock tests, lint, typecheck | e1-7a-styles-list | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 5 | main | [.] |
+| Test runner | Haiku | runs checks | E1.8 stock tests, lint, typecheck | e1-8-sku-values | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -22,8 +21,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.6 Style form + detail by department | L | Dev B (Sonnet) | merged 462734e (1 fix round, 5,261 tests) | [x] |
 | E1.7 Stock report "By product level" | M | Dev C (Sonnet) | merged 661dabf (1 fix round) | [x] |
 | E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | merged 79750b3 (1 fix round, 9,947 tests) | [x] |
-| E1.8 Per-SKU values | M | Dev B (Sonnet) | built · edge tests + spec change (Opus) | [.] |
-| E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | edge tests 179/179 · full run (Haiku) | [.] |
+| E1.8 Per-SKU values | M | Dev B (Sonnet) | edge tests 349/349 · full run (Haiku) | [.] |
+| E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | merged c30d435 (1,327 stock tests) | [x] |
 | E1.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
@@ -336,7 +335,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.5 Product setup screen: founder fields [x] 79750b3
   - E1.6 Style form and detail by department [x] 462734e
   - E1.7 Stock report "By product level" [x] 661dabf
-  - E1.7a Styles list: level filters, field filter, columns, setup link [.] (building)
+  - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
   - E1.8 Per-SKU values on the SKU page [.] (building)
   - E1.9 E2E and Pages publish [ ]
 - E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
