@@ -8,8 +8,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 5 | main | [.] |
-| Test runner | Haiku | runs checks | E1.8 stock tests, lint, typecheck | e1-8-sku-values | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 5 (last) | main | [.] |
+| Dev C | Sonnet | developer | E1.9 end-to-end test (Playwright) | e1-9-e2e | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -21,9 +21,9 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.6 Style form + detail by department | L | Dev B (Sonnet) | merged 462734e (1 fix round, 5,261 tests) | [x] |
 | E1.7 Stock report "By product level" | M | Dev C (Sonnet) | merged 661dabf (1 fix round) | [x] |
 | E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | merged 79750b3 (1 fix round, 9,947 tests) | [x] |
-| E1.8 Per-SKU values | M | Dev B (Sonnet) | edge tests 349/349 · full run (Haiku) | [.] |
+| E1.8 Per-SKU values | M | Dev B (Sonnet) | merged dd53fd1 (1 fix round, 1,412 stock tests) | [x] |
 | E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | merged c30d435 (1,327 stock tests) | [x] |
-| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
+| E1.9 End-to-end test + publish | M | Dev C (Sonnet) | building | [.] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
@@ -336,8 +336,8 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E1.6 Style form and detail by department [x] 462734e
   - E1.7 Stock report "By product level" [x] 661dabf
   - E1.7a Styles list: level filters, field filter, columns, setup link [x] c30d435
-  - E1.8 Per-SKU values on the SKU page [.] (building)
-  - E1.9 E2E and Pages publish [ ]
+  - E1.8 Per-SKU values on the SKU page [x] dd53fd1
+  - E1.9 E2E and Pages publish [.] (building)
 - E8 Editable chart of accounts + store P&L (needs ADR superseding ADR-055 frozen chart) [ ]
 - E11 Suggested buys (reorder level, BOM shortage, order shortage) → POs [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
