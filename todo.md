@@ -11,7 +11,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E1 wave 3 | main | [.] |
 | Dev A | Sonnet | developer | E1.4 Setup screen: hierarchy | e1-4-setup-hierarchy | [.] |
 | Dev B | Sonnet | developer | E1.6 Style form + detail by department | e1-6-style-form | [.] |
-| Dev C | Sonnet | developer | E1.7 Stock report "By product level" | e1-7-stock-report | [.] |
+| Test writer | Opus | edge-case tests | E1.7 Stock report "By product level" | e1-7-stock-report | [.] |
 
 ### Kanban — E1
 | Story | Size | Owner (agent) | Stage | Status |
@@ -21,7 +21,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E1.3 Seed + data layer | M | Dev C (Sonnet) | merged e037899 (10,292 web tests green) | [x] |
 | E1.4 Setup screen: hierarchy | L | Dev A (Sonnet) | building | [.] |
 | E1.6 Style form + detail by department | L | Dev B (Sonnet) | building | [.] |
-| E1.7 Stock report "By product level" | M | Dev C (Sonnet) | building | [.] |
+| E1.7 Stock report "By product level" | M | Dev C (Sonnet) | built (221 report tests) · edge tests (Opus) | [.] |
 | E1.5 Setup screen: founder fields | M | Dev A (Sonnet) | after E1.4 | [ ] |
 | E1.8 Per-SKU values | M | Dev B (Sonnet) | after E1.6 | [ ] |
 | E1.7a Styles list: levels, filters, columns | M | Dev C (Sonnet) | after E1.7 | [ ] |
