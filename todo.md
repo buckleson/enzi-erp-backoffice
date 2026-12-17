@@ -8,17 +8,17 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 1 | main | [.] |
-| Test writer | Opus | edge-case tests | E11.1 Checkbox + DataTable selection | e11-1-ui-selection | [.] |
-| Test writer | Opus | edge-case tests | E11.2 suggestion engine | e11-2-suggest-engine | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 waves 1-2 | main | [.] |
+| Test runner | Haiku | runs checks | E11.1 ui + web stock/buying, lint, typecheck | e11-1-ui-selection | [.] |
+| Dev B | Sonnet | developer | E11.4 Seed + data layer | e11-4-seed-data | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | built (341 ui tests) · edge tests (Opus) | [.] |
-| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | edge tests found 2 bugs · fixed · test update, then full run | [.] |
+| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | edge tests found 1 bug (type override) · fixed · full run (Haiku) | [.] |
+| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | merged 335ab4af (2 fix rounds, 9,104 domain tests) | [x] |
 | E11.3 Overrides + draft POs | M | Dev C (Sonnet) | merged 2e6a6e3f (1 fix round, 8,998 domain tests) | [x] |
-| E11.4 Seed + data layer | M | Dev B (Sonnet) | after E11.2 | [ ] |
+| E11.4 Seed + data layer | M | Dev B (Sonnet) | building | [.] |
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | after E11.1 + E11.3 + E11.4 | [ ] |
 | E11.6 Reorder levels page | M | Dev A (Sonnet) | after E11.1 + E11.4 | [ ] |
 | E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | after E11.1 | [ ] |
@@ -357,9 +357,9 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.9 E2E and publish [x] 7a55fc7 (gh-pages 51ac41e)
 - E11 Suggested buys (ADR-069) [.] (stories in docs/bmad/epics/e11-suggested-buys.md)
   - E11.1 @enzi/ui Checkbox + DataTable row selection [.] (building)
-  - E11.2 Domain: reorder levels + suggestion engine [.] (building)
+  - E11.2 Domain: reorder levels + suggestion engine [x] 335ab4af
   - E11.3 Domain: overrides + draft POs from ticked lines [x] 2e6a6e3f
-  - E11.4 Seed + data layer (useSuggestedBuys) [ ]
+  - E11.4 Seed + data layer (useSuggestedBuys) [.] (building)
   - E11.5 Suggested buys screen + nav [ ]
   - E11.6 Reorder levels page [ ]
   - E11.7 Replenishment uses Checkbox selection [ ]
