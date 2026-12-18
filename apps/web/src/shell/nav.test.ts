@@ -26,11 +26,12 @@ describe("nav config", () => {
     });
   });
 
-  it("Buying has exactly 13 sub-pages under /buying/", () => {
+  it("Buying has exactly 14 sub-pages under /buying/, Suggested buys right after Requisitions", () => {
     const sub = buying().children!.filter((c) => c.href.startsWith("/buying/"));
-    expect(sub).toHaveLength(13);
+    expect(sub).toHaveLength(14);
     expect(sub.map((c) => c.href)).toEqual([
       "/buying/requisitions",
+      "/buying/suggested-buys",
       "/buying/quotes",
       "/buying/samples",
       "/buying/purchase-orders",

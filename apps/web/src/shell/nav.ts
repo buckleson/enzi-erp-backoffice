@@ -52,6 +52,7 @@ export const nav: NavItem[] = [
     children: [
       { label: "Overview", href: "/buying" },
       { label: "Requisitions", href: "/buying/requisitions" },
+      { label: "Suggested buys", href: "/buying/suggested-buys" },
       { label: "Quotes", href: "/buying/quotes" },
       { label: "Samples", href: "/buying/samples" },
       { label: "Purchase orders", href: "/buying/purchase-orders" },
