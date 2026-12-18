@@ -9,7 +9,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 4 | main | [.] |
-| Dev C | Sonnet | developer | E11.8 e2e spec | e11-8-e2e-publish | [.] |
+| Test runner | Haiku | release gate | E11 full: domain, ui, web (6 chunks), lint, typecheck, e2e, pages | e11-8-e2e-publish | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
@@ -21,7 +21,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | merged 7fa2087 (4,664 buying + shell tests) | [x] |
 | E11.6 Reorder levels page | M | Dev A (Sonnet) | merged 4eeb11c (1 fix round: double save; 2,284 buying tests) | [x] |
 | E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | merged 940cb251 (1,429 stock tests) | [x] |
-| E11.8 End-to-end test + publish | M | Dev C (Sonnet) | writing e2e spec | [.] |
+| E11.8 End-to-end test + publish | M | Dev C (Sonnet) | e2e 3 + edge 8 green · release gate (Haiku) | [.] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
@@ -362,7 +362,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E11.5 Suggested buys screen + nav [x] 7fa2087
   - E11.6 Reorder levels page [x] 4eeb11c
   - E11.7 Replenishment uses Checkbox selection [x] 940cb251
-  - E11.8 E2E and publish [.] (e2e spec)
+  - E11.8 E2E and publish [.] (release gate)
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
 - E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]
