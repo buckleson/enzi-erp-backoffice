@@ -25,7 +25,14 @@ export function CostSheet({ pack, style }: { pack: TechPack; style: Style | unde
   const { materials, fx, materialLabel, loading } = useMasters();
   const prices = priceListHooks.useList(ALL);
   const colours = style?.colours ?? [];
-  const coloured = pack.bom.some((b) => b.colourCode !== undefined);
+  const subBom = (id: string) => {
+    const m = materials.find((x) => x.id === id);
+    return m?.kind === "semi-finished" ? (m.bom ?? []) : [];
+  };
+  const hasColour = (bom: TechPack["bom"], seen: string[]): boolean =>
+    bom.some((b) => b.colourCode !== undefined || (!seen.includes(b.materialId) && hasColour(subBom(b.materialId), [...seen, b.materialId])));
+  const coloured = hasColour(pack.bom, []);
+  const hasSemi = pack.bom.some((b) => materials.find((m) => m.id === b.materialId)?.kind === "semi-finished");
   const [picked, setPicked] = useState<string | undefined>();
   const colourCode = coloured ? (picked ?? colours[0]?.code) : undefined;
 
@@ -50,10 +57,11 @@ export function CostSheet({ pack, style }: { pack: TechPack; style: Style | unde
       {sheet.flags.length > 0 && (
         <ul role="alert" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
           {sheet.flags.map((f) => (
-            <li key={f}>Warning: {f}. It is left out of the total.</li>
+            <li key={f}>Warning: {f.replace(/\.$/, "")}. It is left out of the total.</li>
           ))}
         </ul>
       )}
+      {hasSemi && <p className="text-sm text-muted-foreground">Semi-finished items are shown as the raw materials they are made from.</p>}
       <DataTable
         caption="Cost of materials per garment"
         data={sheet.lines}

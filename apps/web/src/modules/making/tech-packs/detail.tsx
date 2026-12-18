@@ -195,9 +195,14 @@ export function TechPackDetail({ id }: { id: string }) {
               data={pack.bom}
               emptyText="No materials yet."
               columns={[
-                { id: "material", header: "Material", accessorFn: (b) => materialLabel(b.materialId) },
+                {
+                  id: "material",
+                  header: "Material",
+                  accessorFn: (b) => materialLabel(b.materialId) + (material(b.materialId)?.kind === "semi-finished" ? " · semi-finished" : ""),
+                },
                 { id: "qty", header: "Per garment", accessorFn: (b) => b.qtyPerGarment, meta: { numeric: true } },
                 { accessorKey: "uom", header: "Unit" },
+                { id: "shrinkage", header: "Shrinkage", accessorFn: (b) => (b.shrinkagePct ? `${b.shrinkagePct} %` : ""), meta: { numeric: true } },
                 {
                   id: "colour",
                   header: "Colour",

@@ -2,7 +2,7 @@
 
 import { gradePom, updateDraft, validateContent, type TechPack, type TechPackContent } from "@enzi/domain/production/tech-pack";
 import type { Style } from "@enzi/domain/product/style";
-import { UOMS } from "@enzi/domain";
+import { bomTreeProblem } from "@enzi/domain/production/bom";
 import {
   Button,
   Card,
@@ -32,16 +32,15 @@ import { useMasters } from "../../buying/masters";
 import { useActor } from "../../buying/requisitions/ctx";
 import { ViewOnly } from "../../buying/requisitions/shared";
 import { stylesHooks } from "../../stock/styles/data";
+import { ALL_COLOURS, BomRows, type BomRow } from "./bom-rows";
 import { techPackHooks, versionLabel } from "./data";
 
 type PomRow = { code: string; name: string; tolerance: string; values: Record<string, string>; baseSize: string; baseValue: string; increment: string };
-type BomRow = { materialId: string; qty: string; uom: string; colourCode: string };
 
-const ALL_COLOURS = "all";
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 
 function FormBody({ pack, style }: { pack: TechPack; style: Style | null | undefined }) {
-  const { materials, materialLabel } = useMasters();
+  const { materials } = useMasters();
   const router = useRouter();
   const { ctx } = useActor();
   const update = techPackHooks.useUpdate();
@@ -63,12 +62,11 @@ function FormBody({ pack, style }: { pack: TechPack; style: Style | null | undef
     })),
   );
   const [bom, setBom] = useState<BomRow[]>(
-    pack.bom.map((b) => ({ materialId: b.materialId, qty: String(b.qtyPerGarment), uom: b.uom, colourCode: b.colourCode ?? ALL_COLOURS })),
+    pack.bom.map((b) => ({ materialId: b.materialId, qty: String(b.qtyPerGarment), uom: b.uom, colourCode: b.colourCode ?? ALL_COLOURS, shrinkage: b.shrinkagePct ? String(b.shrinkagePct) : "" })),
   );
   const [error, setError] = useState<string | null>(null);
 
   const setPom = (i: number, patch: Partial<PomRow>) => setPoms((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  const setBomRow = (i: number, patch: Partial<BomRow>) => setBom((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const grade = (i: number) => {
     const r = poms[i];
@@ -98,6 +96,7 @@ function FormBody({ pack, style }: { pack: TechPack; style: Style | null | undef
         qtyPerGarment: num(b.qty),
         uom: b.uom,
         ...(b.colourCode !== ALL_COLOURS ? { colourCode: b.colourCode } : {}),
+        ...(b.shrinkage.trim() ? { shrinkagePct: /^\d+(\.\d+)?$/.test(b.shrinkage.trim()) ? Number(b.shrinkage) : NaN } : {}),
       })),
     };
     const bad =
@@ -109,7 +108,7 @@ function FormBody({ pack, style }: { pack: TechPack; style: Style | null | undef
             ? "The currency is a three-letter code such as INR."
             : target.trim() && !(num(target) >= 0)
               ? "The target cost must be 0 or more."
-              : validateContent(content);
+              : (validateContent(content) ?? bomTreeProblem(content.bom, materials, { startLevel: 1 }));
     if (bad) return void setError(bad);
     const r = updateDraft(pack, content, ctx());
     if (!r.ok) return void setError(r.error);
@@ -220,64 +219,7 @@ function FormBody({ pack, style }: { pack: TechPack; style: Style | null | undef
         <Card>
           <CardContent className="flex flex-col gap-4 pt-6">
             <h2 className="font-display text-base font-semibold">Materials per garment</h2>
-            {bom.map((b, i) => (
-              <div key={i} className="grid items-end gap-3 sm:grid-cols-[1fr_6rem_6rem_10rem_auto]">
-                <Field label="Material" htmlFor={`bom-mat-${i}`}>
-                  <Select value={b.materialId} onValueChange={(v) => setBomRow(i, { materialId: v })}>
-                    <SelectTrigger id={`bom-mat-${i}`}>
-                      <SelectValue placeholder="Choose a material" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {materials.map((m) => (
-                        <SelectItem key={m.id} value={m.id}>
-                          {materialLabel(m.id)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field label="Quantity" htmlFor={`bom-qty-${i}`}>
-                  <Input id={`bom-qty-${i}`} inputMode="decimal" value={b.qty} onChange={(e) => setBomRow(i, { qty: e.target.value })} />
-                </Field>
-                <Field label="Unit" htmlFor={`bom-uom-${i}`}>
-                  <Select value={b.uom} onValueChange={(v) => setBomRow(i, { uom: v })}>
-                    <SelectTrigger id={`bom-uom-${i}`}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {UOMS.map((u) => (
-                        <SelectItem key={u} value={u}>
-                          {u}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field label="Colour" htmlFor={`bom-col-${i}`}>
-                  <Select value={b.colourCode} onValueChange={(v) => setBomRow(i, { colourCode: v })}>
-                    <SelectTrigger id={`bom-col-${i}`}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL_COLOURS}>All colours</SelectItem>
-                      {(style?.colours ?? []).map((c) => (
-                        <SelectItem key={c.code} value={c.code}>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Button variant="outline" onClick={() => setBom((rows) => rows.filter((_, j) => j !== i))}>
-                  Remove
-                </Button>
-              </div>
-            ))}
-            <div>
-              <Button variant="outline" onClick={() => setBom((rows) => [...rows, { materialId: "", qty: "", uom: "m", colourCode: ALL_COLOURS }])}>
-                Add a material
-              </Button>
-            </div>
+            <BomRows rows={bom} onChange={setBom} materials={materials} colours={style?.colours ?? []} />
           </CardContent>
         </Card>
 
