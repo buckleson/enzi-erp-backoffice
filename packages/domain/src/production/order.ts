@@ -6,6 +6,7 @@ import { nextNumber, type Material } from "../masters";
 import { LATE_REASONS, LATE_REASON_LABELS, daysPast, isJobWork, type PurchaseOrder } from "../procurement/purchase-order";
 import { HistoryEntrySchema, historyEntry, isoDate, recordFields, type Ctx, type Result } from "../procurement/requisition";
 import { STYLE_SIZES, type StyleSize } from "../product/style";
+import { STANDARD_STAGES, StageDefSchema, isStandard, stageLabel, stagesOf, styleStageLists, type StageDef, type StageListKey } from "./stages";
 
 export const FABRIC_BY = ["enzi", "factory", "mixed"] as const;
 export type FabricBy = (typeof FABRIC_BY)[number];
@@ -14,24 +15,19 @@ export const PRODUCTION_STATUSES = ["planned", "in-production", "closed"] as con
 export type ProductionStatus = (typeof PRODUCTION_STATUSES)[number];
 
 export const STAGES = ["cut", "stitch", "finish", "pack"] as const;
-export type Stage = (typeof STAGES)[number];
-/** A stage report is for one of STAGES; a late reason can also be for the ex-factory date. */
-export type DueStage = Stage | "exFactory";
+/** A stage name from the order's list (Standard: cut, stitch, finish, pack). */
+export type Stage = string;
+/** A stage report is for a stage of the order's list; a late reason can also be for the ex-factory date. */
+export type DueStage = string;
 
-export const PlanSchema = z.object({
-  cut: isoDate,
-  stitch: isoDate,
-  finish: isoDate,
-  pack: isoDate,
-  final: isoDate,
-  exFactory: isoDate,
-});
+/** One date per stage name, plus the final inspection and ex-factory. */
+export const PlanSchema = z.object({ final: isoDate, exFactory: isoDate }).catchall(isoDate);
 export type Plan = z.infer<typeof PlanSchema>;
 
 const count = z.number().int().min(0);
 
 export const StageReportSchema = z.object({
-  stage: z.enum(STAGES),
+  stage: z.string().min(1),
   on: isoDate,
   in: count,
   good: count,
@@ -58,6 +54,8 @@ export const ProductionOrderSchema = z.object({
   fabricBy: z.enum(FABRIC_BY),
   /** Pieces per size; adds up to the PO line quantity. */
   sizeRatio: z.array(z.object({ size: z.enum(STYLE_SIZES), qty: count })).min(1),
+  /** The stage list copied from the style when the order was made; absent means Standard. */
+  stages: z.array(StageDefSchema).min(1).optional(),
   plan: PlanSchema,
   /** Append-only. */
   reports: z.array(StageReportSchema),
@@ -119,8 +117,8 @@ export function piecesFromRatio(
 
 // ---- plan (T&A) ----
 
-/** Days before ex-factory for each date (ADR-048). */
-const PLAN_OFFSETS = { cut: 21, stitch: 10, finish: 7, pack: 3, final: 2 } as const;
+/** Days before ex-factory for the Standard stages and the final inspection (ADR-048). */
+const PLAN_OFFSETS: Record<string, number> = { cut: 21, stitch: 10, finish: 7, pack: 3, final: 2 };
 
 function localShift(day: string, days: number): string {
   const [y, m, d] = day.split("-").map(Number);
@@ -128,29 +126,27 @@ function localShift(day: string, days: number): string {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
 
-/** The standard time-and-action plan counted back from the ex-factory date. Throws one sentence for an unreal date. */
-export function defaultPlan(exFactory: string): Plan {
+/** The time-and-action plan counted back from the ex-factory date. Standard keeps the ADR-048 offsets; another list spreads its stages evenly from 21 to 3 days before. Throws one sentence for an unreal date. */
+export function defaultPlan(exFactory: string, stages: readonly StageDef[] = STANDARD_STAGES): Plan {
   if (!isRealDate(exFactory)) throw new Error("Give the ex-factory date as a real date, YYYY-MM-DD.");
-  return {
-    cut: localShift(exFactory, PLAN_OFFSETS.cut),
-    stitch: localShift(exFactory, PLAN_OFFSETS.stitch),
-    finish: localShift(exFactory, PLAN_OFFSETS.finish),
-    pack: localShift(exFactory, PLAN_OFFSETS.pack),
-    final: localShift(exFactory, PLAN_OFFSETS.final),
-    exFactory,
-  };
+  const n = stages.length;
+  const plan: Record<string, string> = {};
+  stages.forEach((s, k) => {
+    const days = isStandard(stages) ? PLAN_OFFSETS[s.name] : n === 1 ? 3 : Math.round(21 - (18 * k) / (n - 1));
+    plan[s.name] = localShift(exFactory, days);
+  });
+  return { ...plan, final: localShift(exFactory, PLAN_OFFSETS.final), exFactory };
 }
 
-const PLAN_KEYS = ["cut", "stitch", "finish", "pack", "final", "exFactory"] as const;
-const PLAN_LABELS: Record<(typeof PLAN_KEYS)[number], string> = { cut: "Cut", stitch: "Stitch", finish: "Finish", pack: "Pack", final: "Final inspection", exFactory: "Ex-factory" };
-
 /** Every problem with a plan, one sentence each; empty when fine. */
-export function planProblems(plan: Plan): string[] {
+export function planProblems(plan: Plan, stages: readonly StageDef[] = STANDARD_STAGES): string[] {
+  const keys = [...stages.map((s) => s.name), "final", "exFactory"];
+  const label = (k: string) => (k === "final" ? "Final inspection" : k === "exFactory" ? "Ex-factory" : stageLabel(k));
   const out: string[] = [];
-  for (const k of PLAN_KEYS) if (!isRealDate(plan[k])) out.push(`${PLAN_LABELS[k]} date is not a real date.`);
-  for (let i = 1; i < PLAN_KEYS.length; i++) {
-    const [a, b] = [PLAN_KEYS[i - 1], PLAN_KEYS[i]];
-    if (isRealDate(plan[a]) && isRealDate(plan[b]) && plan[a] > plan[b]) out.push(`${PLAN_LABELS[a]} cannot be after ${PLAN_LABELS[b].toLowerCase()}.`);
+  for (const k of keys) if (!isRealDate(plan[k])) out.push(`${label(k)} date is not a real date.`);
+  for (let i = 1; i < keys.length; i++) {
+    const [a, b] = [keys[i - 1], keys[i]];
+    if (isRealDate(plan[a]) && isRealDate(plan[b]) && plan[a] > plan[b]) out.push(`${label(a)} cannot be after ${label(b).toLowerCase()}.`);
   }
   return out;
 }
@@ -161,7 +157,9 @@ export type NewProductionOrderInput = {
   po: Pick<PurchaseOrder, "id" | "kind" | "status" | "lines" | "components" | "number">;
   poLineId: string;
   material: Pick<Material, "kind" | "styleCode" | "colourCode">;
-  style: { id: string; code: string; sizes: readonly StyleSize[] };
+  style: { id: string; code: string; sizes: readonly StyleSize[]; stages?: readonly StageDef[]; altStages?: { name: string; stages: readonly StageDef[] } };
+  /** Which of the style's stage lists the order follows; Standard when absent. */
+  stageList?: StageListKey;
   techPack: { id: string; version: number; status: string };
   bulkSampleApproved: boolean;
   fabricBy: FabricBy;
@@ -206,7 +204,10 @@ export function createProductionOrder(input: NewProductionOrderInput, ctx: Ctx):
   }
   if (input.sizeRatio.length === 0 || total !== line.qty) return { ok: false, error: `The sizes add up to ${total}, but the order line is for ${line.qty}.` };
 
-  const problems = planProblems(input.plan);
+  const list = styleStageLists(style).find((l) => l.key === (input.stageList ?? "standard"));
+  if (!list) return { ok: false, error: "This style has no alternate stage list." };
+
+  const problems = planProblems(input.plan, list.stages);
   if (problems.length) return { ok: false, error: problems[0] };
 
   if (input.fabricBy !== "factory" && !po.components?.length) {
@@ -229,7 +230,8 @@ export function createProductionOrder(input: NewProductionOrderInput, ctx: Ctx):
       techPackVersion: techPack.version,
       fabricBy: input.fabricBy,
       sizeRatio: input.sizeRatio.map((r) => ({ size: r.size, qty: r.qty })),
-      plan: input.plan,
+      stages: list.stages.map((s) => ({ ...s })),
+      plan: Object.fromEntries([...list.stages.map((x) => x.name), "final", "exFactory"].map((k) => [k, input.plan[k]])) as Plan,
       reports: [],
       lateReasons: {},
       status: "planned",
@@ -258,7 +260,11 @@ export function addStageReport(
 ): Result<StageReportPatch & { movePoToInProduction: boolean }> {
   if (!can(ctx.user, "production.manage")) return { ok: false, error: NOT_ALLOWED };
   if (order.status === "closed") return { ok: false, error: `${order.number} is closed, so nothing more can be reported.` };
-  if (!(STAGES as readonly string[]).includes(report.stage)) return { ok: false, error: "Choose cut, stitch, finish or pack." };
+  const names = stagesOf(order).map((s) => s.name);
+  if (!names.includes(report.stage)) {
+    const choices = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names[0];
+    return { ok: false, error: `Choose ${choices}.` };
+  }
   if (![report.in, report.good, report.rejected].every((n) => Number.isInteger(n) && n >= 0)) return { ok: false, error: "Quantities must be whole numbers, zero or more." };
   if (!isRealDate(report.on)) return { ok: false, error: "Give the day as a real date, YYYY-MM-DD." };
   if (report.on > today) return { ok: false, error: "A report cannot be dated in the future." };
@@ -266,13 +272,13 @@ export function addStageReport(
   if (report.good + report.rejected > report.in) return { ok: false, error: "Good plus rejected cannot be more than what went in." };
 
   const totalIn = sum(order, report.stage, "in") + report.in;
-  const at = STAGES.indexOf(report.stage);
+  const at = names.indexOf(report.stage);
   if (at === 0) {
     const planned = order.sizeRatio.reduce((s, r) => s + r.qty, 0);
     const cap = Math.floor(planned * (1 + tolerance) + 1e-9);
-    if (totalIn > cap) return { ok: false, error: `Cutting ${totalIn} pieces is more than the ${cap} allowed for this order.` };
+    if (totalIn > cap) return { ok: false, error: `${report.stage === "cut" ? "Cutting" : `${stageLabel(report.stage)} taking in`} ${totalIn} pieces is more than the ${cap} allowed for this order.` };
   } else {
-    const prev = STAGES[at - 1];
+    const prev = names[at - 1];
     const available = sum(order, prev, "good");
     if (totalIn > available) return { ok: false, error: `Only ${available} good pieces came out of ${prev}, so ${report.stage} cannot take in ${totalIn}.` };
   }
@@ -300,24 +306,24 @@ export function addStageReport(
   };
 }
 
-/** In, good and rejected pieces per stage, all four stages always present. */
-export function wipByStage(order: Pick<ProductionOrder, "reports">): Record<Stage, { in: number; good: number; rejected: number }> {
-  const out = {} as Record<Stage, { in: number; good: number; rejected: number }>;
-  for (const s of STAGES) out[s] = { in: sum(order, s, "in"), good: sum(order, s, "good"), rejected: sum(order, s, "rejected") };
+/** In, good and rejected pieces per stage of the order's list, every stage always present. */
+export function wipByStage(order: Pick<ProductionOrder, "reports" | "stages">): Record<Stage, { in: number; good: number; rejected: number }> {
+  const out: Record<Stage, { in: number; good: number; rejected: number }> = {};
+  for (const { name: s } of stagesOf(order)) out[s] = { in: sum(order, s, "in"), good: sum(order, s, "good"), rejected: sum(order, s, "rejected") };
   return out;
 }
 
 // ---- late ----
 
-/** Stages (cut to pack) past their planned day and not done, plus ex-factory; a closed order has none. */
-export function lateStages(order: Pick<ProductionOrder, "plan" | "reports" | "status">, today: string): { stage: DueStage; due: string; daysLate: number }[] {
+/** Stages of the order's list past their planned day and not done, plus ex-factory; a closed order has none. */
+export function lateStages(order: Pick<ProductionOrder, "plan" | "reports" | "status" | "stages">, today: string): { stage: DueStage; due: string; daysLate: number }[] {
   const out: { stage: DueStage; due: string; daysLate: number }[] = [];
   if (order.status === "closed") return out;
   const check = (stage: DueStage) => {
     const due = order.plan[stage];
     if (isRealDate(due) && due < today) out.push({ stage, due, daysLate: daysPast(due, today) });
   };
-  for (const s of STAGES) if (!stageDone(order, s)) check(s);
+  for (const { name: s } of stagesOf(order)) if (!stageDone(order, s)) check(s);
   check("exFactory");
   return out;
 }

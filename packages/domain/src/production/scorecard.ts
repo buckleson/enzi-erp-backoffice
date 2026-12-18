@@ -1,6 +1,7 @@
 import { daysPast } from "../procurement/purchase-order";
 import type { PurchaseOrder } from "../procurement/purchase-order";
 import { aqlPlan, type Inspection } from "./inspection";
+import { stagesOf } from "./stages";
 import { wipByStage, type ProductionOrder } from "./order";
 
 export type ScorecardRow = {
@@ -14,15 +15,16 @@ export type ScorecardRow = {
   avgDaysLate: number;
 };
 
-type OrderIn = Pick<ProductionOrder, "id" | "poId" | "plan" | "reports" | "status">;
+type OrderIn = Pick<ProductionOrder, "id" | "poId" | "plan" | "reports" | "status" | "stages">;
 type InspIn = Pick<Inspection, "id" | "kind" | "status" | "outcome" | "previousId" | "lotSize" | "defects" | "productionOrderId">;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const pct = (part: number, whole: number) => (whole === 0 ? null : round1((part / whole) * 100));
 
-/** The day the pack stage was reported done (the garments left the line), or null while it is not. */
+/** The day the last stage was reported done (the garments left the line), or null while it is not. */
 function packedOn(o: OrderIn): string | null {
-  const days = o.reports.filter((r) => r.stage === "pack" && r.done).map((r) => r.on);
+  const last = stagesOf(o).at(-1)!.name;
+  const days = o.reports.filter((r) => r.stage === last && r.done).map((r) => r.on);
   return days.length ? days.reduce((a, b) => (a > b ? a : b)) : null;
 }
 
@@ -86,8 +88,8 @@ export function factoryScorecard(input: {
     let rejected = 0;
     for (const o of orders) {
       const w = wipByStage(o);
-      cutIn += w.cut.in;
-      rejected += w.cut.rejected + w.stitch.rejected + w.finish.rejected + w.pack.rejected;
+      cutIn += w[stagesOf(o)[0].name].in;
+      rejected += Object.values(w).reduce((n, x) => n + x.rejected, 0);
     }
 
     rows.push({
