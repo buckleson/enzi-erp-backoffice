@@ -23,7 +23,7 @@ export function Replenishment() {
   const styles = stylesHooks.useList(STYLES).data?.items ?? [];
   const bal = useBalances();
   const sales4w = useSales4w();
-  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const [picked, setPicked] = useState<string[]>([]);
   const [qtys, setQtys] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -35,7 +35,7 @@ export function Replenishment() {
   const sendable = (skuId: string) => availableToSend(bal.data ?? [], skuId, WAREHOUSE_ID, OWNER_ID);
   const qtyOf = (s: Suggestion) => (qtys[s.id] !== undefined ? Number(qtys[s.id]) : s.qty);
   const placeName = (id: string) => m.location(id)?.name ?? id;
-  const chosen = rows.filter((s) => picked[s.id]).map((s) => ({ ...s, qty: qtyOf(s) }));
+  const chosen = rows.filter((s) => picked.includes(s.id)).map((s) => ({ ...s, qty: qtyOf(s) }));
 
   const create = async () => {
     if (inFlight.current) return;
@@ -64,30 +64,12 @@ export function Replenishment() {
     }
     await qc.invalidateQueries({ queryKey: ["transfers"] });
     setCreated(made);
-    setPicked({});
+    setPicked([]);
     setQtys({});
     toast(`${made.length} ${made.length === 1 ? "transfer is" : "transfers are"} requested.`);
   };
 
   const columns: ComponentProps<typeof DataTable<Suggestion>>["columns"] = [
-    ...(canRequest
-      ? [
-          {
-            id: "pick",
-            header: "",
-            enableSorting: false,
-            cell: ({ row: { original: s } }: { row: { original: Suggestion } }) => (
-              <input
-                type="checkbox"
-                aria-label={`Select ${skuLabel(s.skuId, styles)} for ${placeName(s.locationId)}`}
-                disabled={s.qty === 0}
-                checked={!!picked[s.id]}
-                onChange={(e) => setPicked({ ...picked, [s.id]: e.target.checked })}
-              />
-            ),
-          },
-        ]
-      : []),
     { id: "store", header: "Store", accessorFn: (s) => placeName(s.locationId) },
     { id: "sku", header: "SKU", accessorFn: (s) => skuLabel(s.skuId, styles) },
     { id: "need", header: "Need", meta: { numeric: true }, accessorFn: (s) => s.need },
@@ -152,7 +134,24 @@ export function Replenishment() {
       {rows.length === 0 ? (
         <EmptyState title="Every store is at or above its minimum." description="Nothing needs to be sent right now." />
       ) : (
-        <DataTable data={rows} columns={columns} caption={`${rows.length} suggestions`} searchable emptyText="No suggestion matches." />
+        <DataTable
+          data={rows}
+          columns={columns}
+          caption={`${rows.length} suggestions`}
+          searchable
+          emptyText="No suggestion matches."
+          selection={
+            canRequest
+              ? {
+                  selected: picked,
+                  onChange: setPicked,
+                  rowId: (s) => s.id,
+                  label: (s) => `Select ${skuLabel(s.skuId, styles)} for ${placeName(s.locationId)}`,
+                  canSelect: (s) => s.qty > 0,
+                }
+              : undefined
+          }
+        />
       )}
     </div>
   );
