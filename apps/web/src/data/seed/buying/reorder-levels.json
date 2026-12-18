@@ -1,0 +1,10 @@
+[
+  { "id": "rl-000001", "materialId": "mat-jer-ember", "locationId": "loc-bhiwandi", "min": 1500, "max": 2500 },
+  { "id": "rl-000002", "materialId": "mat-try-charcoal", "locationId": "loc-bhiwandi", "min": 600, "max": 1200 },
+  { "id": "rl-000003", "materialId": "mat-lbl-wov-main", "locationId": "loc-bhiwandi", "min": 2000, "max": 5000 },
+  { "id": "rl-000004", "materialId": "mat-pkg-polymailer", "locationId": "loc-bhiwandi", "min": 2000, "max": 4000 },
+  { "id": "rl-000005", "materialId": "mat-drw-cot-140", "locationId": "loc-bhiwandi", "min": 1000, "max": 3000 },
+  { "id": "rl-000006", "materialId": "mat-pkg-carton", "locationId": "loc-bhiwandi", "min": 500, "max": 1500 },
+  { "id": "rl-000007", "materialId": "mat-twl-sage", "locationId": "loc-bhiwandi", "min": 400, "max": 1000 },
+  { "id": "rl-000008", "materialId": "mat-gar-pace-tee", "locationId": "loc-bhiwandi", "min": 2500, "max": 3500 }
+]
