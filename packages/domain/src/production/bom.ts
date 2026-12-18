@@ -99,7 +99,7 @@ export function semiFinishedProblems(material: BomMaterial, materials: readonly 
  * Raw materials for `pieces` garments: semi-finished lines are replaced by their own lists, shrinkage
  * compounding down the levels. A branch with a problem is skipped and the first problem named.
  */
-export function explodeBom(
+export function explodeBomRaw(
   bom: readonly BomLine[],
   colourCode: string | undefined,
   materials: readonly BomMaterial[],
@@ -128,9 +128,23 @@ export function explodeBom(
     }
   };
   walk(bom, pieces, 1, []);
-  const lines = [...totals.values()].map((t) => {
-    const r = Math.round(t.qty * 1000) / 1000;
-    return { ...t, qty: r === 0 ? 0 : r };
-  });
+  const lines = [...totals.values()].map((t) => ({ ...t, qty: t.qty === 0 ? 0 : t.qty }));
   return { lines, problem };
+}
+
+/** `explodeBomRaw` with each quantity rounded to 3 decimals, once, at the end. */
+export function explodeBom(
+  bom: readonly BomLine[],
+  colourCode: string | undefined,
+  materials: readonly BomMaterial[],
+  pieces = 1,
+): { lines: ExplodedLine[]; problem: string | null } {
+  const r = explodeBomRaw(bom, colourCode, materials, pieces);
+  return {
+    ...r,
+    lines: r.lines.map((t) => {
+      const q = Math.round(t.qty * 1000) / 1000;
+      return { ...t, qty: q === 0 ? 0 : q };
+    }),
+  };
 }

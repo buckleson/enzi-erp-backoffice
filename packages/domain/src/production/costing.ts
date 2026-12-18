@@ -2,7 +2,8 @@ import type { FxRate, Material } from "../masters";
 import { agreedRate, type PriceListEntry } from "../procurement/price-list";
 import { latestRateToInr, round2 } from "../procurement/purchase-order";
 import type { Style } from "../product/style";
-import { bomFor, type TechPack } from "./tech-pack";
+import { explodeBomRaw, type BomLine } from "./bom";
+import type { TechPack } from "./tech-pack";
 
 export type CostLine = {
   materialId: string;
@@ -41,15 +42,25 @@ type Input = {
   colourCode?: string;
 };
 
+/** True when any line, at any level, applies to one colour only. */
+function hasColouredLine(bom: readonly BomLine[], materials: readonly Material[], seen: readonly string[] = []): boolean {
+  return bom.some((l) => {
+    if (l.colourCode !== undefined) return true;
+    const m = materials.find((x) => x.id === l.materialId);
+    return m?.kind === "semi-finished" && !!m.bom && !seen.includes(m.id) && hasColouredLine(m.bom, materials, [...seen, m.id]);
+  });
+}
+
 /** A style's cost per garment from its tech pack, worked out on the spot and never stored. */
 export function costSheet({ techPack, materials, priceLists, fxRates, style, date, colourCode }: Input): CostSheet {
   const flags: string[] = [];
-  const bom = colourCode ? bomFor(techPack, colourCode) : techPack.bom.filter((b) => b.colourCode === undefined);
-  if (!colourCode && bom.length < techPack.bom.length) flags.push("Some lines are colour-specific; pick a colour");
-  const lines = bom.map((b): CostLine => {
+  const exploded = explodeBomRaw(techPack.bom, colourCode, materials);
+  if (exploded.problem) flags.push(exploded.problem);
+  if (!colourCode && hasColouredLine(techPack.bom, materials)) flags.push("Some lines are colour-specific; pick a colour");
+  const lines = exploded.lines.map((b): CostLine => {
     const m = materials.find((x) => x.id === b.materialId);
     const name = m?.name ?? b.materialId;
-    const base = { materialId: b.materialId, name, qty: b.qtyPerGarment, uom: b.uom };
+    const base = { materialId: b.materialId, name, qty: b.qty, uom: b.uom };
     const entry =
       (m?.preferredSupplierId ? agreedRate(priceLists, m.preferredSupplierId, b.materialId, date) : null) ?? null;
     const source: CostLine["rateSource"] = entry ? "agreed" : "latest";
@@ -68,7 +79,7 @@ export function costSheet({ techPack, materials, priceLists, fxRates, style, dat
       return { ...base, rate: null, rateSource: source, currency: chosen.currency, amount: null };
     }
     const rate = round2(chosen.rate * fx);
-    return { ...base, rate, rateSource: source, currency: chosen.currency, amount: round2(rate * b.qtyPerGarment) };
+    return { ...base, rate, rateSource: source, currency: chosen.currency, amount: round2(rate * b.qty) };
   });
 
   const materialsTotal = round2(lines.reduce((s, l) => s + (l.amount ?? 0), 0));

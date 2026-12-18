@@ -2,7 +2,9 @@ import { can } from "../access";
 import { historyEntry, type Ctx, type Result } from "../procurement/requisition";
 import { consumptionOut, round3, type NewMovement } from "../stock/ledger";
 import type { ProductionOrder } from "./order";
-import { bomFor, type TechPack } from "./tech-pack";
+import { explodeBom } from "./bom";
+import type { TechPack } from "./tech-pack";
+import type { Material } from "../masters";
 
 export type ConsumptionRow = {
   materialId: string;
@@ -26,14 +28,16 @@ export type ConsumptionPlanInput = {
   fabricIds?: readonly string[];
   /** Consumption entered by the user; a material left out defaults to its planned quantity, capped at what was issued. */
   consumedByMaterial?: Record<string, number>;
+  /** Needed to plan semi-finished lines as their raw materials; without it every line is taken as a raw material. */
+  materials?: readonly Pick<Material, "id" | "kind" | "name" | "bom">[];
 };
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 /** One row per BOM material for the order's colour. Factory-bought fabric shows supplier "factory", issued 0, and is not drawn from ENZI stock. */
 export function consumptionPlan(i: ConsumptionPlanInput): ConsumptionRow[] {
-  return bomFor(i.techPack, i.order.colourCode).map((b) => {
-    const planned = round3(b.qtyPerGarment * i.receivedGood);
+  return explodeBom(i.techPack.bom, i.order.colourCode, i.materials ?? [], i.receivedGood).lines.map((b) => {
+    const planned = b.qty;
     const factoryFabric = i.fabricBy === "factory" && (i.fabricIds ?? []).includes(b.materialId);
     const issued = factoryFabric ? 0 : round3(i.issuedByMaterial[b.materialId] ?? 0);
     const entered = i.consumedByMaterial?.[b.materialId];
