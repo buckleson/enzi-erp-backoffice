@@ -9,8 +9,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E16 wave 2 | main | [.] |
-| Test runner | Haiku | runs checks | E16.5 domain + web making, lint, typecheck | e16-5-explode-consumers | [.] |
-| Dev B | Sonnet | developer | E16.4 Make to order / make to stock | e16-4-supply | [.] |
+| Test runner | Haiku | runs checks | E16.4 domain + web production orders, lint, typecheck | e16-4-supply | [.] |
+| Dev A | Sonnet | developer | E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet | e16-7-tech-pack-bom | [.] |
 | Dev C | Sonnet | developer | E16.6 Seed: panel, ink, hoodie BOM, Pace Tee alternate list | e16-6-seed | [.] |
 
 ### Kanban — E16 Stage list + multi-level BOM (docs/bmad/epics/e16-stage-list-multilevel-bom.md)
@@ -19,10 +19,10 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E16.1 Domain: BOM module, shrinkage, semi-finished kind | L | Dev A (Sonnet) | merged 96bd048 (9,241 domain + 3,447 web tests) | [x] |
 | E16.2 Domain: stage lists on the style | M | Dev B (Sonnet) | merged 5161f8d (1 fix round: shared Standard list could be changed; 9,162 domain tests) | [x] |
 | E16.3 Domain: production order follows its stage list | L | Dev B (Sonnet) | merged 96c271e (1 fix round: extra plan keys; 9,301 domain + 1,874 web tests) | [x] |
-| E16.4 Domain: make-to-order / make-to-stock | S | Dev B (Sonnet) | building | [.] |
-| E16.5 Domain: cost sheet + consumption plan use explode | M | Dev A (Sonnet) | edge tests green (64; 1 fix round: cost sheet keeps exact qty) · full run (Haiku) | [.] |
+| E16.4 Domain: make-to-order / make-to-stock | S | Dev B (Sonnet) | edge tests green (34) · full run (Haiku) | [.] |
+| E16.5 Domain: cost sheet + consumption plan use explode | M | Dev A (Sonnet) | merged 0fd53b4 (1 fix round: cost sheet keeps exact qty; 9,361 domain + 449 web tests) | [x] |
 | E16.6 Seed: printed panel, ink, hoodie BOM, Pace Tee alternate list | M | Dev C (Sonnet) | building | [.] |
-| E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet | L | Dev A (Sonnet) | after E16.1 + E16.5 | [ ] |
+| E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet | L | Dev A (Sonnet) | building | [.] |
 | E16.8 Material form: semi-finished items | M | Dev A (Sonnet) | after E16.7 | [ ] |
 | E16.9 Style detail: stage lists | M | Dev C (Sonnet) | after E16.2 | [ ] |
 | E16.10 Production screens follow the order's stages | L | Dev B (Sonnet) | after E16.3 | [ ] |
@@ -379,10 +379,10 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E16.1 Domain: BOM module, shrinkage, semi-finished kind [x] 96bd048
   - E16.2 Domain: stage lists on the style [x] 5161f8d
   - E16.3 Domain: production order follows its stage list [x] 96c271e
-  - E16.4 Domain: make-to-order / make-to-stock [.] (building)
-  - E16.5 Domain: cost sheet + consumption plan use explode [.] (full run)
+  - E16.4 Domain: make-to-order / make-to-stock [.] (full run)
+  - E16.5 Domain: cost sheet + consumption plan use explode [x] 0fd53b4
   - E16.6 Seed: printed panel, ink, hoodie BOM, Pace Tee alternate list [.] (building)
-  - E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet [ ]
+  - E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet [.] (building)
   - E16.8 Material form: semi-finished items [ ]
   - E16.9 Style detail: stage lists [ ]
   - E16.10 Production screens follow the order's stages [ ]
