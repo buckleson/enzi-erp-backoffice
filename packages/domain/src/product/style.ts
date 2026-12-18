@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isRealDate } from "../dates";
+import { StageDefSchema } from "../production/stages";
 
 export const STYLE_CATEGORIES = ["tops", "bottoms", "layers", "accessories"] as const;
 export const STYLE_GENDERS = ["men", "women", "unisex"] as const;
@@ -46,6 +47,10 @@ export const StyleFieldsSchema = z.object({
   attributes: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
   /** Per-SKU attribute values: sku id, then key. */
   skuAttributes: z.record(z.string(), z.record(z.string(), z.union([z.string(), z.number()]))).optional(),
+  /** Default stage list; absent means Standard. */
+  stages: z.array(StageDefSchema).optional(),
+  /** One named alternate stage list. */
+  altStages: z.object({ name: z.string().min(1).max(40), stages: z.array(StageDefSchema).min(1) }).optional(),
 });
 export const StyleSchema = StyleFieldsSchema.refine((s) => s.memberPrice === undefined || s.memberPrice < s.mrp, {
   message: "Member price must be less than the MRP",
