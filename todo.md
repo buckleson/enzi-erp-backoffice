@@ -8,8 +8,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 4 | main | [.] |
-| Test runner | Haiku | release gate | E11 full: domain, ui, web (6 chunks), lint, typecheck, e2e, pages | e11-8-e2e-publish | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 published; waiting for founder approval | main | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
@@ -21,7 +20,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | merged 7fa2087 (4,664 buying + shell tests) | [x] |
 | E11.6 Reorder levels page | M | Dev A (Sonnet) | merged 4eeb11c (1 fix round: double save; 2,284 buying tests) | [x] |
 | E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | merged 940cb251 (1,429 stock tests) | [x] |
-| E11.8 End-to-end test + publish | M | Dev C (Sonnet) | e2e 3 + edge 8 green · release gate (Haiku) | [.] |
+| E11.8 End-to-end test + publish | M | Dev C (Sonnet) | merged e5359f5 (e2e 176/176, pages 2/2), published gh-pages 9c108fc | [x] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
 
@@ -35,7 +34,7 @@ Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) 
 | Order | Epic | Size | Status |
 |---|---|---|---|
 | 1 | E8 Editable chart of accounts + store P&L | L | [.] |
-| 2 | E11 Suggested buys | M | [.] |
+| 2 | E11 Suggested buys | M | [.] (published, waiting for founder approval) |
 | 3 | E16 Stage list + multi-level BOM | L | [ ] |
 | 4 | E17 + E18 BOM shortage to buys; production stage board | S + L | [ ] |
 | 5 | E19 WIP value | M | [ ] |
@@ -367,7 +366,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E11.5 Suggested buys screen + nav [x] 7fa2087
   - E11.6 Reorder levels page [x] 4eeb11c
   - E11.7 Replenishment uses Checkbox selection [x] 940cb251
-  - E11.8 E2E and publish [.] (release gate)
+  - E11.8 E2E and publish [x] e5359f5
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
 - E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]

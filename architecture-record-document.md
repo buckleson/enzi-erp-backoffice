@@ -455,3 +455,15 @@ run on Send as today. Defaults: preferred supplier → last PO supplier → none
 refused. `@enzi/ui` gains a hand-built Checkbox (no new dependency) and opt-in controlled DataTable row selection without
 select-all; Replenishment moves to it. Permissions reuse `po.raise` and `stockLevels.manage`. Demo scope: Bhiwandi / co-in;
 due today + 21 days; tax and tolerance 5 %.
+
+### ADR-069 addendum 1 — E11 build rulings (2026-12-18)
+- Seed (D7): no order-shortage line in the demo seed. Every seeded waiting web order has stock of that style + colour at Bhiwandi, and
+  buying more of a colour with 56 on the shelf is right at colour level (splitting by size is E28). No garment material added
+  (materials stay 42). Order-shortage is covered by tests with stored data.
+- Choosing a supplier where none was suggested is not an override (no reason, no "Supplier changed" note). Changing a default is.
+- Usage over 28 days nets out a consumption later undone by a reversal, but only when that consumption is inside the window.
+- reorderLevelProblems refuses NaN or infinite min/max ("Enter numbers for the minimum and maximum."); the order-shortage sentence
+  names orders sorted by number; quantities in sentences and notes use en-IN grouping.
+- Kept as built: no fallback to an older PO when the latest PO's supplier is unknown; first-wins for duplicate levels; trigger is
+  position strictly below min (ENZI-ERP-V1 uses <=; D4 stays a labelled demo default).
+- Gate: domain 9,104 · ui 451 · web 12,000+ in 6 chunks · lint · typecheck · e2e 176/176 · pages 2/2. Published gh-pages 9c108fc (main e5359f5).
