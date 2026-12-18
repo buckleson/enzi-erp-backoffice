@@ -3,13 +3,13 @@
 ## 1. Branches
 | Branch | Owner | Purpose |
 |---|---|---|
-| `main` | main agent only | the product. Tracks never push it. |
-| `track/f-finance`, `track/i-inventory`, `track/b-buying` | that track | the track's integration branch: one commit per green story |
+| `main` (on `vjk7989/enzi-erp-backoffice`, called `upstream`) | main agent only | the product. Tracks never push it. |
+| `track/f-finance`, `track/i-inventory`, `track/b-buying` (on the fork `buckleson/enzi-erp-backoffice`, called `origin`) | that track | the track's integration branch: one commit per green story |
 | `<x>-eNN-<n>-<slug>` (e.g. `f-e3-1-company`) | one developer | short-lived; one story |
 | `gh-pages` | main agent only | the published demo |
 
 Create your track branch once, from the latest `main`:
-`git fetch origin && git switch -c track/<x>-<name> origin/main && git push -u origin track/<x>-<name>`
+`git fetch upstream && git switch -c track/<x>-<name> upstream/main && git push -u origin track/<x>-<name>`
 
 ## 2. Commits
 - One story = one commit on the track branch. The message is `feat(<area>): ENN.n <what it does>`, plus a blank line and a short body if needed. Docs-only commits use `docs: …`.
@@ -35,7 +35,7 @@ Each of these can break when two tracks both add things:
 The track that merges SECOND fixes the collision, as a spec change done by its test writer.
 
 ## 5. Pull requests: how work reaches main
-1. When an epic's stories are all green on your track branch, rebase on `origin/main`, rerun the epic's checks (and the whole-suite chunks if you touched seeds, the menu or shared domain code), and push.
+1. When an epic's stories are all green on your track branch, rebase on `upstream/main`, rerun the epic's checks (and the whole-suite chunks if you touched seeds, the menu or shared domain code), and push.
 2. Open one pull request per epic: `gh pr create --base main --head track/<x>-<name> --title "ENN <epic title>" --body-file <file>`. The body must include:
    - The stories with their commit hashes.
    - The test counts per command.

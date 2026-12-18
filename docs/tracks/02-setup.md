@@ -4,20 +4,22 @@
 | Who | GitHub account | Rights |
 |---|---|---|
 | Main agent (founder PC, track P) | `vjk7989` (owner) | merges to `main`, publishes `gh-pages` |
-| Track sessions (cloud or the team laptop) | `buckleson` (collaborator) | pushes `track/*` branches, opens pull requests; never pushes `main` or `gh-pages` |
+| Track sessions (cloud or the team laptop) | `buckleson` | works in the fork **`buckleson/enzi-erp-backoffice`**: pushes `track/*` branches there and opens pull requests into `vjk7989/enzi-erp-backoffice`. Never pushes to the vjk7989 repo directly. |
 
 - Before every push, check the account: `gh auth status` must show the right active account. Use `gh auth switch -u <account>` if needed.
 - Never store tokens in the repo or in any Markdown file.
 
 ## 2. Machine setup (cloud or laptop)
 - Node 22 and pnpm (the version is in `package.json` `packageManager`). Use Git Bash on Windows; any shell on Linux or macOS.
-- `git clone https://github.com/vjk7989/enzi-erp-backoffice && cd enzi-erp-backoffice`
+- Work in the fork: `git clone https://github.com/buckleson/enzi-erp-backoffice && cd enzi-erp-backoffice` (a cloud session: pick the repo **buckleson/enzi-erp-backoffice**).
+- Add the founder's repo as `upstream`, read-only for you: `git remote add upstream https://github.com/vjk7989/enzi-erp-backoffice && git fetch upstream`.
+- So `origin` = your fork (push here), `upstream` = the product (read `main` and your inbox here).
 - `pnpm install --frozen-lockfile`. Never change the lockfile unless an ADR adds a dependency.
 - Playwright browsers for e2e: `cd apps/web && npx playwright install chromium`. Ask the main agent first on a shared PC.
 - Set `TZ=Asia/Kolkata` for tests. The vitest config sets it; do not remove it.
 
 ## 3. Worktrees, one per developer
-- With Worktrunk (`wt`): `git fetch origin && wt switch --create <branch> --base <your track branch> --no-cd --no-hooks --format json`
+- With Worktrunk (`wt`): `git fetch upstream && wt switch --create <branch> --base <your track branch> --no-cd --no-hooks --format json`
 - Without `wt`: `git worktree add ../enzi-erp-backoffice.<branch> -b <branch> <your track branch>`
 - A new worktree needs `pnpm install --frozen-lockfile --offline` (or without `--offline` on a fresh machine).
 - Developer branches are short-lived. When the story is green, the orchestrator moves the commit onto the track branch (see 03) and removes the worktree.

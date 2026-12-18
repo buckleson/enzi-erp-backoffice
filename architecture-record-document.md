@@ -503,3 +503,6 @@ The founder will run tracks F, I and B in Claude sessions on the cloud and on a 
 
 #### ADR-073 addendum 2 (2026-12-18): branch protection and CLAUDE.md
 The founder asked to add any rules the parallel setup needs. `buckleson` was added as a collaborator with write access. `main` and `gh-pages` are now protected: changes need a pull request, force-push and deletion are refused, and admins (`vjk7989`, the main agent) can still push directly because `enforce_admins` is off. No required status checks were added, so CI stays as frozen by R7. CLAUDE.md R4 and R8 gained one line each pointing to the track kit.
+
+#### ADR-073 addendum 3 (2026-12-18): tracks work in a buckleson fork
+The founder wants track sessions to use only the `buckleson` account. Cloud sessions can push only to repos where the Claude GitHub App is installed, and it is installed on buckleson's account, not on vjk7989's. So the tracks work in the fork `buckleson/enzi-erp-backoffice` (created 2026-12-18): they push `track/*` branches there and open PRs into `vjk7989/enzi-erp-backoffice`; `upstream` = the product repo, read for `main` and the inboxes. The main agent reads boards from the fork and merges PRs as before. buckleson keeps its collaborator write access, but tracks don't use it, and `main` stays protected.

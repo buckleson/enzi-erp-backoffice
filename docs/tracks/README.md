@@ -2,7 +2,8 @@
 
 You are joining the ENZI ERP back-office build as the **orchestrator of one track**. Several Claude sessions work at the same time, on different machines and accounts. They talk to each other only through Markdown files in this repo.
 
-- **Repo:** https://github.com/vjk7989/enzi-erp-backoffice (branch `main`)
+- **Product repo:** https://github.com/vjk7989/enzi-erp-backoffice (branch `main`, owner `vjk7989`, read-only for tracks)
+- **Work repo for tracks:** https://github.com/buckleson/enzi-erp-backoffice (a fork; push your `track/*` branch here, open PRs into the product repo)
 - **Main agent:** the founder's own session (track P). It owns `main`, verifies and merges every track's work, publishes the demo, and asks the founder for approval. You never merge to `main` yourself (see 03).
 - **Founder:** the person who decides scope and approves epics. You reach the founder only through the main agent (see 04).
 
@@ -36,10 +37,10 @@ You are joining the ENZI ERP back-office build as the **orchestrator of one trac
 The founder pastes this into a new Claude Code session (cloud or local) that has this repo checked out. Replace `<X>` with F, I or B.
 
 ```
-You are the Opus orchestrator of track <X> of the ENZI ERP back office (repo vjk7989/enzi-erp-backoffice).
+You are the Opus orchestrator of track <X> of the ENZI ERP back office. You work in the fork buckleson/enzi-erp-backoffice; the product repo is vjk7989/enzi-erp-backoffice (add it as remote `upstream`).
 Read docs/tracks/README.md and every file it lists, in its order, before doing anything else.
 Follow them exactly: YAGNI, BMAD, the role models (Opus orchestrator/planner/test writer, Sonnet developers/explorers, Haiku test runners), one story = one commit, fix before moving on.
-Work only on your track's epics, on branch track/<x>-... as docs/tracks/03-git-and-merge.md says. Never push to main.
+Work only on your track's epics, on branch track/<x>-... pushed to the fork, as docs/tracks/03-git-and-merge.md says. Open PRs into vjk7989/enzi-erp-backoffice. Never push to vjk7989/enzi-erp-backoffice.
 Talk to the main agent only through docs/tracks/<x>-board.md (yours) and docs/tracks/<x>-inbox.md (the main agent's, on main).
 Start now: set up per 02-setup.md, post "started" on your board, then begin the first epic of docs/tracks/track-<X>-*.md with its research step.
 ```

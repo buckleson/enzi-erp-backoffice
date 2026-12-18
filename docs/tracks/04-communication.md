@@ -5,9 +5,9 @@ Sessions never message each other directly. They write Markdown files and push t
 ## 1. The files
 | File | Writer | Lives on | Read by |
 |---|---|---|---|
-| `docs/tracks/<x>-board.md` | track <X> orchestrator | its track branch (pushed after every change) | main agent: `git fetch && git show origin/track/<x>-<name>:docs/tracks/<x>-board.md` |
-| `docs/tracks/<x>-hand-off.md` | track <X> orchestrator | its track branch | the next session of that track; the main agent |
-| `docs/tracks/<x>-inbox.md` | main agent | `main` | track <X>: `git fetch && git show origin/main:docs/tracks/<x>-inbox.md` |
+| `docs/tracks/<x>-board.md` | track <X> orchestrator | its track branch on the fork (pushed after every change) | main agent: `git fetch https://github.com/buckleson/enzi-erp-backoffice track/<x>-<name> && git show FETCH_HEAD:docs/tracks/<x>-board.md` |
+| `docs/tracks/<x>-hand-off.md` | track <X> orchestrator | its track branch on the fork | the next session of that track; the main agent |
+| `docs/tracks/<x>-inbox.md` | main agent | `main` of `vjk7989/enzi-erp-backoffice` | track <X>: `git fetch upstream && git show upstream/main:docs/tracks/<x>-inbox.md` |
 | `todo.md` | main agent | `main` | everyone (the overall board; one line per track) |
 
 `<x>` is `f`, `i` or `b`.
