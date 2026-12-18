@@ -35,6 +35,7 @@ New dependency = ADR. Delete code your change makes dead.
   Fallback if `wt` is missing: `git worktree add ../enzi-erp-backoffice.<branch> -b <branch>`.
 - Merge only green branches, one at a time: `wt merge main --yes --no-hooks --no-squash`. Stage files by name, never `git add -A`.
 - Commit message ends with the attribution line given by the harness.
+- Parallel tracks (ADR-073): track sessions (GitHub `buckleson`, a collaborator) push only `track/*` branches and open one PR per epic; `main` and `gh-pages` are protected (PR required, only the owner `vjk7989` pushes directly). The main agent verifies and merges every PR. Instructions: `docs/tracks/README.md`.
 
 ## R5 Stack (see ADRs for why)
 pnpm workspaces + Turborepo · `apps/web` Next.js (App Router, TS strict) · `packages/ui` design system
@@ -56,6 +57,7 @@ pnpm workspaces + Turborepo · `apps/web` Next.js (App Router, TS strict) · `pa
 - `hand-off.md` — state, in flight, next step, gotchas, commands; rewritten at phase end, session end, before context runs out.
 - `docs/plan.md` — phases → tasks → sub-tasks with AC and verify commands.
 Session start / after compaction: read hand-off → todo → ADR → plan before anything else.
+- Track sessions keep their own board and hand-off in `docs/tracks/<x>-board.md` / `<x>-hand-off.md`; the main agent answers in `docs/tracks/<x>-inbox.md` and rolls status into `todo.md`.
 
 ## R9 Tools
 - Code discovery: code graph (codebase-memory MCP) → `trail` → `graphify` → Grep → Read named lines.
