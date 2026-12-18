@@ -9,9 +9,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 3 | main | [.] |
-| Test runner | Haiku | runs checks | E11.7 web stock, lint, typecheck | e11-7-replenishment-select | [.] |
 | Dev C | Sonnet | developer | E11.5 Suggested buys screen + nav | e11-5-suggested-buys-screen | [.] |
-| Dev A | Sonnet | developer | E11.6 Reorder levels page | e11-6-reorder-levels-page | [.] |
+| Test writer | Opus | edge-case tests | E11.6 Reorder levels page | e11-6-reorder-levels-page | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
@@ -21,8 +20,8 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | E11.3 Overrides + draft POs | M | Dev C (Sonnet) | merged 2e6a6e3f (1 fix round, 8,998 domain tests) | [x] |
 | E11.4 Seed + data layer | M | Dev B (Sonnet) | merged 000f9f4 (2,902 web tests) | [x] |
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | building | [.] |
-| E11.6 Reorder levels page | M | Dev A (Sonnet) | building | [.] |
-| E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | edge tests green (17) · full run (Haiku) | [.] |
+| E11.6 Reorder levels page | M | Dev A (Sonnet) | built (34 tests) · edge tests (Opus) | [.] |
+| E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | merged 940cb251 (1,429 stock tests) | [x] |
 | E11.8 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
@@ -362,8 +361,8 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E11.3 Domain: overrides + draft POs from ticked lines [x] 2e6a6e3f
   - E11.4 Seed + data layer (useSuggestedBuys) [x] 000f9f4
   - E11.5 Suggested buys screen + nav [.] (building)
-  - E11.6 Reorder levels page [.] (building)
-  - E11.7 Replenishment uses Checkbox selection [.] (full run)
+  - E11.6 Reorder levels page [.] (edge tests)
+  - E11.7 Replenishment uses Checkbox selection [x] 940cb251
   - E11.8 E2E and publish [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
