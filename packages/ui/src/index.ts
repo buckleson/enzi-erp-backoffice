@@ -1,5 +1,6 @@
 export { Button, buttonVariants } from "./components/button";
 export { Input } from "./components/input";
+export { Checkbox } from "./components/checkbox";
 export { ScanField } from "./components/scan-field";
 export {
   Label,

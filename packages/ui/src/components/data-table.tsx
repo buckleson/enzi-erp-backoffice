@@ -14,6 +14,7 @@ import { ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { Checkbox } from "./checkbox";
 import { EmptyState } from "./misc";
 import { Input } from "./input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./field";
@@ -32,6 +33,14 @@ declare module "@tanstack/react-table" {
 const PAGE_SIZES = [25, 50, 100];
 const SKELETON_ROWS = 5;
 
+type DataTableSelection<T> = {
+  selected: readonly string[];
+  onChange: (ids: string[]) => void;
+  rowId: (row: T) => string;
+  label: (row: T) => string;
+  canSelect?: (row: T) => boolean;
+};
+
 type DataTableProps<T> = {
   data: T[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -47,6 +56,8 @@ type DataTableProps<T> = {
   loading?: boolean;
   emptyText?: string;
   className?: string;
+  /** Adds a leading checkbox column. Controlled; no select-all. */
+  selection?: DataTableSelection<T>;
 };
 
 function DataTable<T>({
@@ -60,14 +71,51 @@ function DataTable<T>({
   loading = false,
   emptyText = "Nothing to show here.",
   className,
+  selection,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: PAGE_SIZES[0] });
 
+  const allColumns = React.useMemo<ColumnDef<T, any>[]>( // eslint-disable-line @typescript-eslint/no-explicit-any
+    () =>
+      selection
+        ? [
+            {
+              id: "__select",
+              enableSorting: false,
+              header: () => <span className="sr-only">Select</span>,
+              cell: ({ row }) => {
+                const id = selection.rowId(row.original);
+                const disabled = selection.canSelect ? !selection.canSelect(row.original) : false;
+                return (
+                  <Checkbox
+                    aria-label={selection.label(row.original)}
+                    checked={selection.selected.includes(id)}
+                    disabled={disabled}
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onChange={(e) =>
+                      !disabled &&
+                      selection.onChange(
+                        e.target.checked
+                          ? [...selection.selected.filter((x) => x !== id), id]
+                          : selection.selected.filter((x) => x !== id),
+                      )
+                    }
+                  />
+                );
+              },
+            },
+            ...columns,
+          ]
+        : columns,
+    [columns, selection],
+  );
+
   const table = useReactTable({
     data,
-    columns,
+    columns: allColumns,
     state: { sorting, globalFilter, pagination, ...(columnFilters ? { columnFilters } : {}) },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
