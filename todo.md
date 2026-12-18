@@ -9,12 +9,12 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
 | Orchestrator | Opus | plans, briefs, merges, keeps docs | E16 inception | main | [.] |
-| Explorer | Sonnet | research | E16: our production code, Ginesys, ENZI-ERP-V1 B3, other ERPs | read-only | [.] |
+| Planner | Opus | stories | E16 epic: decisions, stories, waves, ADR draft | read-only | [.] |
 
 ### Kanban — E16 Stage list + multi-level BOM
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| Inception: research + stories | - | Explorer (Sonnet), Planner (Opus) | research | [.] |
+| Inception: research + stories | - | Explorer (Sonnet), Planner (Opus) | research done · stories (Opus) | [.] |
 
 ### Done epics
 | Epic | Result | Status |
