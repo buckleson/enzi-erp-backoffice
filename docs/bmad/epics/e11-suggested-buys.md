@@ -81,7 +81,7 @@ Thread A, third epic. Depends on E1 (`docs/bmad/initiative-back-office.md:49`). 
 | D4 | Trigger | Strictly below min (as `belowMin`; Odoo and ERPNext). ENZI-ERP-V1 uses ≤. |
 | D5 | Rounding | Up to a whole unit; no pack multiple. |
 | D6 | Override reason | Free text, required when qty or supplier differs from the suggestion; written to PO notes and history. |
-| D7 | Seed | ~8 levels at `loc-bhiwandi` + one new garment material "Shift Hoodie · Ember" (`mat-gar-shift-hoodie-ember`, style `shift-hoodie`, colour `ember`, `pcs`, preferred `sup-kavya`), so the seeded waiting order (XXL 2) shows an order-shortage line. |
+| D7 | Seed | 8 levels at `loc-bhiwandi` giving 5 reorder lines (4 preferred suppliers + Pace Tee from the last PO) and 3 levels with no line. **No order-shortage line in the seed** (ruling 2026-12-18): every seeded waiting web order has stock of that style + colour at Bhiwandi, so no garment material was added (materials stay 42). Order-shortage is shown in tests with stored data. |
 | D8 | Manual requisitions | Keep their own path (Requisitions → Convert to PO). |
 | D9 | Waiting SKUs made in-house | Not buy lines (E16/E17). Only SKUs whose style + colour has a garment material. |
 | D10 | Which orders count | Web orders at `WEB_LOCATION_ID`. |
@@ -145,7 +145,7 @@ Common: "+ std" = `pnpm --filter web lint && pnpm turbo run typecheck --concurre
 - **AC:**
   1. Repo `buying-reorder-levels` (version 1, prefix `rl`) + `createEntityHooks`.
   2. `useSuggestedBuys()` loads levels, masters, movements, POs (all rows), orders, price lists → `{lines, isPending}`; `ownerOf`/`companyOf` = `co-in` for `loc-bhiwandi`.
-  3. Seed ~8 levels at `loc-bhiwandi` so `suggestBuys(seed)` gives ≥ 4 reorder lines across ≥ 2 suppliers, 1 order-shortage line (Shift Hoodie · Ember, 2 pcs, `sup-kavya`), ≥ 1 line whose supplier comes from the last PO, and ≥ 1 level with no line. Exact lines pinned in the test.
+  3. Seed 8 levels at `loc-bhiwandi` so `suggestBuys(seed)` gives 5 reorder lines across 5 suppliers, 1 of them (Pace Tee) supplier from the last PO, and 3 levels with no line; no order-shortage line (D7). Exact lines pinned in the test.
   4. Every seed level passes the schema and `reorderLevelProblems`; the new material passes `MaterialSchema`.
 - **Verify:** `cd apps/web && npx vitest run src/modules/buying/suggested-buys src/data/seed src/modules/buying/materials` + std
 - **Deps:** E11.2 merged. Spec change §4 items 2–3.
@@ -185,7 +185,7 @@ Common: "+ std" = `pnpm --filter web lint && pnpm turbo run typecheck --concurre
 
 ### E11.8 E2E and publish - M
 - **Files:** `apps/web/e2e/e11-suggested-buys.spec.ts` (new).
-- **AC (sourcing user):** Suggested buys shows the seeded reorder lines and the Shift Hoodie order-shortage line → change a Buy qty without a reason → refused → add the reason → tick 3 lines across 2 suppliers → Create POs → 2 drafts linked, notes carry the reason → the lines are gone → Reorder levels: raise a min → a new line appears → a user without `po.raise` sees the list without checkboxes (check `access.ts` for which role can open Buying).
+- **AC (sourcing user):** Suggested buys shows the 5 seeded reorder lines → change a Buy qty without a reason → refused → add the reason → tick 3 lines across 2 suppliers → Create POs → 2 drafts linked, notes carry the reason → the lines are gone → Reorder levels: raise a min → a new line appears → a user without `po.raise` sees the list without checkboxes (check `access.ts` for which role can open Buying).
 - **Verify:** `cd apps/web && pnpm build && nice -n 19 pnpm e2e e2e/e11-suggested-buys.spec.ts --workers=1`, then the Pages steps.
 - **Deps:** all.
 
@@ -201,8 +201,7 @@ Points: A 5 · B 5 · C 7. File ownership: ui checkbox/data-table/index, `replen
 
 ## 4. Seed and migration impact; spec changes for the test writer
 1. `apps/web/src/shell/nav.test.ts:29-45`: 13 → 14 Buying sub-pages; `/buying/suggested-buys` after `/buying/requisitions`.
-2. `apps/web/src/data/seed/seed.test.ts:48` (materials 42 → 43); `apps/web/src/modules/buying/materials/materials.test.tsx:30` ("of 42 materials" → 43).
-3. Tests that count or list garment materials (2 → 3): check `data/receipt-seed.edge.test.ts`, `buying/receipts/garment-receipts*.test.tsx`, `receipt-gate.edge.test.tsx`, `handheld/receive-goods/*.test.tsx`, `buying/samples/sample-stage.edge.test.tsx`, `buying/quotes/rfq-print.edge.test.tsx`, `purchase-orders/work-order.edge.test.tsx`.
+2–3. Dropped (D7 ruling): no new material, so material and garment counts are unchanged.
 4. Unchanged by design: stock levels/replenishment tests and `e2e/stock-levels-receipts.spec.ts`; `packages/ui` data-table and index tests; PO, attention and money suites.
 
 ## 5. ADR candidates
