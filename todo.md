@@ -59,6 +59,11 @@ Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) 
   - S0.3.1 Affected-only workflow 235b2fe (GitHub green: code push 7/7 tasks, docs push 0 tasks) [x]
 
 ## Phase 0 — Follow-ups
+- ENZI-ERP-V1 review 3 (docs/benchmark/census/enzi-erp-v1-review-3.md): lead time days + MOQ on the price-list row, so the E11 due date (D2, 21 days) and an MOQ round-up come from data [ ]
+- Supplier scorecard rules from ENZI-ERP-V1 RULE-B1-34 (OTIF, QC pass rate, claim rate, lead-time variance) for the buying report and E11 supplier choice [ ]
+- Late PO milestone attention item (ENZI-ERP-V1 RULE-B1-21) [ ]
+- E28 size curve: leave stockout days out of the sales-velocity window (ENZI-ERP-V1 RULE-C3-03) [ ]
+- PO detail page does not show the notes; suggested-buy reasons are visible only on edit (found by the E11.8 e2e) [ ]
 - Dialogs opened by state (no DialogTrigger) send focus to <body> on close, e.g. money/chart/chart-page.tsx:96; fix app-wide [ ]
 - Epic E8 R5 says "bring back always allowed"; the heading rule refuses a child under a retired heading. Reword R5 [ ]
 - Demo seed: PO-IN-000224 shows "materials issued" though prd-000001 has stage reports (the app moves the PO on the first report entered in the app; changing the seed breaks 11 tests and the all-statuses seed check — needs another materials-issued PO first) [ ]
