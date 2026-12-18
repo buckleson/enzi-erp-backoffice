@@ -8,20 +8,20 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 waves 1-2 | main | [.] |
-| Test runner | Haiku | runs checks | E11.1 ui + web stock/buying, lint, typecheck | e11-1-ui-selection | [.] |
-| Test writer | Opus | edge-case tests | E11.4 Seed + data layer | e11-4-seed-data | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 wave 2 | main | [.] |
+| Test runner | Haiku | runs checks | E11.4 web buying + data, lint, typecheck | e11-4-seed-data | [.] |
+| Dev A | Sonnet | developer | E11.7 Replenishment uses Checkbox selection | e11-7-replenishment-select | [.] |
 
 ### Kanban — E11 Suggested buys
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | edge tests found 1 bug (type override) · fixed · full run (Haiku) | [.] |
+| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | merged 7ebf882 (1 fix round, 451 ui + 3,617 web tests) | [x] |
 | E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | merged 335ab4af (2 fix rounds, 9,104 domain tests) | [x] |
 | E11.3 Overrides + draft POs | M | Dev C (Sonnet) | merged 2e6a6e3f (1 fix round, 8,998 domain tests) | [x] |
-| E11.4 Seed + data layer | M | Dev B (Sonnet) | built (5 reorder lines; no order-shortage line in seed, D7 ruling) · edge tests (Opus) | [.] |
+| E11.4 Seed + data layer | M | Dev B (Sonnet) | edge tests green (21) · full run (Haiku) | [.] |
 | E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | after E11.1 + E11.3 + E11.4 | [ ] |
 | E11.6 Reorder levels page | M | Dev A (Sonnet) | after E11.1 + E11.4 | [ ] |
-| E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | after E11.1 | [ ] |
+| E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | building | [.] |
 | E11.8 End-to-end test + publish | M | Dev C (Sonnet) | last | [ ] |
 
 Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
@@ -356,13 +356,13 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
   - E8.9 E2E and publish [x] 7a55fc7 (gh-pages 51ac41e)
 - E11 Suggested buys (ADR-069) [.] (stories in docs/bmad/epics/e11-suggested-buys.md)
-  - E11.1 @enzi/ui Checkbox + DataTable row selection [.] (building)
+  - E11.1 @enzi/ui Checkbox + DataTable row selection [x] 7ebf882
   - E11.2 Domain: reorder levels + suggestion engine [x] 335ab4af
   - E11.3 Domain: overrides + draft POs from ticked lines [x] 2e6a6e3f
-  - E11.4 Seed + data layer (useSuggestedBuys) [.] (edge tests)
+  - E11.4 Seed + data layer (useSuggestedBuys) [.] (full run)
   - E11.5 Suggested buys screen + nav [ ]
   - E11.6 Reorder levels page [ ]
-  - E11.7 Replenishment uses Checkbox selection [ ]
+  - E11.7 Replenishment uses Checkbox selection [.] (building)
   - E11.8 E2E and publish [ ]
 - E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
