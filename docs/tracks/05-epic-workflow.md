@@ -3,7 +3,7 @@
 ## Step 0: Before the epic
 - Read the epic's row in `docs/bmad/initiative-back-office.md` §4, and the founder answers in §5.
 - Read the ADRs that touch its area.
-- Check `main` for anything new in that area: `git log origin/main --oneline -- <paths>`.
+- Check `main` for anything new in that area: `git fetch upstream && git log upstream/main --oneline -- <paths>`.
 - Board: add the epic with a single row, "ENN research [.]".
 
 ## Step 1: Research (Sonnet `lean-explorer`, read-only)

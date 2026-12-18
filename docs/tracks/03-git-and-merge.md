@@ -19,7 +19,7 @@ Create your track branch once, from the latest `main`:
 - Squash fixes for the same story into that story's single commit before you push. Never put two stories in one commit.
 
 ## 3. Staying current
-- At the start of every story, run `git fetch origin && git rebase origin/main` on the track branch, then push with `--force-with-lease`. Force-pushing your OWN track branch is allowed; force-pushing anything else is not.
+- At the start of every story, run `git fetch upstream && git rebase upstream/main` on the track branch, then push to your fork with `--force-with-lease`. Force-pushing your OWN track branch is allowed; force-pushing anything else is not.
 - Re-cut developer worktrees from the rebased track branch.
 - If the rebase brought in other tracks' or main's work, rerun your story's verify **and** the shared pins below before you continue.
 
@@ -36,7 +36,7 @@ The track that merges SECOND fixes the collision, as a spec change done by its t
 
 ## 5. Pull requests: how work reaches main
 1. When an epic's stories are all green on your track branch, rebase on `upstream/main`, rerun the epic's checks (and the whole-suite chunks if you touched seeds, the menu or shared domain code), and push.
-2. Open one pull request per epic: `gh pr create --base main --head track/<x>-<name> --title "ENN <epic title>" --body-file <file>`. The body must include:
+2. Open one pull request per epic: `gh pr create --repo vjk7989/enzi-erp-backoffice --base main --head buckleson:track/<x>-<name> --title "ENN <epic title>" --body-file <file>` (from the fork into the product repo; keep "Allow edits by maintainers" on). The body must include:
    - The stories with their commit hashes.
    - The test counts per command.
    - Spec changes made, with the reason for each.
