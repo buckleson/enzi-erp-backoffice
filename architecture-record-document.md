@@ -466,4 +466,4 @@ due today + 21 days; tax and tolerance 5 %.
   names orders sorted by number; quantities in sentences and notes use en-IN grouping.
 - Kept as built: no fallback to an older PO when the latest PO's supplier is unknown; first-wins for duplicate levels; trigger is
   position strictly below min (ENZI-ERP-V1 uses <=; D4 stays a labelled demo default).
-- Gate: domain 9,104 · ui 451 · web 12,000+ in 6 chunks · lint · typecheck · e2e 176/176 · pages 2/2. Published gh-pages 9c108fc (main e5359f5).
+- Gate: domain 9,104 · ui 451 · web 11,974 in 6 chunks + config · lint · typecheck · e2e 176/176 · pages 2/2. Published gh-pages 9c108fc (main e5359f5).
