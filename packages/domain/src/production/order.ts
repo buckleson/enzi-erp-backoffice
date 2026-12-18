@@ -5,11 +5,16 @@ import { isRealDate } from "../dates";
 import { nextNumber, type Material } from "../masters";
 import { LATE_REASONS, LATE_REASON_LABELS, daysPast, isJobWork, type PurchaseOrder } from "../procurement/purchase-order";
 import { HistoryEntrySchema, historyEntry, isoDate, recordFields, type Ctx, type Result } from "../procurement/requisition";
-import { STYLE_SIZES, type StyleSize } from "../product/style";
+import { STYLE_SIZES, parseSkuId, type StyleSize } from "../product/style";
+import type { Order } from "../sales/order";
 import { STANDARD_STAGES, StageDefSchema, isStandard, stageLabel, stagesOf, styleStageLists, type StageDef, type StageListKey } from "./stages";
 
 export const FABRIC_BY = ["enzi", "factory", "mixed"] as const;
 export type FabricBy = (typeof FABRIC_BY)[number];
+
+export const SUPPLY_MODES = ["to-order", "to-stock"] as const;
+export type SupplyMode = (typeof SUPPLY_MODES)[number];
+export const SUPPLY_LABELS: Record<SupplyMode, string> = { "to-order": "Make to order", "to-stock": "Make to stock" };
 
 export const PRODUCTION_STATUSES = ["planned", "in-production", "closed"] as const;
 export type ProductionStatus = (typeof PRODUCTION_STATUSES)[number];
@@ -56,6 +61,10 @@ export const ProductionOrderSchema = z.object({
   sizeRatio: z.array(z.object({ size: z.enum(STYLE_SIZES), qty: count })).min(1),
   /** The stage list copied from the style when the order was made; absent means Standard. */
   stages: z.array(StageDefSchema).min(1).optional(),
+  /** Made for one customer order or for stock; absent means to-stock. */
+  supply: z.enum(SUPPLY_MODES).optional(),
+  /** The web order a to-order run is made for; never set on to-stock. */
+  salesOrderId: z.string().min(1).optional(),
   plan: PlanSchema,
   /** Append-only. */
   reports: z.array(StageReportSchema),
@@ -162,6 +171,10 @@ export type NewProductionOrderInput = {
   stageList?: StageListKey;
   techPack: { id: string; version: number; status: string };
   bulkSampleApproved: boolean;
+  /** Made to order or to stock; to stock when absent. */
+  supply?: SupplyMode;
+  /** The customer order a to-order run is made for; ignored for to-stock. */
+  salesOrder?: Pick<Order, "id" | "number" | "lines">;
   fabricBy: FabricBy;
   /** Pieces per size. */
   sizeRatio: readonly { size: StyleSize; qty: number }[];
@@ -207,6 +220,17 @@ export function createProductionOrder(input: NewProductionOrderInput, ctx: Ctx):
   const list = styleStageLists(style).find((l) => l.key === (input.stageList ?? "standard"));
   if (!list) return { ok: false, error: "This style has no alternate stage list." };
 
+  const toOrder = input.supply === "to-order";
+  const so = input.salesOrder;
+  if (toOrder) {
+    if (!so) return { ok: false, error: "Choose the customer order this is made for." };
+    const open = so.lines.some((l) => {
+      const sku = parseSkuId(l.skuId);
+      return sku?.styleCode === style.code && sku.colourCode === material.colourCode && l.qty - l.cancelledQty - l.shippedQty > 0;
+    });
+    if (!open) return { ok: false, error: `${so.number} has no open pieces of this style and colour.` };
+  }
+
   const problems = planProblems(input.plan, list.stages);
   if (problems.length) return { ok: false, error: problems[0] };
 
@@ -231,11 +255,13 @@ export function createProductionOrder(input: NewProductionOrderInput, ctx: Ctx):
       fabricBy: input.fabricBy,
       sizeRatio: input.sizeRatio.map((r) => ({ size: r.size, qty: r.qty })),
       stages: list.stages.map((s) => ({ ...s })),
+      supply: toOrder ? "to-order" : "to-stock",
+      ...(toOrder ? { salesOrderId: so!.id } : {}),
       plan: Object.fromEntries([...list.stages.map((x) => x.name), "final", "exFactory"].map((k) => [k, input.plan[k]])) as Plan,
       reports: [],
       lateReasons: {},
       status: "planned",
-      history: [historyEntry(ctx, `${ctx.user.name} planned production ${number} for ${po.number}.`)],
+      history: [historyEntry(ctx, `${ctx.user.name} planned production ${number} for ${po.number}${toOrder ? `, made to order for ${so!.number}` : ""}.`)],
     },
   };
 }
