@@ -8,34 +8,27 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E11 published; waiting for founder approval | main | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E16 inception | main | [.] |
+| Explorer | Sonnet | research | E16: our production code, Ginesys, ENZI-ERP-V1 B3, other ERPs | read-only | [.] |
 
-### Kanban — E11 Suggested buys
+### Kanban — E16 Stage list + multi-level BOM
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| E11.1 @enzi/ui Checkbox + DataTable selection | M | Dev A (Sonnet) | merged 7ebf882 (1 fix round, 451 ui + 3,617 web tests) | [x] |
-| E11.2 Reorder levels + suggestion engine | L | Dev B (Sonnet) | merged 335ab4af (2 fix rounds, 9,104 domain tests) | [x] |
-| E11.3 Overrides + draft POs | M | Dev C (Sonnet) | merged 2e6a6e3f (1 fix round, 8,998 domain tests) | [x] |
-| E11.4 Seed + data layer | M | Dev B (Sonnet) | merged 000f9f4 (2,902 web tests) | [x] |
-| E11.5 Suggested buys screen + nav | L | Dev C (Sonnet) | merged 7fa2087 (4,664 buying + shell tests) | [x] |
-| E11.6 Reorder levels page | M | Dev A (Sonnet) | merged 4eeb11c (1 fix round: double save; 2,284 buying tests) | [x] |
-| E11.7 Replenishment uses Checkbox selection | S | Dev A (Sonnet) | merged 940cb251 (1,429 stock tests) | [x] |
-| E11.8 End-to-end test + publish | M | Dev C (Sonnet) | merged e5359f5 (e2e 176/176, pages 2/2), published gh-pages 9c108fc | [x] |
-
-Stage flow per story: build (Sonnet) → edge tests (Opus) → full run (Haiku) → merge → done. Red → fix plan (Opus) → same developer fixes → re-run.
+| Inception: research + stories | - | Explorer (Sonnet), Planner (Opus) | research | [.] |
 
 ### Done epics
 | Epic | Result | Status |
 |---|---|---|
 | E1 Product hierarchy + named attributes | 10 stories, published gh-pages 838fcc5, approved 2026-12-17 | [x] |
 | E8 Editable chart of accounts + store P&L | 9 stories, published gh-pages 51ac41e, approved 2026-12-18 | [x] |
+| E11 Suggested buys | 8 stories, published gh-pages 9c108fc, approved 2026-12-18 | [x] |
 
 ### Up next (after E1)
 | Order | Epic | Size | Status |
 |---|---|---|---|
 | 1 | E8 Editable chart of accounts + store P&L | L | [.] |
-| 2 | E11 Suggested buys | M | [.] (published, waiting for founder approval) |
-| 3 | E16 Stage list + multi-level BOM | L | [ ] |
+| 2 | E11 Suggested buys | M | [x] approved 2026-12-18 |
+| 3 | E16 Stage list + multi-level BOM | L | [.] (inception) |
 | 4 | E17 + E18 BOM shortage to buys; production stage board | S + L | [ ] |
 | 5 | E19 WIP value | M | [ ] |
 | 6 | E25 Deliver on the order (B2B) | L | [ ] |
@@ -358,7 +351,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E8.7 Store P&L report [x] d9d0f53
   - E8.8 Manual journal: live accounts, store per line [x] 9ac5330
   - E8.9 E2E and publish [x] 7a55fc7 (gh-pages 51ac41e)
-- E11 Suggested buys (ADR-069) [.] (stories in docs/bmad/epics/e11-suggested-buys.md)
+- E11 Suggested buys (ADR-069) [x] approved 2026-12-18
   - E11.1 @enzi/ui Checkbox + DataTable row selection [x] 7ebf882
   - E11.2 Domain: reorder levels + suggestion engine [x] 335ab4af
   - E11.3 Domain: overrides + draft POs from ticked lines [x] 2e6a6e3f
@@ -367,7 +360,7 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E11.6 Reorder levels page [x] 4eeb11c
   - E11.7 Replenishment uses Checkbox selection [x] 940cb251
   - E11.8 E2E and publish [x] e5359f5
-- E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [ ]
+- E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [.] (inception)
 - E17 BOM shortage feeds Suggested buys [ ]
 - E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]
 - E19 WIP value, stuck-WIP clearance, cost sheet to MRP (S6D.6–S6D.8) [ ]

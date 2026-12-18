@@ -467,3 +467,13 @@ due today + 21 days; tax and tolerance 5 %.
 - Kept as built: no fallback to an older PO when the latest PO's supplier is unknown; first-wins for duplicate levels; trigger is
   position strictly below min (ENZI-ERP-V1 uses <=; D4 stays a labelled demo default).
 - Gate: domain 9,104 · ui 451 · web 11,974 in 6 chunks + config · lint · typecheck · e2e 176/176 · pages 2/2. Published gh-pages 9c108fc (main e5359f5).
+
+### Approval — E11 Suggested buys (2026-12-18)
+Founder approved E11 as published (gh-pages 9c108fc, main e5359f5): "Approve, start E16". Open questions D8 (approved requisitions in
+the list) and D2/D3 (21-day lead time, 5 % tax and tolerance) stay demo defaults until the founder answers.
+Retrospective: 8 stories in 4 waves, 3 developers. Edge tests found 6 product bugs (Infinity qty; notes without en-IN grouping; wrong
+source and empty sentence on negative stock; size counts without grouping; a reversal of an out-of-window consumption made usage
+negative; double save on the level dialog; plus a Checkbox type override), each fixed in one or two rounds. The seed AC asked for an
+order-shortage line the seed could not produce (ruled D7). A session restart stopped two background runs; one runner wrote overlapping
+logs. Keep: waves with file ownership; rulings sent to developer and test writer together. Change: check seed ACs against the real seed
+during inception; one fresh log per runner command, no second copies; after a restart, read the logs and resume only the missing steps.
