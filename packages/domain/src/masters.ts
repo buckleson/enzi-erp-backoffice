@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BomLineSchema } from "./production/bom";
 import { GSTIN_FORMAT } from "./sales/gst";
 
 const record = {
@@ -131,7 +132,7 @@ export type Supplier = z.infer<typeof SupplierSchema>;
 /** What the supplier form submits. */
 export const SupplierInputSchema = SupplierSchema.extend({ contacts: z.array(ContactInputSchema) });
 
-export const MATERIAL_KINDS = ["fabric", "trim", "packaging", "garment"] as const;
+export const MATERIAL_KINDS = ["fabric", "trim", "packaging", "garment", "semi-finished"] as const;
 export const UOMS = ["m", "kg", "roll", "pcs"] as const;
 export const MaterialSchema = z.object({
   ...record,
@@ -151,6 +152,8 @@ export const MaterialSchema = z.object({
   /** A PO line for this material cannot be confirmed without an approved sample. */
   needsSample: z.boolean().optional(),
   preferredSupplierId: z.string().optional(),
+  /** Semi-finished only: what one piece is made from. */
+  bom: z.array(BomLineSchema).optional(),
 });
 export type Material = z.infer<typeof MaterialSchema>;
 

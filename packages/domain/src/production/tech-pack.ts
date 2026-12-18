@@ -11,6 +11,7 @@ import {
   type Result,
 } from "../procurement/requisition";
 import { STYLE_SIZES } from "../product/style";
+import { BomLineSchema, bomLinesProblem, type BomLine } from "./bom";
 
 export const TECH_PACK_STATUSES = ["draft", "in-review", "approved", "superseded"] as const;
 export type TechPackStatus = (typeof TECH_PACK_STATUSES)[number];
@@ -25,14 +26,7 @@ export const PomSchema = z.object({
 });
 export type Pom = z.infer<typeof PomSchema>;
 
-export const BomLineSchema = z.object({
-  materialId: z.string().min(1),
-  qtyPerGarment: z.number().gt(0),
-  uom: z.string().min(1),
-  /** When set, the line applies to this colour only; otherwise to every colour. */
-  colourCode: z.string().min(1).optional(),
-});
-export type BomLine = z.infer<typeof BomLineSchema>;
+export { BomLineSchema, type BomLine };
 
 export const TechPackSchema = z.object({
   ...recordFields,
@@ -93,18 +87,8 @@ export function validateContent(c: Pick<TechPackContent, "poms" | "bom" | "cmtRa
     if (codes.has(p.code)) return `Measurement code ${p.code} is used twice.`;
     codes.add(p.code);
   }
-  const seen = new Set<string>();
-  const coloured = new Map<string, boolean>();
-  for (const b of c.bom) {
-    if (!(b.qtyPerGarment > 0) || !Number.isFinite(b.qtyPerGarment)) return "Each material needs a quantity above 0.";
-    const isColoured = b.colourCode !== undefined;
-    if (coloured.has(b.materialId) && coloured.get(b.materialId) !== isColoured)
-      return "A material cannot be both for every colour and for one colour; make all its lines colour-specific or none.";
-    coloured.set(b.materialId, isColoured);
-    const key = `${b.materialId}\u0000${b.colourCode ?? ""}`;
-    if (seen.has(key)) return "A material is listed twice in the materials list for the same colour.";
-    seen.add(key);
-  }
+  const badBom = bomLinesProblem(c.bom);
+  if (badBom) return badBom;
   if (!(c.cmtRate >= 0) || !Number.isFinite(c.cmtRate)) return "The cut-make-trim rate must be 0 or more.";
   return null;
 }
