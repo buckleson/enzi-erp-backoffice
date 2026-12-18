@@ -1,5 +1,7 @@
 # Parallel tracks for the back-office initiative (2026-12-18)
 
+> **Update (2026-12-18, ADR-073 addendum 1):** tracks F, I and B now run in sessions on other machines and accounts (cloud and the team laptop, GitHub `buckleson`). Their instructions are the kit in `docs/tracks/` (start at `docs/tracks/README.md`). That kit replaces §4 and §5 below: tracks push `track/*` branches and open one PR per epic, the main agent verifies and merges, and messages go through boards and inboxes. §1–§3 and §6–§7 still apply.
+
 Founder decision (voice, 2026-12-18): work the modules that can run in parallel at the same time, one Opus orchestrator per track, Sonnet developers, Opus test writers, Haiku test runners. Recorded as ADR-073. Everything in CLAUDE.md R1–R10 still holds inside each track; this file only adds the rules for running tracks side by side.
 
 ## 1. What can run in parallel
