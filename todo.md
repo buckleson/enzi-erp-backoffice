@@ -8,13 +8,27 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 ### Agents now
 | Agent | Model | Role | Working on | Worktree / branch | Status |
 |---|---|---|---|---|---|
-| Orchestrator | Opus | plans, briefs, merges, keeps docs | E16 inception | main | [.] |
-| Planner | Opus | stories | E16 epic: decisions, stories, waves, ADR draft | read-only | [.] |
+| Orchestrator | Opus | plans, briefs, merges, keeps docs | E16 wave 1 | main | [.] |
+| Dev A | Sonnet | developer | E16.1 BOM module, shrinkage, semi-finished | e16-1-bom-module | [.] |
+| Dev B | Sonnet | developer | E16.2 Stage lists on the style | e16-2-stage-lists | [.] |
 
-### Kanban — E16 Stage list + multi-level BOM
+### Kanban — E16 Stage list + multi-level BOM (docs/bmad/epics/e16-stage-list-multilevel-bom.md)
 | Story | Size | Owner (agent) | Stage | Status |
 |---|---|---|---|---|
-| Inception: research + stories | - | Explorer (Sonnet), Planner (Opus) | research done · stories (Opus) | [.] |
+| E16.1 Domain: BOM module, shrinkage, semi-finished kind | L | Dev A (Sonnet) | building | [.] |
+| E16.2 Domain: stage lists on the style | M | Dev B (Sonnet) | building | [.] |
+| E16.3 Domain: production order follows its stage list | L | Dev B (Sonnet) | after E16.2 | [ ] |
+| E16.4 Domain: make-to-order / make-to-stock | S | Dev B (Sonnet) | after E16.3 | [ ] |
+| E16.5 Domain: cost sheet + consumption plan use explode | M | Dev A (Sonnet) | after E16.1 | [ ] |
+| E16.6 Seed: printed panel, ink, hoodie BOM, Pace Tee alternate list | M | Dev C (Sonnet) | after E16.1 + E16.2 | [ ] |
+| E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet | L | Dev A (Sonnet) | after E16.1 + E16.5 | [ ] |
+| E16.8 Material form: semi-finished items | M | Dev A (Sonnet) | after E16.7 | [ ] |
+| E16.9 Style detail: stage lists | M | Dev C (Sonnet) | after E16.2 | [ ] |
+| E16.10 Production screens follow the order's stages | L | Dev B (Sonnet) | after E16.3 | [ ] |
+| E16.11 Plan production: stage list, made to order or stock | M | Dev C (Sonnet) | after E16.3 + E16.4 | [ ] |
+| E16.12 Order detail: raw materials, Made for | M | Dev B (Sonnet) | after E16.1 + E16.4 + E16.10 | [ ] |
+| E16.13 Close-out uses exploded materials | S | Dev C (Sonnet) | after E16.5 | [ ] |
+| E16.14 E2E and publish | M | Dev C (Sonnet) | after all | [ ] |
 
 ### Done epics
 | Epic | Result | Status |
@@ -28,7 +42,7 @@ Markers at END of line: `[ ]` pending · `[.]` ongoing · `[x]` done.
 |---|---|---|---|
 | 1 | E8 Editable chart of accounts + store P&L | L | [.] |
 | 2 | E11 Suggested buys | M | [x] approved 2026-12-18 |
-| 3 | E16 Stage list + multi-level BOM | L | [.] (inception) |
+| 3 | E16 Stage list + multi-level BOM | L | [.] (building) |
 | 4 | E17 + E18 BOM shortage to buys; production stage board | S + L | [ ] |
 | 5 | E19 WIP value | M | [ ] |
 | 6 | E25 Deliver on the order (B2B) | L | [ ] |
@@ -360,7 +374,21 @@ Thread A — founder's test thread (order → stock → buy → make → deliver
   - E11.6 Reorder levels page [x] 4eeb11c
   - E11.7 Replenishment uses Checkbox selection [x] 940cb251
   - E11.8 E2E and publish [x] e5359f5
-- E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2) [.] (inception)
+- E16 Stage list on the style + multi-level BOM, shrinkage, MTO/MTS (S6D.1, S6D.2; ADR-070..072) [.] (building)
+  - E16.1 Domain: BOM module, shrinkage, semi-finished kind [.]
+  - E16.2 Domain: stage lists on the style [.]
+  - E16.3 Domain: production order follows its stage list [ ]
+  - E16.4 Domain: make-to-order / make-to-stock [ ]
+  - E16.5 Domain: cost sheet + consumption plan use explode [ ]
+  - E16.6 Seed: printed panel, ink, hoodie BOM, Pace Tee alternate list [ ]
+  - E16.7 Tech pack: shrinkage, semi-finished lines, exploded cost sheet [ ]
+  - E16.8 Material form: semi-finished items [ ]
+  - E16.9 Style detail: stage lists [ ]
+  - E16.10 Production screens follow the order's stages [ ]
+  - E16.11 Plan production: stage list, made to order or stock [ ]
+  - E16.12 Order detail: raw materials, Made for [ ]
+  - E16.13 Close-out uses exploded materials [ ]
+  - E16.14 E2E and publish [ ]
 - E17 BOM shortage feeds Suggested buys [ ]
 - E18 Production order with stage board per jobber, job-work challan, jobber bill (S6D.3–S6D.5) [ ]
 - E19 WIP value, stuck-WIP clearance, cost sheet to MRP (S6D.6–S6D.8) [ ]
